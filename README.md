@@ -25,9 +25,13 @@ Stop the local site when you finish:
 docker compose down
 ```
 
+## Example workspace
+
+The [workspace format](docs/workspace-format.md) describes the sample task list, how to try it in a browser, and where to keep its data when the HTML changes.
+
 ## Contribute
 
-Pick a [GitHub issue](https://github.com/a-i-nur/AIroppean/issues), create a short-lived branch from `main`, and open a pull request with a summary and your verification steps. GitHub Actions builds the Docker image and checks the HTTP response on pull requests. A merge to `main` triggers the same check and, if it passes, deploys to the public site.
+Pick a [GitHub issue](https://github.com/a-i-nur/AIroppean/issues), create a short-lived branch from `main`, and open a pull request with a summary and your verification steps. GitHub Actions scans commits for secrets, builds the Docker image, and checks the HTTP response. A merge to `main` runs the same checks before deployment to the public site.
 
 Agent instructions are in [AGENTS.md](AGENTS.md). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
 

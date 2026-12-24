@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "tasks": [
+    { "id": "prepare-workspace", "title": "Prepare a workspace", "done": true },
+    { "id": "plan-next-session", "title": "Plan the next work session", "done": false },
+    { "id": "export-a-copy", "title": "Download a copy of this task list", "done": false }
+  ]
+}
