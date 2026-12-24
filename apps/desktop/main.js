@@ -1,7 +1,7 @@
-const { app, BrowserWindow, dialog, ipcMain } = require('electron');
+const { app, BrowserWindow, clipboard, dialog, ipcMain } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { listProjects, readProjectEntry } = require('./workspace');
+const { agentPrompt, listProjects, prepareWorkspace, readProjectEntry } = require('./workspace');
 const { openProjectWindow } = require('./project-window');
 
 async function openWorkspace(folder) {
@@ -21,7 +21,7 @@ function createWindow() {
   const window = new BrowserWindow({
     title: 'AIroppean',
     width: 640,
-    height: 480,
+    height: 620,
     autoHideMenuBar: true,
     webPreferences: {
       preload: path.join(__dirname, 'preload.js'),
@@ -78,11 +78,43 @@ function createWindow() {
     return workspace;
   });
 
+  async function refreshWorkspace(workspace) {
+    const refreshed = await openWorkspace(workspace.folder);
+    if (activeWorkspace !== workspace || window.isDestroyed()) return null;
+    activeWorkspace = refreshed;
+    return refreshed;
+  }
+
+  ipcMain.handle('workspace:refresh', (event) => {
+    if (event.senderFrame !== contents.mainFrame || !activeWorkspace) return null;
+    return refreshWorkspace(activeWorkspace);
+  });
+
+  ipcMain.handle('workspace:prepare', async (event) => {
+    if (event.senderFrame !== contents.mainFrame || !activeWorkspace) return null;
+    const workspace = activeWorkspace;
+    try {
+      await prepareWorkspace(workspace.folder);
+    } catch {
+      return { message: 'Cannot prepare this workspace. Check write access, the apps and data directories, and the AGENTS.md and README.md instruction files.' };
+    }
+    const refreshed = await refreshWorkspace(workspace);
+    if (!refreshed) return null;
+    return { workspace: refreshed, message: refreshed.message ?? 'Workspace prepared. See README.md for the quick start.' };
+  });
+
+  ipcMain.handle('workspace:copy-for-agent', async (event, task) => {
+    if (event.senderFrame !== contents.mainFrame || !activeWorkspace) return null;
+    if (typeof task !== 'string' || !task.trim()) return { message: 'Enter a task for your agent.' };
+    await clipboard.writeText(agentPrompt(activeWorkspace.folder, task));
+    return { message: 'Copied for agent. Paste into your coding agent, then refresh projects when it finishes.' };
+  });
+
   ipcMain.handle('workspace:open-project', async (event, id) => {
     if (event.senderFrame !== contents.mainFrame) return null;
     const workspace = activeWorkspace;
     if (!workspace?.projects.some((project) => project.id === id)) {
-      return { message: 'This project is unavailable. Reopen the workspace to refresh its project list.' };
+      return { message: 'This project is unavailable. Refresh the project list and try again.' };
     }
     try {
       const project = await readProjectEntry(workspace.folder, id);

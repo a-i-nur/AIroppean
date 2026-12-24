@@ -1,3 +1,4 @@
+const { randomUUID } = require('node:crypto');
 const { constants } = require('node:fs');
 const fs = require('node:fs/promises');
 const path = require('node:path');
@@ -47,10 +48,96 @@ async function readProject(directory, id) {
   return { id, name: manifest.name.trim() };
 }
 
-async function withApps(folder, operation) {
+async function withWorkspace(folder, operation) {
   if (process.platform !== 'linux') throw new Error('Expected a Linux workspace');
   // The explicitly selected workspace may itself be reached via a symlink.
-  return openDirectory(await fs.realpath(folder), (root) => openDirectory(childPath(root, 'apps'), operation));
+  return openDirectory(await fs.realpath(folder), operation);
+}
+
+function withApps(folder, operation) {
+  return withWorkspace(folder, (root) => openDirectory(childPath(root, 'apps'), operation));
+}
+
+const agentInstructions = `# Workspace instructions
+
+Read [Workspace quick start](README.md) for the application format.
+
+- Put each new project in its own directory under \`apps/\` and use a unique ID.
+- Keep the project in that directory. Preserve other projects and the user's data.
+- Use self-contained HTML and synthetic examples. Keep credentials and personal information out of project files.
+`;
+
+const quickStart = `# AIroppean workspace
+
+1. Write a task in AIroppean and choose **Copy for agent**. Paste the result into your local coding agent.
+2. Place the new project in \`apps/<id>/\`. Use lowercase letters, digits and hyphens for the ID. Create \`manifest.json\` with \`schemaVersion\` set to 1, \`id\` equal to the directory name, a display name in \`name\`, and \`entry\` set to \`index.html\`.
+3. Create \`index.html\` with inline JavaScript and CSS. The isolated desktop preview opens this single file and blocks network and filesystem access.
+4. Back in AIroppean, choose **Refresh projects**, then open the project from the list.
+
+The \`data/\` directory is reserved for user data.
+`;
+
+async function instructionExists(filename) {
+  try {
+    const stat = await fs.lstat(filename);
+    if (!stat.isFile()) throw new Error('Expected a regular instruction file');
+    return true;
+  } catch (error) {
+    if (error.code === 'ENOENT') return false;
+    throw error;
+  }
+}
+
+async function createInstruction(root, name, text) {
+  const filename = childPath(root, name);
+  if (await instructionExists(filename)) return;
+
+  // Stage the complete text before publishing it, then link it without replacing a user file.
+  const temporary = childPath(root, '.airoppean-' + randomUUID());
+  const file = await fs.open(temporary, 'wx', 0o600);
+  try {
+    try {
+      await file.writeFile(text);
+    } finally {
+      await file.close();
+    }
+    await fs.link(temporary, filename);
+  } catch (error) {
+    if (error.code !== 'EEXIST' || !await instructionExists(filename)) throw error;
+  } finally {
+    await fs.unlink(temporary);
+  }
+}
+
+async function prepareWorkspace(folder) {
+  await withWorkspace(folder, async (root) => {
+    for (const name of ['apps', 'data']) {
+      const directory = childPath(root, name);
+      try {
+        await fs.mkdir(directory);
+      } catch (error) {
+        if (error.code !== 'EEXIST') throw error;
+      }
+      await openDirectory(directory, () => {});
+    }
+
+    for (const [name, text] of [['AGENTS.md', agentInstructions], ['README.md', quickStart]]) {
+      await createInstruction(root, name, text);
+    }
+  });
+}
+
+function agentPrompt(folder, task) {
+  return [
+    'Work in this AIroppean workspace: ' + JSON.stringify(folder),
+    'Read its AGENTS.md before making changes. If it is missing or linked, ask the user before continuing.',
+    'Create a new project under apps/<id>/ with a unique ID using lowercase letters, digits and hyphens.',
+    'Write a manifest.json with schemaVersion: 1, id matching the directory name, a display name in name, and entry: "index.html".',
+    'Write a self-contained index.html with inline JavaScript and CSS. Preserve other projects and user data.',
+    '',
+    'Task:',
+    task,
+  ].join('\n');
 }
 
 async function listProjects(folder) {
@@ -83,4 +170,4 @@ async function readProjectEntry(folder, id) {
   }));
 }
 
-module.exports = { listProjects, readProjectEntry };
+module.exports = { agentPrompt, listProjects, prepareWorkspace, readProjectEntry };
