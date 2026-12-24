@@ -30,3 +30,7 @@ docker compose down
 Pick a [GitHub issue](https://github.com/a-i-nur/AIroppean/issues), create a short-lived branch from `main`, and open a pull request with a summary and your verification steps. GitHub Actions builds the Docker image and checks the HTTP response on pull requests. A merge to `main` triggers the same check and, if it passes, deploys to the public site.
 
 Agent instructions are in [AGENTS.md](AGENTS.md). Follow [SECURITY.md](SECURITY.md) for sensitive reports.
+
+## License
+
+The project is licensed under the [Apache License 2.0](LICENSE).
