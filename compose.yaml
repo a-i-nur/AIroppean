@@ -1,0 +1,9 @@
+name: airoppean
+
+services:
+  web:
+    image: ${AIROPPEAN_IMAGE:-airoppean:local}
+    build: .
+    ports:
+      - "127.0.0.1:8081:80"
+    restart: unless-stopped
