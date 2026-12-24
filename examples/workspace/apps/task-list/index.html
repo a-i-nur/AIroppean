@@ -20,6 +20,7 @@
       const statusMessage = document.querySelector("#status");
       const list = document.querySelector("#tasks");
       const download = document.querySelector("#download-tasks");
+      const desktop = location.protocol === "airoppean-project:";
       let tasks = [];
 
       function readTasks(data) {
@@ -50,8 +51,25 @@
           const checkbox = document.createElement("input");
           checkbox.type = "checkbox";
           checkbox.checked = task.done;
-          checkbox.addEventListener("change", () => {
-            task.done = checkbox.checked;
+          checkbox.addEventListener("change", async () => {
+            if (!desktop) {
+              task.done = checkbox.checked;
+              return;
+            }
+
+            const controls = list.querySelectorAll("input");
+            for (const control of controls) control.disabled = true;
+            statusMessage.textContent = "Saving…";
+            try {
+              await window.projectData.setDone(task.id, checkbox.checked);
+              task.done = checkbox.checked;
+              statusMessage.textContent = "Saved to this workspace.";
+            } catch {
+              checkbox.checked = task.done;
+              statusMessage.textContent = "Could not save your change. Check the task data file and try again.";
+            } finally {
+              for (const control of controls) control.disabled = false;
+            }
           });
           label.append(checkbox, document.createTextNode(task.title));
           item.append(label);
@@ -91,14 +109,25 @@
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
 
-      statusMessage.textContent = "Choose task-list.json from the workspace's data folder.";
-      if (location.protocol === "airoppean-project:") {
+      async function loadDesktopTasks() {
+        try {
+          tasks = await window.projectData.read();
+          render();
+          statusMessage.textContent = tasks.length ? "Changes are saved automatically." : "No tasks in this workspace.";
+        } catch {
+          statusMessage.textContent = "Could not load tasks. Check the project manifest and its task data file.";
+        }
+      }
+
+      if (desktop) {
         document.querySelector("#file-instructions").hidden = true;
         document.querySelector("#file-label").hidden = true;
         input.hidden = true;
         download.hidden = true;
-        statusMessage.textContent = "Task data controls are available when you open this example in a browser.";
+        statusMessage.textContent = "Loading tasks…";
+        loadDesktopTasks();
       } else {
+        statusMessage.textContent = "Choose task-list.json from the workspace's data folder.";
         input.disabled = false;
       }
     </script>

@@ -39,13 +39,17 @@ async function readFile(directory, name, limit) {
   }
 }
 
+const taskDataSchema = 'task-list-v1';
+
 async function readProject(directory, id) {
-  const manifest = JSON.parse((await readFile(directory, 'manifest.json', maxManifestBytes)).toString('utf8'));
-  if (manifest?.schemaVersion !== 1 || manifest.id !== id || manifest.entry !== entryName ||
-      typeof manifest.name !== 'string' || !manifest.name.trim()) {
+  const manifest = await readFile(directory, 'manifest.json', maxManifestBytes);
+  const fields = JSON.parse(manifest.toString('utf8'));
+  if (fields?.schemaVersion !== 1 || fields.id !== id || fields.entry !== entryName ||
+      typeof fields.name !== 'string' || !fields.name.trim() ||
+      (fields.dataSchema !== undefined && fields.dataSchema !== taskDataSchema)) {
     throw new Error('Invalid project manifest');
   }
-  return { id, name: manifest.name.trim() };
+  return { id, name: fields.name.trim(), dataSchema: fields.dataSchema, manifest };
 }
 
 async function withWorkspace(folder, operation) {
@@ -109,15 +113,19 @@ async function createInstruction(root, name, text) {
   }
 }
 
+async function ensureDirectory(directory) {
+  try {
+    await fs.mkdir(directory);
+  } catch (error) {
+    if (error.code !== 'EEXIST') throw error;
+  }
+}
+
 async function prepareWorkspace(folder) {
   await withWorkspace(folder, async (root) => {
     for (const name of ['apps', 'data']) {
       const directory = childPath(root, name);
-      try {
-        await fs.mkdir(directory);
-      } catch (error) {
-        if (error.code !== 'EEXIST') throw error;
-      }
+      await ensureDirectory(directory);
       await openDirectory(directory, () => {});
     }
 
@@ -149,7 +157,10 @@ async function listProjects(folder) {
         if (!entry.isDirectory() || !projectId.test(entry.name)) continue;
         try {
           projects.push(await openDirectory(childPath(apps, entry.name),
-            (directory) => readProject(directory, entry.name)));
+            async (directory) => {
+              const { id, name } = await readProject(directory, entry.name);
+              return { id, name };
+            }));
         } catch {
           // A project may disappear or have an invalid manifest while listing.
         }
@@ -162,12 +173,23 @@ async function listProjects(folder) {
   }
 }
 
-async function readProjectEntry(folder, id) {
+function readProjectFiles(apps, id) {
   if (typeof id !== 'string' || !projectId.test(id)) throw new Error('Invalid project ID');
-  return withApps(folder, (apps) => openDirectory(childPath(apps, id), async (directory) => {
+  return openDirectory(childPath(apps, id), async (directory) => {
     const project = await readProject(directory, id);
     return { ...project, html: await readFile(directory, entryName, maxEntryBytes) };
-  }));
+  });
 }
 
-module.exports = { agentPrompt, listProjects, prepareWorkspace, readProjectEntry };
+async function readProjectEntry(folder, id) {
+  return withWorkspace(folder, async (root) => {
+    const project = await openDirectory(childPath(root, 'apps'), (apps) => readProjectFiles(apps, id));
+    const { dev, ino } = await root.stat();
+    return { ...project, scope: { folder, dev, ino } };
+  });
+}
+
+module.exports = {
+  agentPrompt, childPath, ensureDirectory, listProjects, openDirectory, prepareWorkspace, readFile,
+  readProjectEntry, readProjectFiles, taskDataSchema, withWorkspace,
+};

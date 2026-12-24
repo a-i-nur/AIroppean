@@ -2,5 +2,6 @@
   "schemaVersion": 1,
   "id": "task-list",
   "name": "Personal Task List",
-  "entry": "index.html"
+  "entry": "index.html",
+  "dataSchema": "task-list-v1"
 }

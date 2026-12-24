@@ -3,6 +3,7 @@ const fs = require('node:fs/promises');
 const path = require('node:path');
 const { agentPrompt, listProjects, prepareWorkspace, readProjectEntry } = require('./workspace');
 const { openProjectWindow } = require('./project-window');
+const { exportProject, importProject, pendingStorage, trackTransfer } = require('./project-storage');
 
 async function openWorkspace(folder) {
   try {
@@ -110,6 +111,45 @@ function createWindow() {
     return { message: 'Copied for agent. Paste into your coding agent, then refresh projects when it finishes.' };
   });
 
+  ipcMain.handle('workspace:export-project', async (event, id) => {
+    if (event.senderFrame !== contents.mainFrame) return null;
+    const workspace = activeWorkspace;
+    if (!workspace?.projects.some((project) => project.id === id)) return null;
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: 'Choose a destination for the project export',
+      properties: ['openDirectory'],
+    });
+    if (canceled || workspace !== activeWorkspace || window.isDestroyed()) return null;
+
+    try {
+      const folderName = await trackTransfer(exportProject(workspace.folder, id, filePaths[0]));
+      return { message: 'Project exported to ' + folderName + '.' };
+    } catch (error) {
+      return { message: error.code === 'EEXIST'
+        ? 'An export folder with this name already exists. Choose another destination.'
+        : 'Cannot export this project. Check its files, task data and the destination folder.' };
+    }
+  });
+
+  ipcMain.handle('workspace:import-project', async (event) => {
+    if (event.senderFrame !== contents.mainFrame || !activeWorkspace) return null;
+    const workspace = activeWorkspace;
+    const { canceled, filePaths } = await dialog.showOpenDialog(window, {
+      title: 'Choose an exported project folder',
+      properties: ['openDirectory'],
+    });
+    if (canceled || workspace !== activeWorkspace || window.isDestroyed()) return null;
+
+    try {
+      const name = await trackTransfer(importProject(filePaths[0], workspace.folder));
+      return { workspace: await refreshWorkspace(workspace), message: 'Imported ' + name + '.' };
+    } catch (error) {
+      return { message: error.code === 'EEXIST'
+        ? 'A project or data file with this ID already exists. Import into another workspace.'
+        : 'Cannot import this project. Choose a valid export folder and check workspace write access.' };
+    }
+  });
+
   ipcMain.handle('workspace:open-project', async (event, id) => {
     if (event.senderFrame !== contents.mainFrame) return null;
     const workspace = activeWorkspace;
@@ -145,6 +185,12 @@ if (app.requestSingleInstanceLock()) {
   });
   app.whenReady().then(createWindow);
   app.on('window-all-closed', () => app.quit());
+  app.on('before-quit', (event) => {
+    const pending = pendingStorage();
+    if (pending.length === 0) return;
+    event.preventDefault();
+    Promise.allSettled(pending).then(() => app.quit());
+  });
 } else {
   app.quit();
 }
