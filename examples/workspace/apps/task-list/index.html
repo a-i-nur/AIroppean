@@ -1,0 +1,89 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1">
+    <title>Personal Task List</title>
+  </head>
+  <body>
+    <main>
+      <h1>Personal Task List</h1>
+      <p>Load the example's <code>data/task-list.json</code> file, mark a task done, and download the updated list.</p>
+      <label for="load-tasks">Load task data</label>
+      <input id="load-tasks" type="file" accept=".json,application/json">
+      <p id="status" role="status"></p>
+      <ul id="tasks" aria-label="Tasks"></ul>
+      <button id="download-tasks" type="button" disabled>Download task data</button>
+    </main>
+    <script>
+      const input = document.querySelector("#load-tasks");
+      const statusMessage = document.querySelector("#status");
+      const list = document.querySelector("#tasks");
+      const download = document.querySelector("#download-tasks");
+      let tasks = [];
+
+      function readTasks(data) {
+        if (data?.schemaVersion !== 1 || !Array.isArray(data.tasks)) {
+          throw new Error("Unsupported task file");
+        }
+
+        const ids = new Set();
+        return data.tasks.map((task) => {
+          if (typeof task?.id !== "string" || !task.id.trim() ||
+              typeof task.title !== "string" || !task.title.trim() ||
+              typeof task.done !== "boolean" || ids.has(task.id)) {
+            throw new Error("Invalid task record");
+          }
+          ids.add(task.id);
+          return { id: task.id, title: task.title, done: task.done };
+        });
+      }
+
+      function render() {
+        list.replaceChildren();
+        for (const task of tasks) {
+          const item = document.createElement("li");
+          const label = document.createElement("label");
+          const checkbox = document.createElement("input");
+          checkbox.type = "checkbox";
+          checkbox.checked = task.done;
+          checkbox.addEventListener("change", () => {
+            task.done = checkbox.checked;
+          });
+          label.append(checkbox, document.createTextNode(task.title));
+          item.append(label);
+          list.append(item);
+        }
+      }
+
+      input.addEventListener("change", async () => {
+        const file = input.files[0];
+        if (!file) return;
+
+        input.disabled = true;
+        try {
+          if (file.size > 1024 * 1024) throw new Error("Task file is too large");
+          tasks = readTasks(JSON.parse(await file.text()));
+          render();
+          download.disabled = false;
+          statusMessage.textContent = tasks.length ? `Loaded ${tasks.length} tasks.` : "There are no tasks in this file.";
+        } catch {
+          statusMessage.textContent = "Could not read the file. Choose valid version 1 task data under 1 MiB.";
+        } finally {
+          input.value = "";
+          input.disabled = false;
+        }
+      });
+
+      download.addEventListener("click", () => {
+        const data = JSON.stringify({ schemaVersion: 1, tasks }, null, 2) + "\n";
+        const url = URL.createObjectURL(new Blob([data], { type: "application/json" }));
+        const link = document.createElement("a");
+        link.href = url;
+        link.download = "task-list.json";
+        link.click();
+        setTimeout(() => URL.revokeObjectURL(url), 1000);
+      });
+    </script>
+  </body>
+</html>
