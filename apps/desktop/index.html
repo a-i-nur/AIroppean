@@ -14,7 +14,18 @@
     <button id="choose" type="button" disabled>Choose workspace folder</button>
     <p id="folder" class="folder" hidden></p>
     <p id="status" role="status">Opening workspace…</p>
-    <ul id="projects" aria-label="Projects" hidden></ul>
+    <fieldset id="workspace-controls" aria-label="Workspace actions" hidden disabled>
+      <button id="prepare" type="button">Prepare workspace</button>
+      <label for="task">Task for your agent</label>
+      <textarea id="task" rows="3" maxlength="8000" aria-describedby="handoff-hint"></textarea>
+      <p id="handoff-hint">The copied prompt includes this task and the workspace path.</p>
+      <button id="copy" type="button" disabled>Copy for agent</button>
+      <div class="project-controls">
+        <h2>Projects</h2>
+        <button id="refresh" type="button">Refresh projects</button>
+      </div>
+      <ul id="projects" aria-label="Projects" hidden></ul>
+    </fieldset>
   </main>
 </body>
 </html>

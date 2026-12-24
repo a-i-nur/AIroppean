@@ -13,6 +13,12 @@ workspace/
     task-list.json
 ```
 
+## Prepare a workspace and hand off a task
+
+Choose a folder in the desktop app and click **Prepare workspace**. This creates missing `AGENTS.md`, `README.md`, `apps/` and `data/` entries. You can run preparation again to create missing entries and keep your own instructions or project files.
+
+Enter a task and click **Copy for agent**. The clipboard receives the task you typed, the selected folder's exact path and instructions to read its `AGENTS.md`. Paste it into a local coding agent with access to that folder. After the agent writes the new project, click **Refresh projects** to rescan the selected folder and open the project.
+
 ## Application files
 
 The desktop client looks for projects under `apps/`. Give each project a stable ID using lowercase letters, digits and hyphens. The ID matches the directory name. Use this manifest for the first example:
