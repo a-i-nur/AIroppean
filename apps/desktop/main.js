@@ -1,7 +1,8 @@
 const { app, BrowserWindow, dialog, ipcMain } = require('electron');
 const fs = require('node:fs/promises');
 const path = require('node:path');
-const { listProjects } = require('./workspace');
+const { listProjects, readProjectEntry } = require('./workspace');
+const { openProjectWindow } = require('./project-window');
 
 async function openWorkspace(folder) {
   try {
@@ -30,6 +31,15 @@ function createWindow() {
     },
   });
   const contents = window.webContents;
+  let activeWorkspace;
+  let projectWindow;
+
+  async function activateWorkspace(folder) {
+    const workspace = await openWorkspace(folder);
+    activeWorkspace = workspace;
+    if (projectWindow && !projectWindow.isDestroyed()) projectWindow.destroy();
+    return workspace;
+  }
   contents.on('will-navigate', (event) => event.preventDefault());
   contents.setWindowOpenHandler(() => ({ action: 'deny' }));
 
@@ -45,7 +55,7 @@ function createWindow() {
       if (error.code === 'ENOENT') return null;
       return { projects: [], message: 'Cannot restore the last workspace. Choose a folder to continue.' };
     }
-    return openWorkspace(folder);
+    return activateWorkspace(folder);
   });
 
   ipcMain.handle('workspace:choose', async (event) => {
@@ -57,7 +67,7 @@ function createWindow() {
     if (canceled) return null;
 
     const [folder] = filePaths;
-    const workspace = await openWorkspace(folder);
+    const workspace = await activateWorkspace(folder);
     try {
       const temporaryPath = statePath + '.tmp';
       await fs.writeFile(temporaryPath, JSON.stringify({ folder }));
@@ -68,7 +78,31 @@ function createWindow() {
     return workspace;
   });
 
-  window.loadFile('index.html');
+  ipcMain.handle('workspace:open-project', async (event, id) => {
+    if (event.senderFrame !== contents.mainFrame) return null;
+    const workspace = activeWorkspace;
+    if (!workspace?.projects.some((project) => project.id === id)) {
+      return { message: 'This project is unavailable. Reopen the workspace to refresh its project list.' };
+    }
+    try {
+      const project = await readProjectEntry(workspace.folder, id);
+      if (workspace !== activeWorkspace || window.isDestroyed()) return null;
+      const preview = await openProjectWindow(window, project).catch(() => null);
+      if (!preview) return { message: 'Cannot start the isolated project window. Try opening the project again.' };
+      if (workspace !== activeWorkspace || window.isDestroyed()) {
+        if (!preview.isDestroyed()) preview.destroy();
+        return null;
+      }
+      if (projectWindow && !projectWindow.isDestroyed()) projectWindow.destroy();
+      projectWindow = preview;
+      preview.show();
+      return {};
+    } catch {
+      return { message: 'Cannot open this project. Check that its manifest and index.html are regular files in the project folder, and that index.html is at most 4 MiB.' };
+    }
+  });
+
+  window.loadFile(path.join(__dirname, 'index.html'));
 }
 
 if (app.requestSingleInstanceLock()) {

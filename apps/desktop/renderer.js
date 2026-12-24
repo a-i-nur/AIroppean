@@ -7,9 +7,25 @@ function showWorkspace(workspace) {
   folder.textContent = workspace.folder ?? '';
   folder.hidden = !workspace.folder;
   projects.replaceChildren();
-  for (const name of workspace.projects) {
+  for (const { id, name } of workspace.projects) {
     const item = document.createElement('li');
-    item.textContent = name;
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.textContent = name;
+    button.addEventListener('click', async () => {
+      choose.disabled = true;
+      for (const control of projects.querySelectorAll('button')) control.disabled = true;
+      try {
+        const result = await window.workspace.openProject(id);
+        status.textContent = result?.message ?? summary;
+      } catch {
+        status.textContent = 'Cannot open this project. Try reopening the workspace.';
+      } finally {
+        choose.disabled = false;
+        for (const control of projects.querySelectorAll('button')) control.disabled = false;
+      }
+    });
+    item.append(button);
     projects.append(item);
   }
   projects.hidden = workspace.projects.length === 0;

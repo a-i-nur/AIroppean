@@ -8,8 +8,8 @@
   <body>
     <main>
       <h1>Personal Task List</h1>
-      <p>Load <a href="../../data/task-list.json" download>the example task-list.json</a>, mark a task done, and download the updated list.</p>
-      <label for="load-tasks">Load task data</label>
+      <p id="file-instructions">Load <a href="../../data/task-list.json" download>the example task-list.json</a>, mark a task done, and download the updated list.</p>
+      <label id="file-label" for="load-tasks">Load task data</label>
       <input id="load-tasks" type="file" accept=".json,application/json" aria-describedby="status" disabled>
       <p id="status" role="status">If file loading stays disabled, open this HTML file directly in a browser with JavaScript enabled.</p>
       <ul id="tasks" aria-label="Tasks"></ul>
@@ -92,7 +92,15 @@
       });
 
       statusMessage.textContent = "Choose task-list.json from the workspace's data folder.";
-      input.disabled = false;
+      if (location.protocol === "airoppean-project:") {
+        document.querySelector("#file-instructions").hidden = true;
+        document.querySelector("#file-label").hidden = true;
+        input.hidden = true;
+        download.hidden = true;
+        statusMessage.textContent = "Task data controls are available when you open this example in a browser.";
+      } else {
+        input.disabled = false;
+      }
     </script>
   </body>
 </html>
