@@ -1,0 +1,48 @@
+body {
+  margin: 0;
+  color: #172033;
+  background: #f5f7fb;
+  font: 1rem/1.5 system-ui, sans-serif;
+}
+
+main {
+  padding: clamp(1rem, 5vw, 2rem);
+}
+
+h1 {
+  margin: 0 0 1rem;
+  font-size: 1.75rem;
+}
+
+button {
+  padding: 0.6em 1em;
+  border: 0;
+  border-radius: 0.4rem;
+  background: #21498a;
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+
+button:disabled {
+  opacity: 0.6;
+  cursor: wait;
+}
+
+.folder {
+  overflow-wrap: anywhere;
+}
+
+ul {
+  padding: 0;
+  list-style: none;
+}
+
+li {
+  margin-block: 0.5rem;
+  padding: 0.65rem 0.85rem;
+  border: 1px solid #d5dce7;
+  border-radius: 0.4rem;
+  background: #fff;
+  overflow-wrap: anywhere;
+}
