@@ -1,6 +1,20 @@
 # AIroppean
 
-AIroppean is a project for running and organizing personal HTML apps built with your AI agent. The planned desktop client will open apps from a local workspace. The current repository serves the static project site at [airoppean.com](https://airoppean.com/). Follow the [MVP issues](https://github.com/a-i-nur/AIroppean/issues) for the status of the desktop client and web demo.
+AIroppean is a project for running and organizing personal HTML apps built with your AI agent. The desktop prototype lists projects from a local workspace. This repository also serves the static project site at [airoppean.com](https://airoppean.com/). Follow the [MVP issues](https://github.com/a-i-nur/AIroppean/issues) for the status of the desktop client and web demo.
+
+## Run the desktop prototype
+
+Use Node.js 24 and npm in a graphical Ubuntu/Linux session or in WSLg. From the repository root, run:
+
+```sh
+cd apps/desktop
+npm ci
+npm start
+```
+
+The first launch downloads Electron. In the window, click **Choose workspace folder** and select `examples/workspace` from this repository. The project list shows **Personal Task List**. Close the window and run `npm start` again to see the same folder and its current projects. If the folder becomes unavailable, use **Choose workspace folder** to pick another one.
+
+The desktop prototype lists names from readable version 1 manifests up to 64 KiB. See the [workspace format](docs/workspace-format.md) for the manifest fields.
 
 ## Run the site locally
 
