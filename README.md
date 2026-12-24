@@ -1,6 +1,6 @@
 # AIroppean
 
-AIroppean is a project for running and organizing personal HTML apps built with your AI agent. The desktop prototype lists projects from a local workspace. This repository also serves the static project site at [airoppean.com](https://airoppean.com/). Follow the [MVP issues](https://github.com/a-i-nur/AIroppean/issues) for the status of the desktop client and web demo.
+AIroppean is a project for running and organizing personal HTML apps built with your AI agent. The desktop prototype opens HTML projects from a local workspace. This repository also serves the static project site at [airoppean.com](https://airoppean.com/). Follow the [MVP issues](https://github.com/a-i-nur/AIroppean/issues) for the status of the desktop client and web demo.
 
 ## Run the desktop prototype
 
@@ -12,9 +12,9 @@ npm ci
 npm start
 ```
 
-The first launch downloads Electron. In the window, click **Choose workspace folder** and select `examples/workspace` from this repository. The project list shows **Personal Task List**. Close the window and run `npm start` again to see the same folder and its current projects. If the folder becomes unavailable, use **Choose workspace folder** to pick another one.
+The first launch downloads Electron. In the window, click **Choose workspace folder** and select `examples/workspace` from this repository. Click **Personal Task List** in the project list to open it in a separate window. Close the window and run `npm start` again to see the same folder and its current projects. If the folder becomes unavailable, use **Choose workspace folder** to pick another one.
 
-The desktop prototype lists names from readable version 1 manifests up to 64 KiB. See the [workspace format](docs/workspace-format.md) for the manifest fields.
+Run the desktop isolation tests with `npm test` from `apps/desktop` in the same graphical session. CI runs these tests under Xvfb with the Chromium sandbox enabled. The tests open the sample through the workspace list and exercise denied access using temporary files and loopback network fixtures. See the [workspace format](docs/workspace-format.md) for supported project files and runtime limits.
 
 ## Run the site locally
 

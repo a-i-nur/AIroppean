@@ -15,7 +15,7 @@ workspace/
 
 ## Application files
 
-The desktop client will look for projects under `apps/`. Give each project a stable ID using lowercase letters, digits and hyphens. The ID matches the directory name. Use this manifest for the first example:
+The desktop client looks for projects under `apps/`. Give each project a stable ID using lowercase letters, digits and hyphens. The ID matches the directory name. Use this manifest for the first example:
 
 | Field | Value or rule |
 | --- | --- |
@@ -24,7 +24,9 @@ The desktop client will look for projects under `apps/`. Give each project a sta
 | `name` | The name shown to the user. |
 | `entry` | `index.html` in the project directory. |
 
-Keep the example self-contained so it can be opened offline. The HTML has no automatic access to the workspace filesystem. The desktop runtime will enforce isolation before enabling import of user-created apps.
+Click a project in the desktop workspace list to open it in its own sandboxed window. The Linux client reads version 1 manifests up to 64 KiB and renders the selected project's `index.html` up to 4 MiB. Keep CSS and JavaScript inline and embed images with data URLs. Use regular files for the manifest and entry. The client rejects linked files and symbolic links in the path below the workspace.
+
+The project window has no Node.js, workspace API or access to other files. Network requests, navigation to other pages, popups, file pickers and downloads are blocked. The project window uses a temporary session and an opaque origin with browser storage disabled.
 
 ## User data and updates
 
@@ -36,4 +38,4 @@ Read the workspace's `AGENTS.md` before making changes. Create or update files u
 
 Open [index.html](../examples/workspace/apps/task-list/index.html) from the example workspace directly in a browser with JavaScript enabled. Use **Load task data** to choose [data/task-list.json](../examples/workspace/data/task-list.json). The page reports the filename and how many tasks loaded. Mark a task done, then use **Download task data** to save an updated JSON file. Reopen or replace only the HTML and load the downloaded data to verify that the changed state is preserved.
 
-In this standalone sample the user controls import and export. Automatic saving and the desktop import workflow are separate tasks.
+Use the standalone browser example for JSON import and export. Task data controls in the desktop client are planned for a later milestone.
