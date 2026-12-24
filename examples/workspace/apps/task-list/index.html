@@ -8,10 +8,10 @@
   <body>
     <main>
       <h1>Personal Task List</h1>
-      <p>Load the example's <code>data/task-list.json</code> file, mark a task done, and download the updated list.</p>
+      <p>Load <a href="../../data/task-list.json" download>the example task-list.json</a>, mark a task done, and download the updated list.</p>
       <label for="load-tasks">Load task data</label>
-      <input id="load-tasks" type="file" accept=".json,application/json">
-      <p id="status" role="status"></p>
+      <input id="load-tasks" type="file" accept=".json,application/json" aria-describedby="status" disabled>
+      <p id="status" role="status">If file loading stays disabled, open this HTML file directly in a browser with JavaScript enabled.</p>
       <ul id="tasks" aria-label="Tasks"></ul>
       <button id="download-tasks" type="button" disabled>Download task data</button>
     </main>
@@ -23,8 +23,11 @@
       let tasks = [];
 
       function readTasks(data) {
+        if (typeof data?.entry === "string" && typeof data.id === "string") {
+          throw new Error("This is the app manifest. Choose data/task-list.json.");
+        }
         if (data?.schemaVersion !== 1 || !Array.isArray(data.tasks)) {
-          throw new Error("Unsupported task file");
+          throw new Error("Choose a version 1 task-list.json data file.");
         }
 
         const ids = new Set();
@@ -32,7 +35,7 @@
           if (typeof task?.id !== "string" || !task.id.trim() ||
               typeof task.title !== "string" || !task.title.trim() ||
               typeof task.done !== "boolean" || ids.has(task.id)) {
-            throw new Error("Invalid task record");
+            throw new Error("Each task needs a unique ID, a title, and a done value of true or false.");
           }
           ids.add(task.id);
           return { id: task.id, title: task.title, done: task.done };
@@ -61,16 +64,19 @@
         if (!file) return;
 
         input.disabled = true;
+        statusMessage.textContent = `Loading ${file.name}…`;
         try {
-          if (file.size > 1024 * 1024) throw new Error("Task file is too large");
+          if (file.size > 1024 * 1024) throw new Error("The file is larger than 1 MiB.");
           tasks = readTasks(JSON.parse(await file.text()));
           render();
           download.disabled = false;
-          statusMessage.textContent = tasks.length ? `Loaded ${tasks.length} tasks.` : "There are no tasks in this file.";
-        } catch {
-          statusMessage.textContent = "Could not read the file. Choose valid version 1 task data under 1 MiB.";
-        } finally {
+          const unit = tasks.length === 1 ? "task" : "tasks";
+          statusMessage.textContent = `Loaded ${tasks.length} ${unit} from ${file.name}.`;
+        } catch (error) {
           input.value = "";
+          const detail = error instanceof SyntaxError ? "The file does not contain valid JSON." : error.message;
+          statusMessage.textContent = `Could not load ${file.name}. ${detail}`;
+        } finally {
           input.disabled = false;
         }
       });
@@ -84,6 +90,9 @@
         link.click();
         setTimeout(() => URL.revokeObjectURL(url), 1000);
       });
+
+      statusMessage.textContent = "Choose task-list.json from the workspace's data folder.";
+      input.disabled = false;
     </script>
   </body>
 </html>

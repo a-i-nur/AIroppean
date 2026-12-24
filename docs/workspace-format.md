@@ -34,6 +34,6 @@ Read the workspace's `AGENTS.md` before making changes. Create or update files u
 
 ## Try the task list
 
-Open [index.html](../examples/workspace/apps/task-list/index.html) from the example workspace in a browser. Use **Load task data** to choose `data/task-list.json`. Mark a task done, then use **Download task data** to save an updated JSON file. Reopen or replace only the HTML and load the downloaded data to verify that the changed state is preserved.
+Open [index.html](../examples/workspace/apps/task-list/index.html) from the example workspace directly in a browser with JavaScript enabled. Use **Load task data** to choose [data/task-list.json](../examples/workspace/data/task-list.json). The page reports the filename and how many tasks loaded. Mark a task done, then use **Download task data** to save an updated JSON file. Reopen or replace only the HTML and load the downloaded data to verify that the changed state is preserved.
 
 In this standalone sample the user controls import and export. Automatic saving and the desktop import workflow are separate tasks.
