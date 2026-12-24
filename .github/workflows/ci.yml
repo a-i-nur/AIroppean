@@ -37,3 +37,37 @@ jobs:
             exit 1
           fi
           cmp index.html "$response_file"
+
+  deploy:
+    name: Deploy static site
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    needs: static-site
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    environment: production
+    concurrency:
+      group: airoppean-production
+      cancel-in-progress: false
+    steps:
+      - name: Deploy over SSH
+        shell: bash
+        env:
+          DEPLOY_KEY: ${{ secrets.AIROPPEAN_DEPLOY_KEY }}
+          KNOWN_HOSTS: ${{ vars.AIROPPEAN_SSH_KNOWN_HOSTS }}
+        run: |
+          : "${DEPLOY_KEY:?Set AIROPPEAN_DEPLOY_KEY in the production environment}"
+          : "${KNOWN_HOSTS:?Set AIROPPEAN_SSH_KNOWN_HOSTS in the production environment}"
+          umask 077
+          ssh_dir="$(mktemp -d)"
+          trap 'rm -rf "$ssh_dir"' EXIT
+          printf '%s\n' "$DEPLOY_KEY" > "$ssh_dir/id"
+          printf '%s\n' "$KNOWN_HOSTS" > "$ssh_dir/known_hosts"
+          ssh -T -i "$ssh_dir/id" -o BatchMode=yes -o IdentitiesOnly=yes \
+            -o StrictHostKeyChecking=yes -o UserKnownHostsFile="$ssh_dir/known_hosts" \
+            -o ConnectTimeout=15 deploy@airoppean.com "deploy $GITHUB_SHA"
+
+      - name: Verify public HTTPS response
+        run: |
+          curl --fail --silent --show-error --retry 8 --retry-all-errors \
+            --retry-delay 2 --max-time 10 https://airoppean.com/ --output "$RUNNER_TEMP/index.html"
+          grep -Fq '<h1>AIroppean</h1>' "$RUNNER_TEMP/index.html"
