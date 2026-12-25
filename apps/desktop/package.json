@@ -7,7 +7,7 @@
   "main": "main.js",
   "scripts": {
     "start": "electron .",
-    "test": "electron test/isolation.js && electron test/workspace.js"
+    "test": "electron test/isolation.js && electron test/workspace.js && node test/data-lifecycle.js"
   },
   "devDependencies": {
     "electron": "45.8.2"

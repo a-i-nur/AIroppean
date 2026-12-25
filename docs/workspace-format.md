@@ -29,19 +29,31 @@ The desktop client looks for projects under `apps/`. Give each project a stable 
 | `id` | The stable project ID, such as `task-list`. |
 | `name` | The name shown to the user. |
 | `entry` | `index.html` in the project directory. |
+| `dataSchema` | Optional. Set to `task-list-v1` to enable task records for this project. |
 
 Click a project in the desktop workspace list to open it in its own sandboxed window. The Linux client reads version 1 manifests up to 64 KiB and renders the selected project's `index.html` up to 4 MiB. Keep CSS and JavaScript inline and embed images with data URLs. Use regular files for the manifest and entry. The client rejects linked files and symbolic links in the path below the workspace.
 
-The project window has no Node.js, workspace API or access to other files. Network requests, navigation to other pages, popups, file pickers and downloads are blocked. The project window uses a temporary session and an opaque origin with browser storage disabled.
+The project window has no Node.js, shell API or direct filesystem access. Network requests, navigation to other pages, popups, file pickers and downloads are blocked. The project window uses a temporary session and an opaque origin with browser storage disabled.
 
 ## User data and updates
 
-This example stores records in `data/task-list.json`, with its own `schemaVersion` and a list of tasks. Each task has a stable `id`, a `title`, and a Boolean `done` field. The initial file contains sample data.
+Personal Task List stores its records in `data/task-list.json`. A task data file has `schemaVersion: 1` and an array named `tasks`. Each record has a unique non-empty string `id`, a non-empty string `title`, and a Boolean `done`. The desktop client reads task data files up to 1 MiB.
 
-Read the workspace's `AGENTS.md` before making changes. Create or update files under `apps/<id>/` for application code. Keep the existing ID and leave `data/<id>.json` intact on ordinary HTML updates. New seed records belong in a new project's data file. If an existing data shape needs to change, preserve the original file and make the migration a separate, explicit change.
+A project with `dataSchema: "task-list-v1"` gets `window.projectData` in its isolated desktop window. Both methods return promises.
+
+- `read()` returns the project's task IDs, titles and completion states.
+- `setDone(taskId, done)` updates the Boolean for an existing record. The desktop client chooses `data/<id>.json` from the open project's identity and publishes changes with an atomic file replacement. A failed save leaves the previous file available. Personal Task List restores the checkbox and shows an error on failure.
+
+Keep the project ID and its data file when replacing `index.html`. If you copied the example before desktop persistence was available, add the `dataSchema` field to its manifest when updating the HTML. Close the preview before manually editing its JSON.
+
+## Export and import a project
+
+Click **Export** beside a project and choose a parent directory. The desktop client creates `<id>-export/` with the same workspace layout. It copies `apps/<id>/manifest.json`, `apps/<id>/index.html` and the project's `data/<id>.json` when present. A project that declares the task data schema must include its JSON.
+
+Choose a destination workspace in the desktop app. A new empty directory works. Click **Import project** and select the exported folder. The client validates the single project and its records before copying them and refreshes the destination list on success. A conflicting project ID or data filename prevents import. Export also requires an unused destination folder name.
 
 ## Try the task list
 
-Open [index.html](../examples/workspace/apps/task-list/index.html) from the example workspace directly in a browser with JavaScript enabled. Use **Load task data** to choose [data/task-list.json](../examples/workspace/data/task-list.json). The page reports the filename and how many tasks loaded. Mark a task done, then use **Download task data** to save an updated JSON file. Reopen or replace only the HTML and load the downloaded data to verify that the changed state is preserved.
+Copy [the example workspace](../examples/workspace) to a writable directory and select the copy in the desktop client. Open **Personal Task List** and mark a task done. The app saves the change automatically. Reopen the desktop client and project to verify the checkmark.
 
-Use the standalone browser example for JSON import and export. Task data controls in the desktop client are planned for a later milestone.
+The [standalone browser example](../examples/workspace/apps/task-list/index.html) also supports manual **Load task data** and **Download task data** with the same JSON format.

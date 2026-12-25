@@ -1,5 +1,8 @@
 const { BrowserWindow, protocol, session } = require('electron');
 const { randomUUID } = require('node:crypto');
+const path = require('node:path');
+const { taskRecords } = require('./project-storage');
+const { taskDataSchema } = require('./workspace');
 
 const scheme = 'airoppean-project';
 const entryURL = scheme + '://app/index.html';
@@ -19,7 +22,9 @@ const policy = [
   "frame-ancestors 'none'",
 ].join('; ');
 
-async function openProjectWindow(parent, { name, html }) {
+async function openProjectWindow(parent, project) {
+  const { name, html, dataSchema } = project;
+  const hasTaskData = dataSchema === taskDataSchema;
   const projectSession = session.fromPartition('project-' + randomUUID(), { cache: false });
   await projectSession.setProxy({
     mode: 'fixed_servers',
@@ -58,6 +63,7 @@ async function openProjectWindow(parent, { name, html }) {
     autoHideMenuBar: true,
     webPreferences: {
       session: projectSession,
+      ...(hasTaskData ? { preload: path.join(__dirname, 'project-preload.js') } : {}),
       sandbox: true,
       contextIsolation: true,
       nodeIntegration: false,
@@ -76,6 +82,25 @@ async function openProjectWindow(parent, { name, html }) {
   });
 
   const contents = window.webContents;
+  if (hasTaskData) {
+    const records = taskRecords(project);
+    function validSender(event) {
+      return event.sender === contents && event.senderFrame === contents.mainFrame &&
+        event.senderFrame?.url === entryURL;
+    }
+    contents.ipc.handle('project-data:read', (event, ...args) => {
+      if (!validSender(event) || args.length !== 0) throw new Error('Invalid project data request');
+      return records.read().catch(() => { throw new Error('Cannot read this project’s task data'); });
+    });
+    contents.ipc.handle('project-data:set-done', async (event, ...args) => {
+      if (!validSender(event) || args.length !== 2) throw new Error('Invalid project data request');
+      try {
+        await records.setDone(...args);
+      } catch {
+        throw new Error('Cannot save this project’s task data');
+      }
+    });
+  }
   contents.setWebRTCIPHandlingPolicy('disable_non_proxied_udp');
   contents.on('will-frame-navigate', block);
   contents.on('will-redirect', block);

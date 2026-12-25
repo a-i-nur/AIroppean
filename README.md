@@ -12,11 +12,11 @@ npm ci
 npm start
 ```
 
-The first launch downloads Electron. In the window, click **Choose workspace folder** and select `examples/workspace` from this repository. Click **Personal Task List** in the project list to open it in a separate window. Close the window and run `npm start` again to see the same folder and its current projects. If the folder becomes unavailable, use **Choose workspace folder** to pick another one.
+The first launch downloads Electron. In the window, click **Choose workspace folder** and select a writable copy of `examples/workspace` from this repository. Click **Personal Task List** in the project list to open it offline in a separate window. Mark a task done and wait for the save confirmation. To move it to another workspace, use **Export** beside the project, choose the new workspace, and click **Import project**. Close the window and run `npm start` again to see the same folder and its current projects. If the folder becomes unavailable, use **Choose workspace folder** to pick another one.
 
 To start a new project with a coding agent, choose a folder, click **Prepare workspace**, then write a task and click **Copy for agent**. Paste the prompt into your agent. Click **Refresh projects** when the agent finishes.
 
-Run the desktop tests with `npm test` from `apps/desktop` in the same graphical session. CI runs these tests under Xvfb with the Chromium sandbox enabled. The tests cover repeat preparation, the clipboard handoff, project discovery and isolation using temporary workspaces and loopback network fixtures. See the [workspace format](docs/workspace-format.md) for supported project files and runtime limits.
+Run the desktop tests with `npm test` from `apps/desktop` in the same graphical session. CI runs these tests under Xvfb with the Chromium sandbox enabled. The tests cover workspace preparation, the clipboard handoff, isolation, saved records across a full process restart and HTML update, and project transfer using temporary workspaces and loopback network fixtures. See the [workspace format](docs/workspace-format.md) for supported project files and runtime limits.
 
 ## Run the site locally
 

@@ -6,6 +6,7 @@ const prepare = document.querySelector('#prepare');
 const task = document.querySelector('#task');
 const copy = document.querySelector('#copy');
 const refresh = document.querySelector('#refresh');
+const importProject = document.querySelector('#import');
 const projects = document.querySelector('#projects');
 
 function showWorkspace(workspace) {
@@ -30,7 +31,15 @@ function showWorkspace(workspace) {
       const result = await window.workspace.openProject(id);
       status.textContent = result?.message ?? summary;
     }, 'Cannot open this project. Refresh projects and try again.'));
-    item.append(button);
+    const exportButton = document.createElement('button');
+    exportButton.type = 'button';
+    exportButton.textContent = 'Export';
+    exportButton.setAttribute('aria-label', 'Export ' + name);
+    exportButton.addEventListener('click', () => runAction(async () => {
+      const result = await window.workspace.exportProject(id);
+      if (result?.message) status.textContent = result.message;
+    }, 'Cannot export this project. Try again.'));
+    item.append(button, exportButton);
     projects.append(item);
   }
   projects.hidden = count === 0;
@@ -73,6 +82,12 @@ refresh.addEventListener('click', () => runAction(async () => {
   const workspace = await window.workspace.refresh();
   if (workspace) showWorkspace(workspace);
 }, 'Cannot refresh the project list. Try again.'));
+
+importProject.addEventListener('click', () => runAction(async () => {
+  const result = await window.workspace.importProject();
+  if (result?.workspace) showWorkspace(result.workspace);
+  if (result?.message) status.textContent = result.message;
+}, 'Cannot import this project. Try again.'));
 
 runAction(async () => {
   const workspace = await window.workspace.restore();

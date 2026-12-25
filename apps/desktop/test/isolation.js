@@ -145,6 +145,7 @@ async function run() {
     assert.notEqual(contents.session, shell.webContents.session);
     assert.equal(contents.getLastWebPreferences().sandbox, true);
     assert.equal(contents.getLastWebPreferences().preload, undefined);
+    assert.equal(await contents.executeJavaScript('typeof window.projectData'), 'undefined');
     assert.deepEqual(await contents.executeJavaScript('window.results'), {
       fetches: targets.map(() => true), socket: true, storageDenied: true, popupDenied: true,
       candidates: [], origin: 'null', bridge: 'undefined', node: 'undefined', process: 'undefined',
