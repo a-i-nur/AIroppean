@@ -7,9 +7,7 @@ export function setupInstall(t) {
   function render() {
     button.hidden = installed || !offer;
     document.querySelector("#offline").textContent = t(status);
-    for (const item of document.querySelectorAll('[data-i18n="install"]')) {
-      item.textContent = t(installed ? "installed" : "install");
-    }
+    document.querySelector("#installed").hidden = !installed;
   }
 
   window.addEventListener("beforeinstallprompt", event => {

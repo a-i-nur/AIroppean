@@ -1,8 +1,10 @@
 # AIroppean
 
-AIroppean helps you build personal HTML apps with a coding agent. Open **Showcase** to try Personal Task List without an account. Add, complete, filter or delete tasks. The demo stores tasks in this browser’s local storage and sends no records to a server. **Reset demo** restores the sample list and keeps your language and theme. Clearing site data removes both tasks and preferences.
+Open **Workspace** to try three guest apps without an account. Plan tasks by weekday, check off groceries by category or track habits for the week. Records stay in this browser. **Reset all** restores all three samples while keeping your language and theme. Existing guest task lists appear under Monday in the planner.
 
-**Copy for agent** gives your coding agent instructions to create a separate local workspace with its own HTML app and JSON data. Open the generated HTML directly and use its JSON import and export. The web app currently offers the guest example on desktop and mobile. The [catalog](https://github.com/a-i-nur/AIroppean/issues/10) and [desktop Chromium folder integration](https://github.com/a-i-nur/AIroppean/issues/11) are planned. The optional Linux/WSLg desktop prototype already opens workspace folders.
+To make your own HTML app, select **Get started**, then **Copy instructions**. Paste the instructions into a coding agent that can create files on your computer. Open the task list from the agent’s reply. Use **Load** to select the records file and **Save** to download a new copy. Load the latest copy next time.
+
+The site and installed app offer the guest Workspace. The [catalog](https://github.com/a-i-nur/AIroppean/issues/10) and [desktop Chromium folder integration](https://github.com/a-i-nur/AIroppean/issues/11) are planned. The optional Linux/WSLg desktop prototype already opens workspace folders. You can copy a separate setup request for your agent from the Linux section.
 
 ## Run the desktop prototype
 
@@ -37,7 +39,7 @@ curl --fail --silent --show-error --retry 8 --retry-all-errors \
   --retry-delay 1 http://127.0.0.1:8081/ | cmp index.html -
 ```
 
-After the first successful load, check **Install AIroppean** for offline readiness. In a supported Chromium browser use the install button when offered or the browser menu. On iOS, open the site in Safari and use **Share → Add to Home Screen**. You can reopen the site and guest list offline without installing.
+After the first successful load, check the offline status under **Use AIroppean on your device**. In a supported Chromium browser use the install button when offered or the browser menu. On iOS, open the site in Safari and use **Share → Add to Home Screen**. You can reopen the guest Workspace offline without installing.
 
 To run the browser checks against Compose, use Node.js 24 and Google Chrome (or set `CHROME_BIN` to a Chromium executable). From the repository root run
 
