@@ -1,2 +1,4 @@
 *
 !index.html
+!apps/web/public/
+!apps/web/nginx.conf
