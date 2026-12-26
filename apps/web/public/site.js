@@ -1,10 +1,9 @@
 import { messages } from "./messages.js";
-import { setupTasks } from "./tasks.js";
+import { setupWorkspace } from "./workspace.js";
 import { setupInstall } from "./install.js";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
-const mobile = matchMedia("(max-width: 820px), (pointer: coarse)");
 let language = navigator.language.slice(0, 2);
 let theme = "dark";
 try {
@@ -15,7 +14,7 @@ try {
 }
 if (!Object.hasOwn(messages, language)) language = "en";
 const t = key => messages[language][key];
-const renderTasks = setupTasks(t);
+const renderWorkspace = setupWorkspace(t);
 const renderInstall = setupInstall(t);
 
 function promptText() {
@@ -26,12 +25,8 @@ function promptText() {
     'apps/task-list/manifest.json\n{"schemaVersion":1,"id":"task-list","name":"Personal Task List","entry":"index.html","dataSchema":"task-list-v1"}',
     "data/task-list.json\n" + JSON.stringify(data),
     t("prompt.end"),
+    t("prompt.reply"),
   ].join("\n\n");
-}
-
-function updateDevice() {
-  const picker = !mobile.matches && typeof window.showDirectoryPicker === "function";
-  $("#device").textContent = t(picker ? "detected" : "guest");
 }
 
 function render() {
@@ -50,9 +45,7 @@ function render() {
   const target = t(theme === "dark" ? "light" : "dark");
   $("#theme-label").textContent = target;
   $("#theme-btn").setAttribute("aria-label", target);
-  $("#prompt").textContent = promptText();
-  updateDevice();
-  renderTasks();
+  renderWorkspace();
   renderInstall();
 }
 
@@ -77,9 +70,20 @@ for (const button of document.querySelectorAll("[data-lang]")) {
   };
 }
 
+function showPrompt(text, title) {
+  const field = $("#manual textarea");
+  $("#manual-title").textContent = t(title);
+  field.value = text;
+  $("#manual").showModal();
+  field.select();
+}
+
+$("#preview").onclick = () => showPrompt(promptText(), "preview");
 let toastTimer;
-async function copyPrompt() {
-  const text = promptText();
+async function copyPrompt(event) {
+  const text = event.currentTarget.dataset.copy === "linux"
+    ? t("linuxPrompt") + " https://github.com/a-i-nur/AIroppean"
+    : promptText();
   try {
     await navigator.clipboard.writeText(text);
     const toast = $("#toast");
@@ -88,25 +92,22 @@ async function copyPrompt() {
     clearTimeout(toastTimer);
     toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
   } catch {
-    const field = $("#manual textarea");
-    field.value = text;
-    $("#manual").showModal();
-    field.select();
+    showPrompt(text, "manual");
   }
 }
 for (const button of document.querySelectorAll("[data-copy]")) button.onclick = copyPrompt;
 
 function navigate() {
-  const full = location.hash === "#showcase";
-  $(".landing").classList.toggle("full", full);
+  // Retain bookmarks created before the Workspace rename.
+  const full = ["#workspace", "#showcase"].includes(location.hash);
+  $("main").classList.toggle("full", full);
   for (const link of document.querySelectorAll("nav a")) {
-    link.setAttribute("aria-current", (link.hash === "#showcase") === full ? "page" : "false");
+    link.setAttribute("aria-current", (link.hash === "#workspace") === full ? "page" : "false");
   }
-  if (full) $("#task-title").focus({ preventScroll: true });
+  if (full) $("#workspace-title").focus({ preventScroll: true });
   if (full || !location.hash) window.scrollTo(0, 0);
 }
 
-mobile.addEventListener("change", updateDevice);
 window.addEventListener("hashchange", navigate);
 render();
 navigate();
