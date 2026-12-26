@@ -6,7 +6,7 @@ const $ = selector => document.querySelector(selector);
 
 function initial() {
   return {
-    app: "week", day: 0,
+    app: "week", day: 0, tutorial: true,
     week: [
       { sample: "walk", day: 0, done: true },
       { sample: "call", day: 0, done: false },
@@ -34,6 +34,8 @@ function load() {
         ![saved.week, saved.shop, saved.habits].every(list => Array.isArray(list) &&
           list.every(item => typeof item?.title === "string" || typeof item?.sample === "string")) ||
         !saved.habits.every(item => Array.isArray(item.checks))) throw new Error("Invalid guest data");
+    // A previous release stored only the three app IDs. Keep this field compatible.
+    saved.tutorial ??= true;
     return saved;
   }
   const state = initial();
@@ -70,11 +72,12 @@ export function setupWorkspace(t) {
   restore();
   window.addEventListener("storage", event => {
     if (event.key !== key && event.key !== null) return;
-    const { app, day } = state;
+    const { app, day, tutorial } = state;
     restore();
     // Refresh records without moving the visitor away from their current view.
     state.app = app;
     state.day = day;
+    state.tutorial = tutorial;
     render();
   });
 
@@ -165,8 +168,17 @@ export function setupWorkspace(t) {
 
   function render() {
     const { app, day } = state;
-    $("#workspace").dataset.app = app;
-    for (const tool of tools) tool.ariaPressed = String(tool.dataset.tool === app);
+    const active = state.tutorial ? "learn" : app;
+    $("#workspace").dataset.app = active;
+    for (const tool of tools) {
+      if (tool.dataset.tool === active) tool.setAttribute("aria-current", "page");
+      else tool.removeAttribute("aria-current");
+    }
+    $("#storage").textContent = t(temporary ? "temporary" : "storage");
+    $("#tutorial").hidden = !state.tutorial;
+    $("#template").hidden = state.tutorial;
+    if (state.tutorial) return;
+    $("#template-text").textContent = t("recipe." + app) + " " + t("recipe.shared");
     $("#app-title").textContent = t(app + ".title");
     $("#days").hidden = app !== "week";
     $("#days").replaceChildren(...days.map(dayButton));
@@ -188,17 +200,52 @@ export function setupWorkspace(t) {
     $("#empty").textContent = t(app + ".empty");
     input.placeholder = t(app + ".new");
     input.setAttribute("aria-label", input.placeholder);
-    $("#storage").textContent = t(temporary ? "temporary" : "storage");
   }
 
-  for (const tool of tools) {
-    tool.onclick = () => {
-      state.app = tool.dataset.tool;
-      input.value = "";
-      save();
-      render();
-    };
+  const workspace = $("#workspace");
+  const files = $("#files");
+  const folders = $("#folders");
+  const mobile = matchMedia("(max-width: 640px)");
+
+  function showFiles(open) {
+    const visible = Boolean(open && mobile.matches);
+    folders.setAttribute("aria-expanded", String(visible));
+    workspace.classList.toggle("files-open", visible);
   }
+  showFiles(false);
+  mobile.addEventListener("change", () => showFiles(false));
+  folders.onclick = () => showFiles(!workspace.classList.contains("files-open"));
+  files.onkeydown = event => {
+    if (event.key === "Escape" && mobile.matches) {
+      showFiles(false);
+      folders.focus();
+    }
+  };
+
+  function selectPage(name) {
+    state.tutorial = name === "learn";
+    if (!state.tutorial) state.app = name;
+    files.querySelector('[data-tool="' + name + '"]').closest("details").open = true;
+    $("#recipe").open = false;
+    input.value = "";
+    showFiles(false);
+    save();
+    render();
+    const title = $(state.tutorial ? "#learn-title" : "#app-title");
+    title.focus({ preventScroll: true });
+    if (mobile.matches) folders.scrollIntoView({ block: "nearest" });
+  }
+
+  for (const tool of tools) tool.onclick = () => selectPage(tool.dataset.tool);
+  $("#browse").onclick = () => {
+    showFiles(true);
+    const first = $('[data-tool="week"]');
+    first.closest("details").open = true;
+    first.focus();
+    first.scrollIntoView({ block: "nearest" });
+  };
+  $("#try-shop").onclick = () => selectPage("shop");
+
   input.form.onsubmit = event => {
     event.preventDefault();
     const title = input.value.trim();
@@ -219,6 +266,8 @@ export function setupWorkspace(t) {
   $("#reset").onclick = () => {
     if (!confirm(t("confirm"))) return;
     state = initial();
+    files.querySelectorAll("details").forEach(folder => { folder.open = true; });
+    showFiles(false);
     input.value = "";
     category.selectedIndex = 0;
     save();

@@ -18,12 +18,10 @@ const renderWorkspace = setupWorkspace(t);
 const renderInstall = setupInstall(t);
 
 function promptText() {
-  const data = { schemaVersion: 1, tasks: [{ id: "first", title: t("sample1"), done: false }] };
   return [
     t("prompt.start"),
     t("prompt.rules"),
-    'apps/task-list/manifest.json\n{"schemaVersion":1,"id":"task-list","name":"Personal Task List","entry":"index.html","dataSchema":"task-list-v1"}',
-    "data/task-list.json\n" + JSON.stringify(data),
+    'apps/<id>/manifest.json\n{"schemaVersion":1,"id":"<id>","name":"<App Name>","entry":"index.html","dataSchema":"json-v1"}',
     t("prompt.end"),
     t("prompt.reply"),
   ].join("\n\n");
@@ -81,9 +79,10 @@ function showPrompt(text, title) {
 $("#preview").onclick = () => showPrompt(promptText(), "preview");
 let toastTimer;
 async function copyPrompt(event) {
-  const text = event.currentTarget.dataset.copy === "linux"
-    ? t("linuxPrompt") + " https://github.com/a-i-nur/AIroppean"
-    : promptText();
+  const target = event.currentTarget.dataset.copy;
+  let text = promptText();
+  if (target === "linux") text = t("linuxPrompt") + " https://github.com/a-i-nur/AIroppean";
+  if (target === "template") text = $("#template-text").textContent;
   try {
     await navigator.clipboard.writeText(text);
     const toast = $("#toast");
@@ -106,6 +105,10 @@ function navigate() {
   }
   if (full) $("#workspace-title").focus({ preventScroll: true });
   if (full || !location.hash) window.scrollTo(0, 0);
+  if (location.hash === "#start") {
+    $("#start").focus({ preventScroll: true });
+    $("#start").scrollIntoView();
+  }
 }
 
 window.addEventListener("hashchange", navigate);

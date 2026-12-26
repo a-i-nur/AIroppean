@@ -47,6 +47,9 @@ test("manifest and icons are served, installation requires a browser offer", asy
     const bytes = await (await page.request.get(url + icon.src)).body();
     assert.equal(bytes.readUInt32BE(16) + "x" + bytes.readUInt32BE(20), icon.sizes);
   }
+  assert.equal(await page.locator("#devices #native-install").count(), 1);
+  assert.equal(await page.locator("#devices details[open]").count(), 0);
+  assert.equal(await page.locator("#native-install").getAttribute("aria-describedby"), "shortcut");
   await page.evaluate(() => {
     const event = new Event("beforeinstallprompt", { cancelable: true });
     event.prompt = () => { window.prompted = true; };
@@ -57,8 +60,15 @@ test("manifest and icons are served, installation requires a browser offer", asy
   assert.ok(await page.locator("#native-install").isHidden());
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
   assert.equal(await page.locator("#installed").innerText(), messages.en.installed);
+  await page.click("#devices summary");
   assert.match(await page.locator("[data-i18n=ios]").innerText(), /Add to Home Screen/);
 });
+
+async function selectPage(page, tool) {
+  if (await page.locator("#files").isHidden()) await page.click("#folders");
+  await page.click('[data-tool="' + tool + '"]');
+  assert.equal(await page.locator('#files [aria-current="page"]').getAttribute("data-tool"), tool);
+}
 
 test("every locale fits desktop and mobile, and Start goes to the first step", async t => {
   const page = await open(t);
@@ -73,16 +83,16 @@ test("every locale fits desktop and mobile, and Start goes to the first step", a
     assert.doesNotMatch(await page.locator("body").innerText(), /showcase/i);
     for (const width of [320, 360, 390, 768, 1024, 1440]) {
       await page.setViewportSize({ width, height: 844 });
-      for (const app of ["week", "shop", "habits"]) {
-        await page.locator('[data-tool="' + app + '"]').click();
+      for (const app of ["learn", "week", "shop", "habits"]) {
+        await selectPage(page, app);
         const overflow = await page.evaluate(() => {
-          const elements = document.querySelectorAll("body, header, #workspace, .stage, .step, .devices, button");
+          const elements = document.querySelectorAll("body, header, #workspace, .stage, .step, .benefit-cards, #devices, #files, button");
           return Array.from(elements).filter(el => el.scrollWidth > el.clientWidth + 1)
             .map(el => el.className || el.id || el.tagName);
         });
         assert.deepEqual(overflow, [], [language, width, app].join(" "));
       }
-      await page.locator('[href="#start"]').click();
+      await page.locator('.intro [href="#start"]').click();
       const button = await page.locator(".step [data-copy]").boundingBox();
       const header = await page.locator("header").boundingBox();
       assert.ok(button.y >= header.height && button.y + button.height <= 844, language + " " + width);
@@ -99,7 +109,8 @@ async function add(page, title) {
 test("all three guest tools keep edits offline and share one confirmed reset", async t => {
   const page = await open(t);
   await page.waitForFunction(() => navigator.serviceWorker.controller);
-  await page.locator("nav a").last().click();
+  await page.click('.intro [href="#workspace"]');
+  await selectPage(page, "week");
   await page.locator("#days button").nth(2).click();
   await add(page, "<b>Wednesday</b>");
   assert.equal(await page.locator("#items b").count(), 0);
@@ -130,6 +141,7 @@ test("all three guest tools keep edits offline and share one confirmed reset", a
   page.once("dialog", dialog => dialog.accept());
   await page.click("#reset");
   await page.goto(url + "/index.html");
+  await selectPage(page, "week");
   assert.equal(await page.locator("#items .row").count(), 3);
   assert.equal(await page.locator("#items span").first().textContent(), messages.fr.walk);
   await page.locator("#days button").nth(2).click();
@@ -145,6 +157,7 @@ test("old guest records survive the upgrade and reset propagates between tabs", 
   await page.evaluate(() => localStorage.setItem("airoppean.guest.tasks.v1",
     JSON.stringify([{ title: "Keep me", done: true }])));
   await page.goto(url + "/index.html#showcase");
+  await selectPage(page, "week");
   assert.ok(await page.getByLabel("Keep me", { exact: true }).isChecked());
   const second = await page.context().newPage();
   second.setDefaultTimeout(8000);
@@ -173,9 +186,10 @@ test("copy matches the local app instructions, with a separate Linux request and
   await page.click("#preview");
   assert.equal(await page.locator("dialog textarea").inputValue(), text);
   await page.click("dialog button");
-  for (const part of ["AGENTS.md", "apps/task-list/index.html", "apps/task-list/manifest.json",
-    "data/task-list.json", "Load", "Save", "link"]) assert.ok(text.includes(part));
-  assert.doesNotMatch(text, /electron|github/i);
+  for (const part of ["AGENTS.md", "apps/<id>/", "manifest.json", "index.html",
+    "data/<id>.json", "window.projectData", "localStorage"]) assert.ok(text.includes(part));
+  assert.doesNotMatch(text, /Personal Task List|electron|github/i);
+  await page.click("#devices summary");
   await page.click("[data-copy=linux]");
   assert.match(await page.evaluate(() => window.copied), /Electron/);
   await page.evaluate(() => { navigator.clipboard.writeText = undefined; });
@@ -192,6 +206,79 @@ test("blocked storage still allows temporary edits", async t => {
   });
   await page.reload();
   assert.equal(await page.locator("#storage").innerText(), messages.en.temporary);
+  await selectPage(page, "week");
   await page.locator("#items input").first().uncheck();
   assert.match(await page.locator("#count").innerText(), /0 \/ 3/);
+});
+
+test("tutorial, keyboard navigation and copyable template prompts work on desktop and phone", async t => {
+  for (const width of [390, 1440]) {
+    const page = await open(t, { viewport: { width, height: 844 } });
+    await page.evaluate(() => {
+      Object.defineProperty(navigator, "clipboard", {
+        value: { writeText: async text => { window.copied = text; } },
+      });
+    });
+    await page.click('.intro [href="#workspace"]');
+    assert.ok(await page.isVisible("#tutorial"));
+    assert.deepEqual(await page.locator("#files summary").allTextContents(), ["Learning", "Templates"]);
+    assert.equal((await page.locator('#files [aria-current="page"]').textContent()).trim(), "start-here.html");
+    assert.equal(await page.isVisible("#files"), width > 640);
+    await page.click("#browse");
+    assert.ok(await page.isVisible("#files"));
+    assert.equal(await page.evaluate(() => document.activeElement.dataset.tool), "week");
+    const templates = page.locator("#files summary").last();
+    await templates.press("Enter");
+    assert.ok(await page.isHidden("[data-tool=week]"));
+    await templates.press("Space");
+    await page.locator("[data-tool=week]").press("Enter");
+    assert.equal(await page.isVisible("#files"), width > 640);
+    for (const app of ["week", "shop", "habits"]) {
+      await selectPage(page, app);
+      assert.ok(await page.isHidden("#template-text"));
+      await page.click("#recipe summary");
+      await page.click("[data-copy=template]");
+      const text = await page.locator("#template-text").innerText();
+      assert.equal(await page.evaluate(() => window.copied), text);
+      assert.ok(text.includes(messages.en["recipe." + app]));
+    }
+    await selectPage(page, "learn");
+    await page.click("#try-shop");
+    assert.equal(await page.locator("#workspace").getAttribute("data-app"), "shop");
+    await page.locator("#items input").first().check();
+    await page.reload();
+    assert.ok(await page.locator("#items input").first().isChecked());
+    await selectPage(page, "learn");
+    await page.click('#tutorial [href="#start"]');
+    await page.waitForFunction(() => document.activeElement.id === "start");
+    assert.ok(await page.isVisible(".step [data-copy]"));
+    assert.equal(await page.locator(".benefit-cards article").count(), 3);
+    const steps = await page.locator(".step").evaluateAll(nodes =>
+      nodes.map(node => node.getBoundingClientRect().toJSON()));
+    assert.equal(steps.length, 3);
+    assert.ok(steps[0].bottom <= steps[1].top && steps[1].bottom <= steps[2].top);
+  }
+});
+
+test("records from the previous three-tab release survive the tutorial and offline reload", async t => {
+  const page = await open(t, { viewport: { width: 390, height: 844 } });
+  await page.waitForFunction(() => navigator.serviceWorker.controller);
+  const existing = {
+    app: "shop", day: 3,
+    week: [{ title: "Keep Thursday", done: true, day: 3 }],
+    shop: [{ title: "Keep bread", done: false, category: "bakery" }],
+    habits: [{ title: "Keep Sunday", checks: [6] }],
+  };
+  await page.evaluate(data => localStorage.setItem("airoppean.guest.workspace.v1", JSON.stringify(data)), existing);
+  await page.context().setOffline(true);
+  await page.reload();
+  assert.ok(await page.isVisible("#tutorial"));
+  await selectPage(page, "week");
+  assert.ok(await page.getByLabel("Keep Thursday", { exact: true }).isChecked());
+  await selectPage(page, "shop");
+  await page.getByLabel("Keep bread", { exact: true }).check();
+  await page.reload();
+  assert.ok(await page.getByLabel("Keep bread", { exact: true }).isChecked());
+  await selectPage(page, "habits");
+  assert.equal(await page.getByRole("button", { name: "Keep Sunday · Su" }).getAttribute("aria-pressed"), "true");
 });
