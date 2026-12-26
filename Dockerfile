@@ -1,3 +1,8 @@
 FROM nginx:stable-alpine-slim
 
-COPY index.html /usr/share/nginx/html/index.html
+COPY apps/web/nginx.conf /etc/nginx/conf.d/default.conf
+WORKDIR /usr/share/nginx/html
+COPY index.html .
+COPY apps/web/public/ .
+RUN revision="$(sha256sum index.html *.js *.css *.png *.webmanifest | sha256sum | cut -d' ' -f1)" \
+    && sed -i "s/BUILD_HASH/$revision/" sw.js

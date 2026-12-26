@@ -1,6 +1,8 @@
 # AIroppean
 
-AIroppean is a project for running and organizing personal HTML apps built with your AI agent. The desktop prototype opens HTML projects from a local workspace. This repository also serves the static project site at [airoppean.com](https://airoppean.com/). Follow the [MVP issues](https://github.com/a-i-nur/AIroppean/issues) for the status of the desktop client and web demo.
+AIroppean helps you build personal HTML apps with a coding agent. Open **Showcase** to try Personal Task List without an account. Add, complete, filter or delete tasks. The demo stores tasks in this browser’s local storage and sends no records to a server. **Reset demo** restores the sample list and keeps your language and theme. Clearing site data removes both tasks and preferences.
+
+**Copy for agent** gives your coding agent instructions to create a separate local workspace with its own HTML app and JSON data. Open the generated HTML directly and use its JSON import and export. The web app currently offers the guest example on desktop and mobile. The [catalog](https://github.com/a-i-nur/AIroppean/issues/10) and [desktop Chromium folder integration](https://github.com/a-i-nur/AIroppean/issues/11) are planned. The optional Linux/WSLg desktop prototype already opens workspace folders.
 
 ## Run the desktop prototype
 
@@ -34,6 +36,17 @@ Open [http://127.0.0.1:8081/](http://127.0.0.1:8081/) or verify the response wit
 curl --fail --silent --show-error --retry 8 --retry-all-errors \
   --retry-delay 1 http://127.0.0.1:8081/ | cmp index.html -
 ```
+
+After the first successful load, check **Install AIroppean** for offline readiness. In a supported Chromium browser use the install button when offered or the browser menu. On iOS, open the site in Safari and use **Share → Add to Home Screen**. You can reopen the site and guest list offline without installing.
+
+To run the browser checks against Compose, use Node.js 24 and Google Chrome (or set `CHROME_BIN` to a Chromium executable). From the repository root run
+
+```sh
+npm ci --prefix apps/web
+npm test --prefix apps/web
+```
+
+The root `index.html` and [web assets](apps/web/public/) ship together. Docker computes a new service worker cache name from the shell files. Include new offline assets in `sw.js` and the Dockerfile hash inputs. Close all open tabs of the previous version to let an updated worker take over.
 
 Stop the local site when you finish:
 
