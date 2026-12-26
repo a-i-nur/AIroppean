@@ -106,6 +106,27 @@
                   <span><span data-i18n="habits"></span>.html</span>
                 </button>
               </details>
+              <section id="local-folder-group" class="local-section" aria-labelledby="local-folder-heading" hidden>
+                <div class="local-head">
+                  <h3 id="local-folder-heading" data-i18n="local.title"></h3>
+                  <span id="local-folder-name" class="mono" hidden></span>
+                </div>
+                <div id="local-app-list" class="local-apps"></div>
+                <p id="local-folder-hint" class="local-note" role="status"></p>
+                <div class="local-actions">
+                  <button type="button" id="open-folder" class="btn btn-sm" data-i18n="local.open"></button>
+                  <button type="button" id="refresh-folder" class="btn btn-sm" data-i18n="local.refresh" hidden></button>
+                  <button type="button" id="close-folder" class="link local-close" data-i18n="local.close" hidden></button>
+                </div>
+              </section>
+              <aside id="local-fallback-note" class="local-section local-note" hidden>
+                <strong data-i18n="local.title"></strong>
+                <p data-i18n="local.fallback"></p>
+              </aside>
+              <aside id="mobile-sync-note" class="local-section local-note" hidden>
+                <strong data-i18n="local.mobileTitle"></strong>
+                <p data-i18n="local.mobileNote"></p>
+              </aside>
             </nav>
             <div class="stage">
               <article id="tutorial">
@@ -165,6 +186,13 @@
                 </form>
                 <a class="link agent-guide" href="#start" data-i18n="learn.guide"></a>
               </div>
+              <section id="local-runner" aria-labelledby="runner-title" hidden>
+                <div class="runner-head">
+                  <h3 id="runner-title" tabindex="-1"></h3>
+                  <span id="runner-status" class="runner-status" role="status"></span>
+                </div>
+                <div id="runner-host"></div>
+              </section>
             </div>
           </div>
           <div class="window-foot">

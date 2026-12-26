@@ -1,0 +1,87 @@
+# AIroppean Workspace Instructions (`AGENTS.md`)
+
+Place this file at the root of your local workspace folder (one root `AGENTS.md` governs the whole workspace; do not duplicate it into individual app folders).
+
+## 1. Flat workspace layout
+
+```text
+workspace/
+  AGENTS.md
+  apps/
+    <app-id>/
+      manifest.json
+      index.html
+  data/
+    <app-id>.json
+```
+
+- Every mini-app lives directly under `apps/<app-id>/`. Use lowercase letters, digits, and hyphens only (`/^[a-z0-9-]+$/`), matching the directory name.
+- **No nested project folders** (never create `apps/group/sub-app/`).
+- Keep all other apps in `apps/` and all other files in `data/` untouched.
+- Never overwrite existing user data files in `data/` when updating an app's HTML.
+
+## 2. Manifest schema (`apps/<app-id>/manifest.json`)
+
+Maximum size: `64 KiB`.
+
+```json
+{
+  "schemaVersion": 1,
+  "id": "packing-list",
+  "name": "Packing List",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}
+```
+
+| Field | Rule |
+| --- | --- |
+| `schemaVersion` | Must be `1`. |
+| `id` | Stable lowercase project ID matching the directory name. |
+| `name` | Human-readable display name shown in Workspace. |
+| `entry` | Must be `"index.html"`. |
+| `dataSchema` | Optional. Use `"json-v1"` for new apps (general JSON object persistence), or `"task-list-v1"` for task lists compatible with the legacy task schema. Omit for stateless apps. |
+
+## 3. Self-contained offline HTML (`apps/<app-id>/index.html`)
+
+Maximum size: `4 MiB`.
+
+- Inline all CSS, JavaScript, and icons (inline SVG).
+- **No external network dependencies:** no CDNs, remote fonts, remote images, external scripts, or `fetch()` calls. The isolated AIroppean runner enforces `default-src 'none'; connect-src 'none'`.
+- **No XSS:** always render user-provided text with `textContent` or `document.createTextNode`, never `innerHTML`.
+- Never include credentials, secrets, or private personal data in template code.
+
+## 4. Mobile-first adaptive UI standard
+
+Apps built on a computer should feel great on both desktop and mobile (including mobile PWA after sync):
+
+- Include `<meta name="viewport" content="width=device-width, initial-scale=1">`.
+- Design fluidly from `360px` to `1440px` with zero horizontal overflow.
+- Make interactive buttons, checkboxes, and inputs at least `44px` tall for comfortable touch use.
+- Support both light and dark themes (`prefers-color-scheme` or a built-in toggle) with readable contrast.
+- Provide clear empty states, save-status feedback, and an actionable error message if saving fails.
+
+## 5. User data contract and safe HTML updates
+
+Maximum data file size: `1 MiB` (`data/<app-id>.json`).
+
+- **Inside AIroppean Workspace (`window.projectData` is defined):**
+  - When `dataSchema` is `"json-v1"`:
+    - `await window.projectData.read()` returns the parsed JSON value from `data/<app-id>.json`, or `null` if no file exists yet.
+    - `await window.projectData.save(data)` validates and saves the JSON value to `data/<app-id>.json`.
+  - When `dataSchema` is `"task-list-v1"`:
+    - `await window.projectData.read()` returns `{ id, title, done }[]`.
+    - `await window.projectData.setDone(taskId, done)` updates one task's `done` flag while preserving unknown fields on disk.
+- **Standalone browser fallback (`window.projectData` is undefined):**
+  - Save automatically in `localStorage` under a project-specific key, seed clean example data on first open, and confirm before resetting.
+- **When updating an existing app's `index.html`:** inspect `data/<app-id>.json` first, preserve existing fields and user records, and keep backwards compatibility with existing saved records.
+
+## 6. Verification and end-of-reply summary
+
+Before finishing:
+1. Check that `manifest.json` and `data/<app-id>.json` are valid JSON within size limits.
+2. Check that `index.html` has no external URLs, uses `textContent` for user text, and adapts cleanly from `360px` to `1440px`.
+3. End your reply with a concise three-line summary:
+   - **Workspace folder:** the exact folder path and a reminder to open or refresh it at `https://airoppean.com`.
+   - **Current apps:** the list of app IDs and names currently under `apps/`.
+   - **Next step:** ask whether to refine one of the existing apps or create a new mini-app alongside in `apps/`.

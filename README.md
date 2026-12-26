@@ -18,7 +18,7 @@ Try it live at **[airoppean.com](https://airoppean.com/)** (offline-capable PWA 
 | **Workspace format** (`docs/workspace-format.md`, `examples/workspace/`) | Implemented | Versioned manifest (`schemaVersion: 1`), self-contained HTML entry, separate JSON records (`data/<id>.json`). |
 | **Optional native desktop prototype** (`apps/desktop/`) | Implemented (Linux/WSLg) | Local Electron client with process/filesystem/network isolation, workspace preparation, clipboard handoff, atomic persistence, and project export/import. |
 | **Catalog API & public MCP** | Planned ([#10](https://github.com/a-i-nur/AIroppean/issues/10)) | FastAPI + PostgreSQL catalog with migrations and unauthenticated `/mcp` endpoint (`get_workspace_rules`, `list_examples`, `get_example`, `validate_app`). |
-| **Browser local workspace & isolated web runner** | Planned ([#11](https://github.com/a-i-nur/AIroppean/issues/11)) | Direct local folder access in desktop Chromium (`File System Access API`), canonical workspace `AGENTS.md`, sandboxed `iframe` runner with CSP/`postMessage`, and Safari/Firefox/mobile fallbacks. |
+| **Browser local workspace & isolated web runner** (`apps/web/public/local-workspace.js`, `runner.js`, `docs/workspace-agents.md`) | Live at [airoppean.com](https://airoppean.com/) | Direct local folder access in desktop Chromium (`File System Access API`), canonical `/workspace-agents.md`, sandboxed `<iframe sandbox="allow-scripts">` runner with strict CSP and `postMessage` persistence (`json-v1` & `task-list-v1`), and Safari/Firefox/mobile fallbacks. |
 | **Flagship templates & pre-release audit** | Planned ([#25](https://github.com/a-i-nur/AIroppean/issues/25), [#26](https://github.com/a-i-nur/AIroppean/issues/26)) | Interactive onboarding apps, polished template collection, and full multilingual UX audit ahead of [MVP-12](https://github.com/a-i-nur/AIroppean/issues/12). |
 
 Follow [GitHub Issues](https://github.com/a-i-nur/AIroppean/issues) for progress and post-MVP plans (optional per-project cloud sync, authenticated MCP draft publishing, and cross-platform native desktop builds).
@@ -95,6 +95,7 @@ index.html                  Public web entry point
 apps/web/                   PWA assets, EN/DE/FR/RU translations, NGINX config, Chromium tests
 apps/desktop/               Optional Linux/WSLg Electron prototype and isolation/lifecycle suites
 docs/workspace-format.md    Workspace directory layout, manifest schema, and runtime limits
+docs/workspace-agents.md    Canonical workspace AGENTS.md (also served at /workspace-agents.md)
 examples/workspace/         Sample workspace with Personal Task List and separate JSON records
 scripts/deploy-static.sh    Host deployment verification and rollback script
 .github/workflows/ci.yml    Gitleaks, Docker/Playwright checks, Xvfb desktop suite, deployment

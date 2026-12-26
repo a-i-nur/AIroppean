@@ -2,3 +2,4 @@
 !index.html
 !apps/web/public/
 !apps/web/nginx.conf
+!docs/workspace-agents.md

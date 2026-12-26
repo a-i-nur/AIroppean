@@ -53,7 +53,7 @@ function element(tag, text) {
   return node;
 }
 
-export function setupWorkspace(t) {
+export function setupWorkspace(t, onSelectGuest) {
   const items = $("#items");
   const input = $("#title");
   const category = $("#category");
@@ -223,6 +223,7 @@ export function setupWorkspace(t) {
   };
 
   function selectPage(name) {
+    onSelectGuest?.();
     state.tutorial = name === "learn";
     if (!state.tutorial) state.app = name;
     files.querySelector('[data-tool="' + name + '"]').closest("details").open = true;
