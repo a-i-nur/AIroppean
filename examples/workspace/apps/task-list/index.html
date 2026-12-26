@@ -20,7 +20,7 @@
       const statusMessage = document.querySelector("#status");
       const list = document.querySelector("#tasks");
       const download = document.querySelector("#download-tasks");
-      const desktop = location.protocol === "airoppean-project:";
+      const desktop = location.protocol === "airoppean-project:" || typeof window.projectData === "object";
       let tasks = [];
 
       function readTasks(data) {

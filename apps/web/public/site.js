@@ -1,6 +1,7 @@
 import { messages } from "./messages.js";
 import { setupWorkspace } from "./workspace.js";
 import { setupInstall } from "./install.js";
+import { setupLocalWorkspace } from "./local-workspace.js";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
@@ -14,13 +15,16 @@ try {
 }
 if (!Object.hasOwn(messages, language)) language = "en";
 const t = key => messages[language][key];
-const renderWorkspace = setupWorkspace(t);
+let localWorkspace;
+const renderWorkspace = setupWorkspace(t, () => localWorkspace?.deactivate());
+localWorkspace = setupLocalWorkspace(t, () => renderWorkspace());
 const renderInstall = setupInstall(t);
 
 function promptText() {
   return [
     t("prompt.start"),
     t("prompt.rules"),
+    "Canonical workspace rules: https://airoppean.com/workspace-agents.md",
     'apps/<id>/manifest.json\n{"schemaVersion":1,"id":"<id>","name":"<App Name>","entry":"index.html","dataSchema":"json-v1"}',
     t("prompt.end"),
     t("prompt.reply"),
@@ -43,7 +47,8 @@ function render() {
   const target = t(theme === "dark" ? "light" : "dark");
   $("#theme-label").textContent = target;
   $("#theme-btn").setAttribute("aria-label", target);
-  renderWorkspace();
+  if (!localWorkspace.isActive()) renderWorkspace();
+  localWorkspace.render();
   renderInstall();
 }
 

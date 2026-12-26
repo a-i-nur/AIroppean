@@ -1,59 +1,45 @@
 # Workspace format
 
-A workspace is a local directory selected by the user. This first format is illustrated in [the example workspace](../examples/workspace/AGENTS.md). Copy the sample folder before editing it.
+A workspace is a local directory selected by the user. The canonical agent instructions for a workspace live in [workspace-agents.md](workspace-agents.md) (also served at `/workspace-agents.md`). An example fixture is included in [examples/workspace](../examples/workspace/AGENTS.md); copy the sample folder before editing it.
 
 ```text
 workspace/
   AGENTS.md
   apps/
-    task-list/
+    <app-id>/
       manifest.json
       index.html
   data/
-    task-list.json
+    <app-id>.json
 ```
 
-## Prepare a workspace and hand off a task
+## Open a local workspace in the browser
 
-Choose a folder in the desktop app and click **Prepare workspace**. This creates missing `AGENTS.md`, `README.md`, `apps/` and `data/` entries. You can run preparation again to create missing entries and keep your own instructions or project files.
+In desktop Chromium browsers (Chrome, Edge, Brave, Arc), open **Workspace** on [airoppean.com](https://airoppean.com/) and click **Open folder** (no account required). Select your local workspace folder to list all valid projects under `apps/`. Clicking an app renders its `index.html` inside an isolated `<iframe sandbox="allow-scripts">` (opaque origin, no `allow-same-origin`, strict CSP `default-src 'none'; connect-src 'none'`).
 
-Enter a task and click **Copy for agent**. The clipboard receives the task you typed, the selected folder's exact path and instructions to read its `AGENTS.md`. Paste it into a local coding agent with access to that folder. After the agent writes the new project, click **Refresh projects** to rescan the selected folder and open the project.
+When a project opts in via `dataSchema`, the browser runner exposes a validated `postMessage` `window.projectData` bridge that writes directly to `data/<id>.json` in your selected folder, including offline once the PWA shell is cached. In Safari, Firefox, and mobile browsers where `showDirectoryPicker` is unavailable, Workspace hides the local folder picker and offers the guest apps and standalone fallback guidance.
 
 ## Application files
 
-The desktop client looks for projects under `apps/`. Give each project a stable ID using lowercase letters, digits and hyphens. The ID matches the directory name. Use this manifest for the first example:
+AIroppean looks for projects directly under `apps/` (flat layout; nested project directories are ignored). Give each project a stable ID using lowercase letters, digits and hyphens matching its directory name:
 
 | Field | Value or rule |
 | --- | --- |
 | `schemaVersion` | `1` for this layout. |
-| `id` | The stable project ID, such as `task-list`. |
-| `name` | The name shown to the user. |
+| `id` | The stable project ID, such as `task-list` or `packing-list`. |
+| `name` | The display name shown in Workspace. |
 | `entry` | `index.html` in the project directory. |
-| `dataSchema` | Optional. Set to `task-list-v1` to enable task records for this project. |
+| `dataSchema` | Optional. Set to `"json-v1"` for general JSON object persistence (`read()`, `save(value)`), or `"task-list-v1"` for task records (`read()`, `setDone(taskId, done)`). |
 
-Click a project in the desktop workspace list to open it in its own sandboxed window. The Linux client reads version 1 manifests up to 64 KiB and renders the selected project's `index.html` up to 4 MiB. Keep CSS and JavaScript inline and embed images with data URLs. Use regular files for the manifest and entry. The client rejects linked files and symbolic links in the path below the workspace.
-
-The project window has no Node.js, shell API or direct filesystem access. Network requests, navigation to other pages, popups, file pickers and downloads are blocked. The project window uses a temporary session and an opaque origin with browser storage disabled.
+Both the browser runner and the optional Linux desktop prototype read version 1 manifests up to 64 KiB and render `index.html` up to 4 MiB. Keep CSS, JavaScript, and SVG inline and embed images as data URLs.
 
 ## User data and updates
 
-Personal Task List stores its records in `data/task-list.json`. A task data file has `schemaVersion: 1` and an array named `tasks`. Each record has a unique non-empty string `id`, a non-empty string `title`, and a Boolean `done`. The desktop client reads task data files up to 1 MiB.
+User records live separately in `data/<id>.json` (up to 1 MiB). Keeping the same project ID and data file when updating `index.html` preserves accumulated records automatically:
 
-A project with `dataSchema: "task-list-v1"` gets `window.projectData` in its isolated desktop window. Both methods return promises.
+- **`json-v1` (recommended for new apps):** `window.projectData.read()` returns the parsed JSON value from `data/<id>.json` (or `null` if not yet created); `window.projectData.save(value)` validates and saves JSON atomically.
+- **`task-list-v1` (fixture schema):** `data/<id>.json` has `schemaVersion: 1` and a `tasks` array of `{ id, title, done }` objects. `window.projectData.read()` returns the task list; `window.projectData.setDone(taskId, done)` updates one task's Boolean while preserving unknown fields on disk.
 
-- `read()` returns the project's task IDs, titles and completion states.
-- `setDone(taskId, done)` updates the Boolean for an existing record. The desktop client chooses `data/<id>.json` from the open project's identity and publishes changes with an atomic file replacement. A failed save leaves the previous file available. Personal Task List restores the checkbox and shows an error on failure.
+## Optional Linux/WSLg desktop prototype
 
-Keep the project ID and its data file when replacing `index.html`. If you copied the example before desktop persistence was available, add the `dataSchema` field to its manifest when updating the HTML. Close the preview before manually editing its JSON.
-
-## Export and import a project
-
-Click **Export** beside a project and choose a parent directory. The desktop client creates `<id>-export/` with the same workspace layout. It copies `apps/<id>/manifest.json`, `apps/<id>/index.html` and the project's `data/<id>.json` when present. A project that declares the task data schema must include its JSON.
-
-Choose a destination workspace in the desktop app. A new empty directory works. Click **Import project** and select the exported folder. The client validates the single project and its records before copying them and refreshes the destination list on success. A conflicting project ID or data filename prevents import. Export also requires an unused destination folder name.
-
-## Try the task list
-
-Copy [the example workspace](../examples/workspace) to a writable directory and select the copy in the desktop client. Open **Personal Task List** and mark a task done. The app saves the change automatically. Reopen the desktop client and project to verify the checkmark.
-
-The [standalone browser example](../examples/workspace/apps/task-list/index.html) also supports manual **Load task data** and **Download task data** with the same JSON format.
+In the optional Electron client (`apps/desktop/`), choose a folder and click **Prepare workspace** to create missing `AGENTS.md`, `README.md`, `apps/` and `data/` entries without overwriting existing files, **Copy for agent** to copy a task prompt with the exact folder path, **Refresh projects** to rescan, and **Export** / **Import project** to transfer single-project bundles between workspaces. The Linux client rejects linked files and symbolic links below the workspace root.

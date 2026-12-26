@@ -2,7 +2,8 @@
 const prefix = "airoppean-shell-";
 const cacheName = prefix + "BUILD_HASH";
 const shell = [
-  "/", "/site.css", "/site.js", "/messages.js", "/workspace.js", "/favicon.svg", "/install.js",
+  "/", "/site.css", "/site.js", "/messages.js", "/workspace.js", "/local-workspace.js", "/runner.js",
+  "/workspace-agents.md", "/favicon.svg", "/install.js",
   "/manifest.webmanifest", "/icon-192.png", "/icon-512.png", "/apple-touch-icon.png", "/maskable.png",
 ];
 

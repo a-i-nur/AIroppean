@@ -240,6 +240,40 @@ main button svg {
   color: var(--ink); background: var(--accent-soft); font-weight: 600;
 }
 #files [aria-current="page"]::before { border-left: 2px solid var(--accent-text); }
+.local-section {
+  margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--line);
+}
+.local-head { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .35rem; }
+.local-head h3 { font-size: .82rem; font-weight: 650; color: var(--ink); }
+#local-folder-name { font-size: .74rem; color: var(--accent-text); }
+.local-apps button {
+  margin-left: .4rem; width: calc(100% - .4rem);
+}
+.local-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+#files .local-actions .btn-sm {
+  margin-left: 0; width: auto; min-height: 36px; padding: .3rem .65rem;
+  font-size: .78rem; color: var(--ink); border: 1px solid var(--line-strong);
+  background: var(--surface); justify-content: center;
+}
+#files .local-actions .btn-sm::before, #files .local-close::before { display: none; }
+#files .local-actions .btn-sm:hover { background: var(--subtle); }
+#files .local-close {
+  margin-left: 0; width: auto; min-height: 36px; padding: .2rem .35rem;
+  font-size: .78rem; color: var(--accent-text);
+}
+.local-note { font-size: .78rem; line-height: 1.45; color: var(--ink-2); }
+.local-note strong { display: block; color: var(--ink); font-size: .8rem; margin-bottom: .2rem; }
+.local-note p { margin: 0; }
+.runner-head {
+  display: flex; align-items: center; justify-content: space-between;
+  flex-wrap: wrap; gap: .5rem; margin-bottom: .75rem;
+}
+.runner-head h3 { font-size: 1.05rem; letter-spacing: -.02em; }
+.runner-status { font-size: .78rem; color: var(--ok); }
+.runner-frame {
+  display: block; width: 100%; min-height: 24rem;
+  border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg);
+}
 #folders { display: none; }
 .stage { padding: 1rem; container-type: inline-size; }
 .full .stage { padding: 1.5rem; }
