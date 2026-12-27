@@ -2,4 +2,13 @@
 !index.html
 !apps/web/public/
 !apps/web/nginx.conf
+!apps/api/pyproject.toml
+!apps/api/alembic.ini
+!apps/api/alembic/
+!apps/api/app/
 !docs/workspace-agents.md
+!docs/workspace-format.md
+**/__pycache__/
+**/*.pyc
+**/.pytest_cache/
+**/.venv/
