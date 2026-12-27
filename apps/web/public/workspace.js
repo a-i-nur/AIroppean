@@ -175,6 +175,7 @@ export function setupWorkspace(t, onSelectGuest) {
       else tool.removeAttribute("aria-current");
     }
     $("#storage").textContent = t(temporary ? "temporary" : "storage");
+    $("#window-foot").hidden = state.tutorial;
     $("#tutorial").hidden = !state.tutorial;
     $("#template").hidden = state.tutorial;
     if (state.tutorial) return;
