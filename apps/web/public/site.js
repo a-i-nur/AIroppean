@@ -86,7 +86,6 @@ let toastTimer;
 async function copyPrompt(event) {
   const target = event.currentTarget.dataset.copy;
   let text = promptText();
-  if (target === "linux") text = t("linuxPrompt") + " https://github.com/a-i-nur/AIroppean";
   if (target === "template") text = $("#template-text").textContent;
   try {
     await navigator.clipboard.writeText(text);

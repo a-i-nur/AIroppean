@@ -31,7 +31,7 @@ AIroppean looks for projects directly under `apps/` (flat layout; nested project
 | `entry` | `index.html` in the project directory. |
 | `dataSchema` | Optional. Set to `"json-v1"` for general JSON object persistence (`read()`, `save(value)`), or `"task-list-v1"` for task records (`read()`, `setDone(taskId, done)`). |
 
-Both the browser runner and the optional Linux desktop prototype read version 1 manifests up to 64 KiB and render `index.html` up to 4 MiB. Keep CSS, JavaScript, and SVG inline and embed images as data URLs.
+The browser runner reads version 1 manifests up to 64 KiB and renders `index.html` up to 4 MiB. Keep CSS, JavaScript, and SVG inline and embed images as data URLs.
 
 ## User data and updates
 
@@ -39,7 +39,3 @@ User records live separately in `data/<id>.json` (up to 1 MiB). Keeping the same
 
 - **`json-v1` (recommended for new apps):** `window.projectData.read()` returns the parsed JSON value from `data/<id>.json` (or `null` if not yet created); `window.projectData.save(value)` validates and saves JSON atomically.
 - **`task-list-v1` (fixture schema):** `data/<id>.json` has `schemaVersion: 1` and a `tasks` array of `{ id, title, done }` objects. `window.projectData.read()` returns the task list; `window.projectData.setDone(taskId, done)` updates one task's Boolean while preserving unknown fields on disk.
-
-## Optional Linux/WSLg desktop prototype
-
-In the optional Electron client (`apps/desktop/`), choose a folder and click **Prepare workspace** to create missing `AGENTS.md`, `README.md`, `apps/` and `data/` entries without overwriting existing files, **Copy for agent** to copy a task prompt with the exact folder path, **Refresh projects** to rescan, and **Export** / **Import project** to transfer single-project bundles between workspaces. The Linux client rejects linked files and symbolic links below the workspace root.

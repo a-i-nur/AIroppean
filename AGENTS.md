@@ -4,7 +4,7 @@
 
 - `index.html` is the public entry point. Keep it at the root for deployment verification. Web assets, translations and browser tests live in `apps/web/`.
 - `Dockerfile` packages the PWA in NGINX. `compose.yaml` runs it on loopback port 8081.
-- `.github/workflows/ci.yml` defines the Docker smoke test, browser and desktop checks, and production deployment.
+- `.github/workflows/ci.yml` defines the secret scan, Docker smoke test, browser checks, and production deployment.
 - `scripts/deploy-static.sh` verifies the deployed response on the host and restores the previous revision if a release fails its local check.
 
 ## Work on an issue
