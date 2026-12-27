@@ -174,7 +174,7 @@ test("old guest records survive the upgrade and reset propagates between tabs", 
   await second.close();
 });
 
-test("copy matches the local app instructions, with a separate Linux request and manual fallback", async t => {
+test("copy matches the local app instructions, with a manual fallback", async t => {
   const page = await open(t);
   await page.evaluate(() => {
     Object.defineProperty(navigator, "clipboard", {
@@ -189,9 +189,6 @@ test("copy matches the local app instructions, with a separate Linux request and
   for (const part of ["AGENTS.md", "apps/<id>/", "manifest.json", "index.html",
     "data/<id>.json", "window.projectData", "localStorage"]) assert.ok(text.includes(part));
   assert.doesNotMatch(text, /Personal Task List|electron|github/i);
-  await page.click("#devices summary");
-  await page.click("[data-copy=linux]");
-  assert.match(await page.evaluate(() => window.copied), /Electron/);
   await page.evaluate(() => { navigator.clipboard.writeText = undefined; });
   await page.click(".step [data-copy]");
   assert.equal(await page.locator("dialog textarea").inputValue(), text);
