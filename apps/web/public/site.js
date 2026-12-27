@@ -91,6 +91,7 @@ function showPrompt(text, title) {
 }
 
 $("#preview").onclick = () => showPrompt(promptText(), "preview");
+$("#sync-btn").onclick = () => $("#sync-dialog").showModal();
 let toastTimer;
 async function copyPrompt(event) {
   const target = event.currentTarget.dataset.copy;

@@ -279,3 +279,28 @@ test("records from the previous three-tab release survive the tutorial and offli
   await selectPage(page, "habits");
   assert.equal(await page.getByRole("button", { name: "Keep Sunday · Su" }).getAttribute("aria-pressed"), "true");
 });
+
+test("distinct landing bands, full-screen Workspace shell, heading wrap, and sync preview work", async t => {
+  const page = await open(t, { viewport: { width: 1440, height: 900 } });
+  await page.click("[data-lang=ru]");
+  const h1Style = await page.locator("h1").evaluate(el => getComputedStyle(el).overflowWrap);
+  assert.notEqual(h1Style, "anywhere");
+  const bands = await page.evaluate(() => [".hero", ".band-benefits", ".band-steps", ".band-install"].map(sel => {
+    const cs = getComputedStyle(document.querySelector(sel));
+    return cs.backgroundColor + "|" + cs.backgroundImage;
+  }));
+  assert.equal(new Set(bands).size, 4);
+
+  await page.click('.intro [href="#workspace"]');
+  await page.locator("main.full").waitFor();
+  const wsBox = await page.locator("#workspace").boundingBox();
+  assert.ok(wsBox.width >= 1430, "expected full-bleed Workspace width, got " + wsBox.width);
+  const wsRadius = await page.locator("#workspace").evaluate(el => getComputedStyle(el).borderRadius);
+  assert.equal(wsRadius, "0px");
+
+  await page.click("#sync-btn");
+  assert.ok(await page.locator("#sync-dialog").isVisible());
+  assert.match(await page.locator("#sync-dialog").innerText(), /Google/);
+  await page.click("#sync-dialog form button");
+  assert.ok(await page.locator("#sync-dialog").isHidden());
+});
