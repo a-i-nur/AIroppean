@@ -1,9 +1,47 @@
 name: airoppean
 
 services:
+  postgres:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-airoppean}
+      POSTGRES_USER: ${POSTGRES_USER:-airoppean}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-airoppean}
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U ${POSTGRES_USER:-airoppean} -d ${POSTGRES_DB:-airoppean}"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
+  api:
+    image: ${AIROPPEAN_API_IMAGE:-airoppean-api:local}
+    build:
+      context: .
+      dockerfile: apps/api/Dockerfile
+    environment:
+      DATABASE_URL: postgresql+psycopg://${POSTGRES_USER:-airoppean}:${POSTGRES_PASSWORD:-airoppean}@postgres:5432/${POSTGRES_DB:-airoppean}
+    depends_on:
+      postgres:
+        condition: service_healthy
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8000/api/health', timeout=3).read()"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+    restart: unless-stopped
+
   web:
     image: ${AIROPPEAN_IMAGE:-airoppean:local}
     build: .
     ports:
       - "127.0.0.1:8081:80"
+    depends_on:
+      api:
+        condition: service_healthy
     restart: unless-stopped
+
+volumes:
+  postgres_data:

@@ -200,6 +200,60 @@ function createProjectStorage(dirHandle, projectId, dataSchema) {
   };
 }
 
+function createGuestStorage(projectId, dataSchema, sampleData) {
+  const storageKey = "airoppean.guest.catalog." + projectId + ".v1";
+  let memoryFallback = sampleData ?? null;
+
+  function readRaw() {
+    try {
+      const text = localStorage.getItem(storageKey);
+      if (text !== null) return JSON.parse(text);
+    } catch {
+      return memoryFallback;
+    }
+    return sampleData ?? null;
+  }
+
+  function writeRaw(value) {
+    const serialized = serializeJson(value);
+    memoryFallback = value;
+    try {
+      localStorage.setItem(storageKey, serialized);
+    } catch {
+      // Fall back to in-memory state if browser storage is blocked.
+    }
+  }
+
+  if (dataSchema === "task-list-v1") {
+    return {
+      async read() {
+        const data = validateTaskData(readRaw());
+        return data.tasks.map(({ id, title, done }) => ({ id, title, done }));
+      },
+      async setDone(taskId, done) {
+        if (typeof taskId !== "string" || !taskId.trim() || taskId.length > MAX_DATA_BYTES || typeof done !== "boolean") {
+          throw new Error("Invalid task change");
+        }
+        const data = validateTaskData(structuredClone(readRaw()));
+        const task = data.tasks.find(item => item.id === taskId);
+        if (!task) throw new Error("Unknown task");
+        task.done = done;
+        writeRaw(data);
+      },
+    };
+  }
+
+  return {
+    async read() {
+      return readRaw();
+    },
+    async save(value) {
+      if (value === undefined) throw new Error("Missing data value");
+      writeRaw(value);
+    },
+  };
+}
+
 export function mountIsolatedApp(container, dirHandle, project, onStatus) {
   const iframe = document.createElement("iframe");
   iframe.className = "runner-frame";
@@ -209,7 +263,11 @@ export function mountIsolatedApp(container, dirHandle, project, onStatus) {
 
   const hasBridge = project.dataSchema && VALID_SCHEMAS.has(project.dataSchema);
   const token = hasBridge ? crypto.randomUUID() : "";
-  const storage = hasBridge ? createProjectStorage(dirHandle, project.id, project.dataSchema) : null;
+  const storage = hasBridge
+    ? (dirHandle
+      ? createProjectStorage(dirHandle, project.id, project.dataSchema)
+      : createGuestStorage(project.id, project.dataSchema, project.sampleData))
+    : null;
 
   let active = true;
   async function onMessage(event) {

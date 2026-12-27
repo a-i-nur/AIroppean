@@ -2,6 +2,7 @@ import { messages } from "./messages.js";
 import { setupWorkspace } from "./workspace.js";
 import { setupInstall } from "./install.js";
 import { setupLocalWorkspace } from "./local-workspace.js";
+import { setupCatalog } from "./catalog.js";
 
 const $ = selector => document.querySelector(selector);
 const root = document.documentElement;
@@ -16,8 +17,16 @@ try {
 if (!Object.hasOwn(messages, language)) language = "en";
 const t = key => messages[language][key];
 let localWorkspace;
-const renderWorkspace = setupWorkspace(t, () => localWorkspace?.deactivate());
-localWorkspace = setupLocalWorkspace(t, () => renderWorkspace());
+let catalog;
+const renderWorkspace = setupWorkspace(t, () => {
+  localWorkspace?.deactivate();
+  catalog?.deactivate();
+});
+localWorkspace = setupLocalWorkspace(t, () => {
+  catalog?.deactivate();
+  renderWorkspace();
+});
+catalog = setupCatalog(t, () => localWorkspace?.deactivate());
 const renderInstall = setupInstall(t);
 
 function promptText() {
@@ -47,7 +56,7 @@ function render() {
   const target = t(theme === "dark" ? "light" : "dark");
   $("#theme-label").textContent = target;
   $("#theme-btn").setAttribute("aria-label", target);
-  if (!localWorkspace.isActive()) renderWorkspace();
+  if (!localWorkspace.isActive() && !catalog.isActive()) renderWorkspace();
   localWorkspace.render();
   renderInstall();
 }
