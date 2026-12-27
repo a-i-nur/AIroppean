@@ -92,11 +92,18 @@ function showPrompt(text, title) {
 
 $("#preview").onclick = () => showPrompt(promptText(), "preview");
 $("#sync-btn").onclick = () => $("#sync-dialog").showModal();
+$("#auth-btn").onclick = () => $("#sync-dialog").showModal();
 let toastTimer;
 async function copyPrompt(event) {
   const target = event.currentTarget.dataset.copy;
   let text = promptText();
   if (target === "template") text = $("#template-text").textContent;
+  if (target === "gather") {
+    text = [
+      t("prompt.gather"),
+      "Canonical workspace rules: https://airoppean.com/workspace-agents.md",
+    ].join("\n\n");
+  }
   try {
     await navigator.clipboard.writeText(text);
     const toast = $("#toast");
@@ -110,16 +117,78 @@ async function copyPrompt(event) {
 }
 for (const button of document.querySelectorAll("[data-copy]")) button.onclick = copyPrompt;
 
+function setupBenefitsCarousel() {
+  const track = $("#benefit-track");
+  const prev = $("#benefits-prev");
+  const next = $("#benefits-next");
+  const pos = $("#benefits-pos");
+  if (!track || !prev || !next) return;
+  const cards = Array.from(track.querySelectorAll("article"));
+
+  function stepSize() {
+    const first = cards[0];
+    if (!first) return track.clientWidth;
+    const gap = parseFloat(getComputedStyle(track).columnGap || getComputedStyle(track).gap || "0") || 0;
+    return first.getBoundingClientRect().width + gap;
+  }
+
+  function update() {
+    const max = Math.max(0, track.scrollWidth - track.clientWidth);
+    const current = track.scrollLeft;
+    prev.disabled = current <= 2;
+    next.disabled = current >= max - 2;
+    if (pos && cards.length) {
+      const step = stepSize() || 1;
+      const index = Math.min(cards.length, Math.max(1, Math.round(current / step) + 1));
+      pos.textContent = `${index} / ${cards.length}`;
+    }
+  }
+
+  function move(direction) {
+    const delta = stepSize();
+    track.scrollBy({ left: direction * delta, behavior: "smooth" });
+  }
+
+  prev.onclick = () => move(-1);
+  next.onclick = () => move(1);
+  track.addEventListener("scroll", update, { passive: true });
+  window.addEventListener("resize", update);
+  track.addEventListener("keydown", event => {
+    if (event.key === "ArrowLeft") {
+      event.preventDefault();
+      move(-1);
+    } else if (event.key === "ArrowRight") {
+      event.preventDefault();
+      move(1);
+    }
+  });
+  update();
+}
+setupBenefitsCarousel();
+
+function parseHash() {
+  const raw = location.hash || "";
+  const [base, query = ""] = raw.split("?");
+  const params = new URLSearchParams(query);
+  return { base, params };
+}
+
 function navigate() {
   // Retain bookmarks created before the Workspace rename.
-  const full = ["#workspace", "#showcase"].includes(location.hash);
+  const { base, params } = parseHash();
+  const full = ["#workspace", "#showcase"].includes(base);
   $("main").classList.toggle("full", full);
   for (const link of document.querySelectorAll("nav a")) {
     link.setAttribute("aria-current", (link.hash === "#workspace") === full ? "page" : "false");
   }
-  if (full) $("#workspace-title").focus({ preventScroll: true });
+  if (full) {
+    const connect = params.get("connect");
+    const app = params.get("app");
+    if (connect || app) localWorkspace.setConnectIntent({ folder: connect || "airoppean-workspace", app: app || "" });
+    $("#workspace-title").focus({ preventScroll: true });
+  }
   if (full || !location.hash) window.scrollTo(0, 0);
-  if (location.hash === "#start") {
+  if (base === "#start") {
     $("#start").focus({ preventScroll: true });
     $("#start").scrollIntoView();
   }

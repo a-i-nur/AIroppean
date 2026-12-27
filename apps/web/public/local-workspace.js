@@ -70,6 +70,7 @@ export function setupLocalWorkspace(t, onSelectGuest) {
   let unmountRunner = null;
   let folderMessageKey = "";
   let runnerStatusKey = "";
+  let connectIntent = null;
 
   const group = $("#local-folder-group");
   const list = $("#local-app-list");
@@ -84,6 +85,12 @@ export function setupLocalWorkspace(t, onSelectGuest) {
   const runnerHost = $("#runner-host");
   const runnerTitle = $("#runner-title");
   const runnerStatus = $("#runner-status");
+  const connectBanner = $("#connect-banner");
+  const connectTitle = $("#connect-title");
+  const connectNote = $("#connect-note");
+  const connectOpenBtn = $("#connect-open");
+  const connectDismissBtn = $("#connect-dismiss");
+  const windowFoot = $("#window-foot");
 
   function clearRunner() {
     if (unmountRunner) {
@@ -108,6 +115,7 @@ export function setupLocalWorkspace(t, onSelectGuest) {
       activeId = project.id;
       $("#tutorial").hidden = true;
       $("#template").hidden = true;
+      if (windowFoot) windowFoot.hidden = true;
       runnerPane.hidden = false;
       runnerTitle.textContent = project.name;
       updateRunnerStatus(project.dataSchema ? "local.autoSave" : "local.isolated");
@@ -151,8 +159,28 @@ export function setupLocalWorkspace(t, onSelectGuest) {
     render();
   }
 
+  function renderConnectBanner(canPickFolder) {
+    if (!connectBanner) return;
+    if (!connectIntent) {
+      connectBanner.hidden = true;
+      return;
+    }
+    const folder = connectIntent.folder || "airoppean-workspace";
+    const app = connectIntent.app || "";
+    connectBanner.hidden = false;
+    if (connectTitle) connectTitle.textContent = t("connect.title");
+    if (connectOpenBtn) connectOpenBtn.hidden = !canPickFolder;
+    if (connectNote) {
+      let template;
+      if (!canPickFolder) template = t("connect.unsupported");
+      else template = app ? t("connect.noteApp") : t("connect.note");
+      connectNote.textContent = template.replace("{folder}", folder).replace("{app}", app);
+    }
+  }
+
   function render() {
     const { mobile, canPickFolder } = detectEnvironment();
+    renderConnectBanner(canPickFolder);
     if (mobile) {
       if (group) group.hidden = true;
       if (fallbackNote) fallbackNote.hidden = true;
@@ -205,19 +233,29 @@ export function setupLocalWorkspace(t, onSelectGuest) {
     }
   }
 
-  if (openBtn) {
-    openBtn.onclick = async () => {
-      try {
-        const handle = await window.showDirectoryPicker({ mode: "readwrite" });
-        clearRunner();
-        dirHandle = handle;
-        await scanFolder();
-        if (projects.length > 0) await openProject(projects[0].id);
-      } catch (error) {
-        if (error?.name === "AbortError") return;
-        folderMessageKey = "local.readError";
-        render();
-      }
+  async function pickAndOpenFolder() {
+    try {
+      const handle = await window.showDirectoryPicker({ mode: "readwrite" });
+      clearRunner();
+      dirHandle = handle;
+      const requestedApp = connectIntent?.app || "";
+      connectIntent = null;
+      await scanFolder();
+      const target = projects.find(p => p.id === requestedApp) || projects[0];
+      if (target) await openProject(target.id);
+    } catch (error) {
+      if (error?.name === "AbortError") return;
+      folderMessageKey = "local.readError";
+      render();
+    }
+  }
+
+  if (openBtn) openBtn.onclick = pickAndOpenFolder;
+  if (connectOpenBtn) connectOpenBtn.onclick = pickAndOpenFolder;
+  if (connectDismissBtn) {
+    connectDismissBtn.onclick = () => {
+      connectIntent = null;
+      render();
     };
   }
 
@@ -238,6 +276,26 @@ export function setupLocalWorkspace(t, onSelectGuest) {
 
   return {
     render,
+    async setConnectIntent(intent) {
+      if (!intent) {
+        connectIntent = null;
+        render();
+        return;
+      }
+      const folder = typeof intent.folder === "string" ? intent.folder.trim().slice(0, 80) : "";
+      const app = typeof intent.app === "string" && PROJECT_ID.test(intent.app) ? intent.app : "";
+      if (dirHandle && app) {
+        await scanFolder();
+        if (projects.some(p => p.id === app)) {
+          connectIntent = null;
+          await openProject(app);
+          render();
+          return;
+        }
+      }
+      connectIntent = { folder: folder || "airoppean-workspace", app };
+      render();
+    },
     deactivate() {
       if (!activeId) return;
       clearRunner();

@@ -45,6 +45,8 @@ export function setupCatalog(t, onOpenCatalog) {
       activeSlug = slug;
       $("#tutorial").hidden = true;
       $("#template").hidden = true;
+      const windowFoot = $("#window-foot");
+      if (windowFoot) windowFoot.hidden = true;
       if (runnerPane) runnerPane.hidden = false;
       if (runnerTitle) runnerTitle.textContent = detail.name;
       if (runnerStatus) runnerStatus.textContent = t("local.isolated");

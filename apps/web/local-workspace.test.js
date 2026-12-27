@@ -307,6 +307,7 @@ test("local folder persists task-list-v1 and json-v1 across HTML updates and off
   );
 
   // Personal Task List (task-list-v1) opens and persists edits while keeping extra fields.
+  assert.ok(await page.locator("#window-foot").isHidden());
   const frame = page.frameLocator("#runner-host iframe");
   await frame.locator("#tasks input").nth(1).waitFor();
   assert.equal(await frame.locator("#tasks input").nth(1).isChecked(), false);
@@ -369,4 +370,32 @@ test("feature detection hides folder picker on Safari/Firefox desktop and shows 
   assert.ok(await mobilePage.locator("#open-folder").isHidden());
   assert.ok(await mobilePage.locator("#local-fallback-note").isHidden());
   assert.ok(await mobilePage.locator("#mobile-sync-note").isVisible());
+});
+
+test("workspace connect deep link shows banner and opens the requested app after picking a folder", async t => {
+  const page = await open(t);
+  await installMockFolder(page, {
+    apps: {
+      alpha: {
+        "manifest.json": JSON.stringify({ schemaVersion: 1, id: "alpha", name: "Alpha App", entry: "index.html" }),
+        "index.html": "<!doctype html><html><body><h1>Alpha</h1></body></html>",
+      },
+      zeta: {
+        "manifest.json": JSON.stringify({ schemaVersion: 1, id: "zeta", name: "Zeta Notes", entry: "index.html" }),
+        "index.html": "<!doctype html><html><body><h1>Zeta Ready</h1></body></html>",
+      },
+    },
+    data: {},
+  });
+  await page.goto(url + "/#workspace?connect=airoppean-workspace&app=zeta");
+  await page.locator("main.full").waitFor();
+  assert.ok(await page.locator("#connect-banner").isVisible());
+  assert.match(await page.locator("#connect-note").innerText(), /zeta/);
+  assert.match(await page.locator("#connect-note").innerText(), /airoppean-workspace/);
+  await page.click("#connect-open");
+  const frame = page.frameLocator("#runner-host iframe");
+  await frame.getByText("Zeta Ready").waitFor();
+  assert.ok(await page.locator("#connect-banner").isHidden());
+  assert.ok(await page.locator("#window-foot").isHidden());
+  assert.equal(await page.locator("#runner-title").textContent(), "Zeta Notes");
 });

@@ -82,6 +82,6 @@ Before finishing:
 1. Check that `manifest.json` and `data/<app-id>.json` are valid JSON within size limits.
 2. Check that `index.html` has no external URLs, uses `textContent` for user text, and adapts cleanly from `360px` to `1440px`.
 3. End your reply with a concise three-line summary:
-   - **Workspace folder:** the exact folder path and a reminder to open or refresh it at `https://airoppean.com`.
+   - **Workspace folder:** the exact folder path and a clickable launch link `https://airoppean.com/#workspace?connect=<folder-name>&app=<app-id>` (or a reminder to refresh if the folder is already open).
    - **Current apps:** the list of app IDs and names currently under `apps/`.
    - **Next step:** ask whether to refine one of the existing apps or create a new mini-app alongside in `apps/`.

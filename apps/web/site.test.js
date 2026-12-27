@@ -202,8 +202,10 @@ test("blocked storage still allows temporary edits", async t => {
     });
   });
   await page.reload();
-  assert.equal(await page.locator("#storage").innerText(), messages.en.temporary);
+  assert.ok(await page.locator("#window-foot").isHidden());
   await selectPage(page, "week");
+  assert.ok(await page.locator("#window-foot").isVisible());
+  assert.equal(await page.locator("#storage").innerText(), messages.en.temporary);
   await page.locator("#items input").first().uncheck();
   assert.match(await page.locator("#count").innerText(), /0 \/ 3/);
 });
@@ -240,16 +242,23 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
       assert.ok(text.includes(messages.en["recipe." + app]));
     }
     await selectPage(page, "learn");
+    assert.ok(await page.locator("#window-foot").isHidden());
+    await page.click('[data-copy="gather"]');
+    const gatherText = await page.evaluate(() => window.copied);
+    assert.ok(gatherText.includes("airoppean-workspace"));
+    assert.ok(gatherText.includes("https://airoppean.com/workspace-agents.md"));
     await page.click("#try-shop");
     assert.equal(await page.locator("#workspace").getAttribute("data-app"), "shop");
     await page.locator("#items input").first().check();
     await page.reload();
     assert.ok(await page.locator("#items input").first().isChecked());
     await selectPage(page, "learn");
+    assert.ok(await page.locator("#window-foot").isHidden());
     await page.click('#tutorial [href="#start"]');
     await page.waitForFunction(() => document.activeElement.id === "start");
     assert.ok(await page.isVisible(".step [data-copy]"));
-    assert.equal(await page.locator(".benefit-cards article").count(), 3);
+    assert.equal(await page.locator(".benefit-cards article").count(), 8);
+    assert.equal(await page.locator(".install-grid .install-way svg").count(), 3);
     const steps = await page.locator(".step").evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()));
     assert.equal(steps.length, 3);
@@ -290,6 +299,18 @@ test("distinct landing bands, full-screen Workspace shell, heading wrap, and syn
     return cs.backgroundColor + "|" + cs.backgroundImage;
   }));
   assert.equal(new Set(bands).size, 4);
+
+  await page.click("#auth-btn");
+  assert.ok(await page.locator("#sync-dialog").isVisible());
+  assert.match(await page.locator("#sync-dialog").innerText(), /Google/);
+  await page.click("#sync-dialog form button");
+  assert.ok(await page.locator("#sync-dialog").isHidden());
+
+  await page.click("#benefits-next");
+  await page.waitForFunction(() =>
+    document.querySelector("#benefit-track").scrollLeft > 10 &&
+    !document.querySelector("#benefits-prev").disabled);
+  assert.equal(await page.locator("#benefits-prev").isDisabled(), false);
 
   await page.click('.intro [href="#workspace"]');
   await page.locator("main.full").waitFor();
