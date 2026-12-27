@@ -91,6 +91,7 @@ function showPrompt(text, title) {
 }
 
 $("#preview").onclick = () => showPrompt(promptText(), "preview");
+$("#preview-mcp").onclick = () => showPrompt(t("mcp.prompt"), "mcp.title");
 $("#sync-btn").onclick = () => $("#sync-dialog").showModal();
 $("#auth-btn").onclick = () => $("#sync-dialog").showModal();
 let toastTimer;
@@ -104,6 +105,8 @@ async function copyPrompt(event) {
       "Canonical workspace rules: https://airoppean.com/workspace-agents.md",
     ].join("\n\n");
   }
+  if (target === "mcp") text = t("mcp.prompt");
+  if (target === "mcp-url") text = "https://airoppean.com/mcp";
   try {
     await navigator.clipboard.writeText(text);
     const toast = $("#toast");

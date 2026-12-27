@@ -227,6 +227,65 @@
     </section>
 
     <div class="guide">
+      <section class="band band-story" id="story" aria-labelledby="story-title">
+        <div class="wrap">
+          <div class="band-head">
+            <h2 id="story-title" data-i18n="story.title"></h2>
+            <p class="band-sub" data-i18n="story.sub"></p>
+          </div>
+          <ol class="story-path">
+            <li class="story-row story-left is-problem">
+              <article class="story-card">
+                <span class="story-tag" data-i18n="story.tag1"></span>
+                <h3 data-i18n="story.t1"></h3>
+                <p data-i18n="story.d1"></p>
+              </article>
+              <div class="story-axis" aria-hidden="true">
+                <svg class="story-wave" viewBox="0 0 72 100" preserveAspectRatio="none"><path d="M 20 50 C 20 82, 36 82, 36 100"/></svg>
+                <span class="story-dot">1</span>
+              </div>
+              <div class="story-spacer" aria-hidden="true"></div>
+            </li>
+            <li class="story-row story-right is-problem">
+              <div class="story-spacer" aria-hidden="true"></div>
+              <div class="story-axis" aria-hidden="true">
+                <svg class="story-wave" viewBox="0 0 72 100" preserveAspectRatio="none"><path d="M 36 0 C 36 18, 52 18, 52 50 C 52 82, 36 82, 36 100"/></svg>
+                <span class="story-dot">2</span>
+              </div>
+              <article class="story-card">
+                <span class="story-tag" data-i18n="story.tag2"></span>
+                <h3 data-i18n="story.t2"></h3>
+                <p data-i18n="story.d2"></p>
+              </article>
+            </li>
+            <li class="story-row story-left is-solution">
+              <article class="story-card">
+                <span class="story-tag" data-i18n="story.tag3"></span>
+                <h3 data-i18n="story.t3"></h3>
+                <p data-i18n="story.d3"></p>
+              </article>
+              <div class="story-axis" aria-hidden="true">
+                <svg class="story-wave" viewBox="0 0 72 100" preserveAspectRatio="none"><path d="M 36 0 C 36 18, 20 18, 20 50 C 20 82, 36 82, 36 100"/></svg>
+                <span class="story-dot">3</span>
+              </div>
+              <div class="story-spacer" aria-hidden="true"></div>
+            </li>
+            <li class="story-row story-right is-solution">
+              <div class="story-spacer" aria-hidden="true"></div>
+              <div class="story-axis" aria-hidden="true">
+                <svg class="story-wave" viewBox="0 0 72 100" preserveAspectRatio="none"><path d="M 36 0 C 36 18, 52 18, 52 50"/></svg>
+                <span class="story-dot">4</span>
+              </div>
+              <article class="story-card">
+                <span class="story-tag" data-i18n="story.tag4"></span>
+                <h3 data-i18n="story.t4"></h3>
+                <p data-i18n="story.d4"></p>
+              </article>
+            </li>
+          </ol>
+        </div>
+      </section>
+
       <section class="band band-benefits" aria-labelledby="benefits-title">
         <div class="wrap">
           <div class="band-head-row">
@@ -423,6 +482,41 @@
           </div>
         </div>
       </aside>
+
+      <section class="band band-mcp" id="mcp" aria-labelledby="mcp-title">
+        <div class="wrap">
+          <div class="band-head">
+            <h2 id="mcp-title" data-i18n="mcp.title"></h2>
+            <p class="band-sub" data-i18n="mcp.sub"></p>
+          </div>
+          <div class="mcp-grid">
+            <article class="mcp-card">
+              <span class="badge badge-ok" data-i18n="mcp.liveBadge"></span>
+              <h3 data-i18n="mcp.liveTitle"></h3>
+              <p data-i18n="mcp.liveDesc"></p>
+            </article>
+            <article class="mcp-card">
+              <span class="badge" data-i18n="mcp.soonBadge"></span>
+              <h3 data-i18n="mcp.soonTitle"></h3>
+              <p data-i18n="mcp.soonDesc"></p>
+            </article>
+          </div>
+          <div class="mcp-box">
+            <div class="mcp-endpoint">
+              <span class="mcp-label" data-i18n="mcp.endpointLabel"></span>
+              <code class="mono">https://airoppean.com/mcp</code>
+            </div>
+            <div class="actions">
+              <button type="button" class="btn btn-primary" data-copy="mcp">
+                <svg viewBox="0 0 24 24" aria-hidden="true"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H5a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2"/></svg>
+                <span data-i18n="mcp.copyPrompt"></span>
+              </button>
+              <button type="button" class="btn" data-copy="mcp-url" data-i18n="mcp.copyUrl"></button>
+              <button type="button" class="link" id="preview-mcp" data-i18n="preview"></button>
+            </div>
+          </div>
+        </div>
+      </section>
     </div>
   </main>
 
