@@ -86,7 +86,7 @@ test("every locale fits desktop and mobile, and Start goes to the first step", a
       for (const app of ["learn", "week", "shop", "habits"]) {
         await selectPage(page, app);
         const overflow = await page.evaluate(() => {
-          const elements = document.querySelectorAll("body, header, #workspace, .stage, .step, .benefit-cards, #devices, #files, button");
+          const elements = document.querySelectorAll("body, header, #workspace, .stage, .step, .story-path, .benefit-cards, #devices, .mcp-box, #files, button");
           return Array.from(elements).filter(el => el.scrollWidth > el.clientWidth + 1)
             .map(el => el.className || el.id || el.tagName);
         });
@@ -294,11 +294,33 @@ test("distinct landing bands, full-screen Workspace shell, heading wrap, and syn
   await page.click("[data-lang=ru]");
   const h1Style = await page.locator("h1").evaluate(el => getComputedStyle(el).overflowWrap);
   assert.notEqual(h1Style, "anywhere");
-  const bands = await page.evaluate(() => [".hero", ".band-benefits", ".band-steps", ".band-install"].map(sel => {
+  const bands = await page.evaluate(() => [".hero", ".band-story", ".band-benefits", ".band-steps", ".band-install", ".band-mcp"].map(sel => {
     const cs = getComputedStyle(document.querySelector(sel));
     return cs.backgroundColor + "|" + cs.backgroundImage;
   }));
-  assert.equal(new Set(bands).size, 4);
+  assert.equal(new Set(bands).size, 6);
+  assert.equal(await page.locator(".story-path .story-row").count(), 4);
+
+  // Verify 4 benefit cards fit across the track at 1440px desktop width.
+  const firstFour = await page.locator("#benefit-track article").evaluateAll(nodes => {
+    const trackRight = document.querySelector("#benefit-track").getBoundingClientRect().right;
+    return nodes.slice(0, 4).every(n => n.getBoundingClientRect().right <= trackRight + 2);
+  });
+  assert.equal(firstFour, true);
+
+  // Verify MCP copy buttons and preview dialog work.
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async text => { window.copied = text; } },
+    });
+  });
+  await page.click('[data-copy="mcp-url"]');
+  assert.equal(await page.evaluate(() => window.copied), "https://airoppean.com/mcp");
+  await page.click('[data-copy="mcp"]');
+  assert.match(await page.evaluate(() => window.copied), /https:\/\/airoppean\.com\/mcp/);
+  await page.click("#preview-mcp");
+  assert.match(await page.locator("#manual textarea").inputValue(), /get_workspace_rules/);
+  await page.click("#manual form button");
 
   await page.click("#auth-btn");
   assert.ok(await page.locator("#sync-dialog").isVisible());
