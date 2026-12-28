@@ -1,0 +1,749 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Workspace Guide</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6fa;
+      --surface: #ffffff;
+      --subtle: #edf1f8;
+      --ink: #121826;
+      --muted: #52607a;
+      --border: #d5dce8;
+      --accent: #1d4ed8;
+      --accent-soft: #e7effe;
+      --ok: #127a48;
+      --ok-soft: #e6f6ee;
+      --warn: #b45309;
+      --warn-soft: #fef3e2;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0d1118;
+        --surface: #151b26;
+        --subtle: #1d2534;
+        --ink: #edf2fc;
+        --muted: #9aa7c0;
+        --border: #2a3448;
+        --accent: #6ea1ff;
+        --accent-soft: #1a2842;
+        --ok: #46d18c;
+        --ok-soft: #122d22;
+        --warn: #f6b25b;
+        --warn-soft: #312312;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0d1118;
+      --surface: #151b26;
+      --subtle: #1d2534;
+      --ink: #edf2fc;
+      --muted: #9aa7c0;
+      --border: #2a3448;
+      --accent: #6ea1ff;
+      --accent-soft: #1a2842;
+      --ok: #46d18c;
+      --ok-soft: #122d22;
+      --warn: #f6b25b;
+      --warn-soft: #312312;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.55 var(--sans);
+      padding: 16px;
+      overflow-wrap: break-word;
+    }
+    main {
+      max-width: 920px;
+      margin: 0 auto;
+      display: grid;
+      gap: 16px;
+    }
+    h1, h2, h3, p { margin: 0; }
+    .topbar {
+      display: flex;
+      align-items: flex-start;
+      justify-content: space-between;
+      gap: 12px;
+      flex-wrap: wrap;
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+    }
+    .brand-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      min-width: 0;
+      flex: 1 1 220px;
+    }
+    .badge-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.28rem; line-height: 1.2; letter-spacing: -0.02em; }
+    .subtitle { color: var(--muted); font-size: 0.9rem; margin-top: 2px; }
+    .toolbar {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+    button, input { font: inherit; color: inherit; }
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      color: var(--ink);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+    }
+    :root[data-theme="dark"] .btn-primary { color: #09111f; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary { color: #09111f; }
+    }
+    .btn-warn {
+      background: var(--warn-soft);
+      border-color: var(--warn);
+      color: var(--warn);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.3fr);
+      gap: 16px;
+    }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .card-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      margin-bottom: 12px;
+      flex-wrap: wrap;
+    }
+    .card h2 { font-size: 1.04rem; letter-spacing: -0.01em; }
+    .pill {
+      font-size: 0.76rem;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+      font-family: var(--mono);
+    }
+    .pill.ok { background: var(--ok-soft); color: var(--ok); }
+    .pill.warn { background: var(--warn-soft); color: var(--warn); }
+    .tree {
+      display: grid;
+      gap: 6px;
+      font-family: var(--mono);
+      font-size: 0.84rem;
+    }
+    .tree-root {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-weight: 650;
+      padding: 4px 6px;
+    }
+    .tree-btn {
+      width: 100%;
+      min-height: 44px;
+      text-align: left;
+      padding: 8px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      min-width: 0;
+    }
+    .tree-btn span { min-width: 0; overflow-wrap: anywhere; }
+    .tree-btn:hover { border-color: var(--accent); }
+    .tree-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+      font-weight: 650;
+    }
+    .tree-tag {
+      font-size: 0.72rem;
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .inspector-meta {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 10px;
+    }
+    .inspector-desc {
+      color: var(--muted);
+      font-size: 0.92rem;
+      margin-bottom: 12px;
+    }
+    .code-box {
+      margin: 0;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.8rem;
+      line-height: 1.5;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+    }
+    .checker-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .checker-row input {
+      flex: 1 1 200px;
+      min-width: 0;
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.88rem;
+    }
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .chip {
+      min-height: 44px;
+      padding: 0 11px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .result-box {
+      margin-top: 12px;
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.88rem;
+    }
+    .result-box.ok { border-color: var(--ok); background: var(--ok-soft); }
+    .result-box.warn { border-color: var(--warn); background: var(--warn-soft); }
+    .checklist {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: grid;
+      gap: 8px;
+    }
+    .checklist li {
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      background: var(--bg);
+    }
+    .checklist label {
+      display: flex;
+      align-items: flex-start;
+      gap: 10px;
+      min-height: 44px;
+      padding: 10px 12px;
+      cursor: pointer;
+    }
+    .checklist input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      margin: 2px 0 0;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .check-copy strong { display: block; font-size: 0.92rem; }
+    .check-copy span { display: block; color: var(--muted); font-size: 0.84rem; margin-top: 2px; }
+    .status-line {
+      font-size: 0.82rem;
+      color: var(--muted);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      flex-wrap: wrap;
+      padding: 0 4px;
+    }
+    .confirm-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 720px) {
+      body { padding: 10px; }
+      .grid { grid-template-columns: minmax(0, 1fr); }
+      .topbar, .card { padding: 14px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="topbar">
+      <div class="brand-row">
+        <div class="badge-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M3 7V5a1 1 0 0 1 1-1h5l2 2h9a1 1 0 0 1 1 1v2"/>
+            <rect x="3" y="9" width="18" height="11" rx="2"/>
+            <path d="M8 14h8"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Workspace &amp; AGENTS.md Guide</h1>
+          <p class="subtitle">Click any file in the folder tree to inspect how code, rules, and data stay cleanly separated.</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="theme-toggle" aria-label="Switch color theme">Theme</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <span class="confirm-group" id="reset-confirm" hidden>
+          <button type="button" class="btn btn-warn" id="reset-yes">Confirm reset</button>
+          <button type="button" class="btn" id="reset-no">Cancel</button>
+        </span>
+      </div>
+    </header>
+
+    <section class="grid" aria-label="Workspace structure explorer">
+      <article class="card">
+        <div class="card-head">
+          <h2>Flat Folder Layout</h2>
+          <span class="pill">4 core pieces</span>
+        </div>
+        <div class="tree" id="file-tree" role="group" aria-label="Workspace files"></div>
+      </article>
+
+      <article class="card" aria-live="polite">
+        <div class="card-head">
+          <h2 id="inspector-title">AGENTS.md</h2>
+          <span class="pill ok" id="inspector-limit">Root rules</span>
+        </div>
+        <div class="inspector-meta" id="inspector-tags"></div>
+        <p class="inspector-desc" id="inspector-desc"></p>
+        <pre class="code-box" id="inspector-code"></pre>
+      </article>
+    </section>
+
+    <section class="card" aria-labelledby="checker-heading">
+      <div class="card-head">
+        <h2 id="checker-heading">Live App Path Checker</h2>
+        <span class="pill" id="checker-pill">Flat ID rule</span>
+      </div>
+      <p class="subtitle">Test any project ID or relative path to see whether AIroppean accepts it under <code>apps/&lt;id&gt;/</code>.</p>
+      <div class="checker-row">
+        <input id="id-input" type="text" maxlength="80" aria-label="Test app folder ID" placeholder="e.g. study-deck">
+      </div>
+      <div class="presets" id="id-presets" aria-label="Sample IDs to test"></div>
+      <div class="result-box" id="checker-result" role="status"></div>
+    </section>
+
+    <section class="card" aria-labelledby="checklist-heading">
+      <div class="card-head">
+        <h2 id="checklist-heading">Agent Handoff Readiness</h2>
+        <span class="pill ok" id="progress-pill">1 / 4 done</span>
+      </div>
+      <ul class="checklist" id="handoff-list"></ul>
+    </section>
+
+    <footer class="status-line">
+      <span id="save-status" role="status">Ready</span>
+      <span>Offline single-file learning page · json-v1</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "airoppean.learning.workspace-guide.v1";
+    const ID_RE = /^[a-z0-9-]+$/;
+
+    const FILES = [
+      {
+        id: "agents",
+        path: "AGENTS.md",
+        tag: "root",
+        limit: "1 file per workspace",
+        tags: ["Shared contract", "Read by every agent"],
+        desc: "One canonical AGENTS.md lives at the workspace root so any coding agent knows the folder rules, mobile layout targets, offline constraints, and data preservation contract.",
+        code: [
+          "# AIroppean Workspace Instructions",
+          "- Flat layout: apps/<id>/manifest.json + index.html",
+          "- Separate data: data/<id>.json (never overwrite on UI edits)",
+          "- Offline self-contained HTML: inline CSS, JS, SVG",
+          "- Mobile-first 360px-1440px, >=44px tap targets, textContent only"
+        ].join("\n")
+      },
+      {
+        id: "manifest",
+        path: "apps/study-deck/manifest.json",
+        tag: "manifest",
+        limit: "Max 64 KiB",
+        tags: ["schemaVersion: 1", "dataSchema: json-v1"],
+        desc: "Declares the app's stable ID, display name, entry file, and storage contract. The id must match the directory name using lowercase letters, digits, and hyphens.",
+        code: JSON.stringify({
+          schemaVersion: 1,
+          id: "study-deck",
+          name: "Study Deck",
+          entry: "index.html",
+          dataSchema: "json-v1"
+        }, null, 2)
+      },
+      {
+        id: "html",
+        path: "apps/study-deck/index.html",
+        tag: "UI",
+        limit: "Max 4 MiB",
+        tags: ["Sandboxed iframe", "Zero CDN", "Offline ready"],
+        desc: "A single self-contained HTML file with inline styles, scripts, and SVGs. Runs inside a strict sandbox with no network access and talks to data files only via window.projectData.",
+        code: [
+          "<!doctype html>",
+          "<html lang=\"en\">",
+          "<head>",
+          "  <meta charset=\"utf-8\">",
+          "  <meta name=\"viewport\" content=\"width=device-width, initial-scale=1\">",
+          "</head>",
+          "<body>",
+          "  <!-- Inline CSS, JS, SVG; render user text with textContent -->",
+          "</body>",
+          "</html>"
+        ].join("\n")
+      },
+      {
+        id: "data",
+        path: "data/study-deck.json",
+        tag: "user data",
+        limit: "Max 1 MiB",
+        tags: ["Plain JSON", "Preserved on HTML updates"],
+        desc: "User records live outside apps/<id>/ in a plain JSON file. Redesigning index.html keeps every saved card, note, or custom field intact.",
+        code: JSON.stringify({
+          cards: [
+            { id: "c1", front: "Why keep data separate?", back: "So HTML redesigns never wipe records.", mastered: true }
+          ],
+          note: "Plain JSON you own locally."
+        }, null, 2)
+      }
+    ];
+
+    const STEPS = [
+      {
+        id: "step-rules",
+        title: "Keep one AGENTS.md at the workspace root",
+        detail: "Avoid duplicating rule files inside each app subfolder."
+      },
+      {
+        id: "step-flat",
+        title: "Place every mini-app directly inside apps/<id>/",
+        detail: "Nested folders like apps/study/cards/ are intentionally skipped."
+      },
+      {
+        id: "step-data",
+        title: "Store user records in data/<id>.json via window.projectData",
+        detail: "Include a localStorage fallback so index.html also works standalone."
+      },
+      {
+        id: "step-validate",
+        title: "Verify offline HTML and JSON before opening in Workspace",
+        detail: "Check viewport meta tag, zero external URLs, and textContent rendering."
+      }
+    ];
+
+    const PRESET_IDS = ["study-deck", "trip-budget-2026", "study/cards", "My_App", "packing-list"];
+
+    const INITIAL = {
+      selectedFile: "agents",
+      checkedSteps: ["step-rules"],
+      testId: "study-deck"
+    };
+
+    let state = structuredClone(INITIAL);
+    let userPickedTheme = false;
+    let resetTimer = null;
+
+    const treeEl = document.querySelector("#file-tree");
+    const inspectorTitle = document.querySelector("#inspector-title");
+    const inspectorLimit = document.querySelector("#inspector-limit");
+    const inspectorTags = document.querySelector("#inspector-tags");
+    const inspectorDesc = document.querySelector("#inspector-desc");
+    const inspectorCode = document.querySelector("#inspector-code");
+    const idInput = document.querySelector("#id-input");
+    const idPresets = document.querySelector("#id-presets");
+    const checkerPill = document.querySelector("#checker-pill");
+    const checkerResult = document.querySelector("#checker-result");
+    const handoffList = document.querySelector("#handoff-list");
+    const progressPill = document.querySelector("#progress-pill");
+    const saveStatus = document.querySelector("#save-status");
+    const themeToggle = document.querySelector("#theme-toggle");
+    const resetBtn = document.querySelector("#reset-btn");
+    const resetConfirm = document.querySelector("#reset-confirm");
+
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "Light theme" : "Dark theme";
+    }
+
+    function initTheme() {
+      const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+      themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+      window.addEventListener("message", event => {
+        if (userPickedTheme) return;
+        const msg = event.data;
+        if (msg && msg.channel === "airoppean-host-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+          applyTheme(msg.theme);
+        }
+      });
+    }
+
+    themeToggle.addEventListener("click", () => {
+      userPickedTheme = true;
+      const current = document.documentElement.dataset.theme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object") return structuredClone(INITIAL);
+      const validIds = new Set(FILES.map(f => f.id));
+      const validSteps = new Set(STEPS.map(s => s.id));
+      return {
+        ...raw,
+        selectedFile: validIds.has(raw.selectedFile) ? raw.selectedFile : INITIAL.selectedFile,
+        checkedSteps: Array.isArray(raw.checkedSteps)
+          ? raw.checkedSteps.filter(id => typeof id === "string" && validSteps.has(id))
+          : structuredClone(INITIAL.checkedSteps),
+        testId: typeof raw.testId === "string" ? raw.testId.slice(0, 80) : INITIAL.testId
+      };
+    }
+
+    async function loadState() {
+      try {
+        if (window.projectData) {
+          const saved = await window.projectData.read();
+          if (saved) state = normalizeState(saved);
+          saveStatus.textContent = "Loaded from workspace";
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = normalizeState(JSON.parse(raw));
+          saveStatus.textContent = "Loaded from browser storage";
+        }
+      } catch {
+        state = structuredClone(INITIAL);
+        saveStatus.textContent = "Recovered default guide state";
+      }
+      render();
+    }
+
+    async function saveState() {
+      try {
+        if (window.projectData) {
+          await window.projectData.save(state);
+          saveStatus.textContent = "Saved to workspace";
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveStatus.textContent = "Saved in browser";
+        }
+      } catch {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+
+    function evaluateId(rawValue) {
+      const value = rawValue.trim();
+      if (!value) {
+        return { ok: false, pill: "Empty", text: "Enter an app ID such as study-deck or trip-budget." };
+      }
+      if (value.includes("/") || value.includes("\\")) {
+        return {
+          ok: false,
+          pill: "Nested path blocked",
+          text: "Invalid: nested folders like \"" + value + "\" are forbidden. Place apps directly under apps/<id>/."
+        };
+      }
+      if (value.length > 64) {
+        return { ok: false, pill: "Too long", text: "Invalid: app IDs must be 64 characters or fewer." };
+      }
+      if (!ID_RE.test(value)) {
+        return {
+          ok: false,
+          pill: "Invalid chars",
+          text: "Invalid: use only lowercase ASCII letters (a-z), digits (0-9), and hyphens (-)."
+        };
+      }
+      return {
+        ok: true,
+        pill: "Valid flat ID",
+        text: "Valid: apps/" + value + "/manifest.json + apps/" + value + "/index.html -> data/" + value + ".json"
+      };
+    }
+
+    function renderChecker() {
+      const verdict = evaluateId(state.testId);
+      checkerPill.textContent = verdict.pill;
+      checkerPill.className = "pill " + (verdict.ok ? "ok" : "warn");
+      checkerResult.textContent = verdict.text;
+      checkerResult.className = "result-box " + (verdict.ok ? "ok" : "warn");
+    }
+
+    function render() {
+      treeEl.replaceChildren();
+      const rootLabel = document.createElement("div");
+      rootLabel.className = "tree-root";
+      rootLabel.textContent = "airoppean-workspace/";
+      treeEl.append(rootLabel);
+
+      for (const file of FILES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "tree-btn";
+        btn.setAttribute("aria-pressed", String(state.selectedFile === file.id));
+        const nameSpan = document.createElement("span");
+        nameSpan.textContent = file.path;
+        const tagSpan = document.createElement("span");
+        tagSpan.className = "tree-tag";
+        tagSpan.textContent = file.tag;
+        btn.append(nameSpan, tagSpan);
+        btn.addEventListener("click", () => {
+          state.selectedFile = file.id;
+          render();
+          saveState();
+        });
+        treeEl.append(btn);
+      }
+
+      const active = FILES.find(f => f.id === state.selectedFile) || FILES[0];
+      inspectorTitle.textContent = active.path;
+      inspectorLimit.textContent = active.limit;
+      inspectorTags.replaceChildren();
+      for (const tag of active.tags) {
+        const chip = document.createElement("span");
+        chip.className = "pill";
+        chip.textContent = tag;
+        inspectorTags.append(chip);
+      }
+      inspectorDesc.textContent = active.desc;
+      inspectorCode.textContent = active.code;
+
+      if (idInput.value !== state.testId) idInput.value = state.testId;
+      idPresets.replaceChildren();
+      for (const preset of PRESET_IDS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = preset;
+        btn.addEventListener("click", () => {
+          state.testId = preset;
+          idInput.value = preset;
+          renderChecker();
+          saveState();
+        });
+        idPresets.append(btn);
+      }
+      renderChecker();
+
+      handoffList.replaceChildren();
+      for (const step of STEPS) {
+        const li = document.createElement("li");
+        const label = document.createElement("label");
+        const box = document.createElement("input");
+        box.type = "checkbox";
+        box.checked = state.checkedSteps.includes(step.id);
+        box.addEventListener("change", () => {
+          if (box.checked) {
+            if (!state.checkedSteps.includes(step.id)) state.checkedSteps.push(step.id);
+          } else {
+            state.checkedSteps = state.checkedSteps.filter(id => id !== step.id);
+          }
+          progressPill.textContent = state.checkedSteps.length + " / " + STEPS.length + " done";
+          saveState();
+        });
+        const copy = document.createElement("span");
+        copy.className = "check-copy";
+        const strong = document.createElement("strong");
+        strong.textContent = step.title;
+        const detail = document.createElement("span");
+        detail.textContent = step.detail;
+        copy.append(strong, detail);
+        label.append(box, copy);
+        li.append(label);
+        handoffList.append(li);
+      }
+      progressPill.textContent = state.checkedSteps.length + " / " + STEPS.length + " done";
+    }
+
+    idInput.addEventListener("input", () => {
+      state.testId = idInput.value;
+      renderChecker();
+      saveState();
+    });
+
+    function closeResetConfirm() {
+      resetConfirm.hidden = true;
+      resetBtn.hidden = false;
+      clearTimeout(resetTimer);
+    }
+
+    resetBtn.addEventListener("click", () => {
+      resetBtn.hidden = true;
+      resetConfirm.hidden = false;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(closeResetConfirm, 6000);
+    });
+    document.querySelector("#reset-no").addEventListener("click", closeResetConfirm);
+    document.querySelector("#reset-yes").addEventListener("click", () => {
+      closeResetConfirm();
+      state = structuredClone(INITIAL);
+      render();
+      saveState();
+    });
+
+    initTheme();
+    loadState();
+  </script>
+</body>
+</html>

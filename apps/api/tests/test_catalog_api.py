@@ -115,11 +115,45 @@ def test_write_versioned_example_and_read_through_api(
     assert client.get("/api/examples?category=INVALID!").status_code == 422
 
 
+EXPECTED_SEED_SLUGS = [
+    "week",
+    "shop",
+    "habits",
+    "workspace-guide",
+    "safe-updates",
+    "study-deck",
+    "trip-budget",
+    "packing-list",
+    "focus-timer",
+    "media-shelf",
+]
+
+
 def test_idempotent_seeding(client: TestClient, db_session: Session) -> None:
-    assert seed_catalog(db_session) == 3
-    assert seed_catalog(db_session) == 3
+    assert seed_catalog(db_session) == len(EXPECTED_SEED_SLUGS)
+    assert seed_catalog(db_session) == len(EXPECTED_SEED_SLUGS)
 
     resp = client.get("/api/examples")
     assert resp.status_code == 200
     slugs = [item["slug"] for item in resp.json()["examples"]]
-    assert slugs == ["week", "shop", "habits"]
+    assert slugs == EXPECTED_SEED_SLUGS
+
+    learning_resp = client.get("/api/examples?category=learning")
+    assert learning_resp.status_code == 200
+    assert [item["slug"] for item in learning_resp.json()["examples"]] == [
+        "workspace-guide",
+        "safe-updates",
+    ]
+
+    template_resp = client.get("/api/examples?category=template")
+    assert template_resp.status_code == 200
+    assert [item["slug"] for item in template_resp.json()["examples"]] == [
+        "week",
+        "shop",
+        "habits",
+        "study-deck",
+        "trip-budget",
+        "packing-list",
+        "focus-timer",
+        "media-shelf",
+    ]

@@ -1,10 +1,26 @@
 import { mountIsolatedApp } from "./runner.js";
 
 const BUILTIN_TOOLS = new Set(["learn", "week", "shop", "habits"]);
+const SVG_NS = "http://www.w3.org/2000/svg";
 const $ = selector => document.querySelector(selector);
+
+function makeSidebarIcon(category) {
+  const svg = document.createElementNS(SVG_NS, "svg");
+  svg.setAttribute("viewBox", "0 0 24 24");
+  svg.setAttribute("aria-hidden", "true");
+  const path = document.createElementNS(SVG_NS, "path");
+  if (category === "learning") {
+    path.setAttribute("d", "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM8 7h8M8 11h6");
+  } else {
+    path.setAttribute("d", "M5 3h9l5 5v13H5zM14 3v6h5M9 14h6M9 17h4");
+  }
+  svg.append(path);
+  return svg;
+}
 
 export function setupCatalog(t, onOpenCatalog) {
   const workspace = $("#workspace");
+  const learningFolder = $("#files details:nth-of-type(1)");
   const templatesFolder = $("#files details:nth-of-type(2)");
   const runnerPane = $("#local-runner");
   const runnerHost = $("#runner-host");
@@ -12,7 +28,13 @@ export function setupCatalog(t, onOpenCatalog) {
   const runnerStatus = $("#runner-status");
 
   let activeSlug = null;
+  let statusKey = "";
   let unmountRunner = null;
+
+  function updateStatus(key) {
+    statusKey = key;
+    if (runnerStatus) runnerStatus.textContent = key ? t(key) : "";
+  }
 
   function clearRunner() {
     if (unmountRunner) {
@@ -20,6 +42,7 @@ export function setupCatalog(t, onOpenCatalog) {
       unmountRunner = null;
     }
     activeSlug = null;
+    statusKey = "";
   }
 
   function deactivate() {
@@ -49,14 +72,17 @@ export function setupCatalog(t, onOpenCatalog) {
       if (windowFoot) windowFoot.hidden = true;
       if (runnerPane) runnerPane.hidden = false;
       if (runnerTitle) runnerTitle.textContent = detail.name;
-      if (runnerStatus) runnerStatus.textContent = t("local.isolated");
+      updateStatus("local.isolated");
       if (workspace) workspace.dataset.app = "catalog";
 
       for (const node of document.querySelectorAll('#files [aria-current="page"]')) {
         node.removeAttribute("aria-current");
       }
       const btn = document.querySelector(`#files [data-catalog-app="${slug}"]`);
-      if (btn) btn.setAttribute("aria-current", "page");
+      if (btn) {
+        btn.closest("details")?.setAttribute("open", "");
+        btn.setAttribute("aria-current", "page");
+      }
 
       unmountRunner = mountIsolatedApp(
         runnerHost,
@@ -68,7 +94,10 @@ export function setupCatalog(t, onOpenCatalog) {
           html: detail.html,
           sampleData: detail.sampleData ?? null,
         },
-        null,
+        state => {
+          if (state === "saved") updateStatus("local.savedBrowser");
+          if (state === "error") updateStatus("local.saveError");
+        },
       );
       workspace?.classList.remove("files-open");
       $("#folders")?.setAttribute("aria-expanded", "false");
@@ -83,8 +112,9 @@ export function setupCatalog(t, onOpenCatalog) {
     workspace.dataset.catalogSource = "api";
     workspace.dataset.catalogCount = String(examples.length);
 
-    if (templatesFolder) {
-      for (const stale of templatesFolder.querySelectorAll("[data-catalog-app]")) {
+    for (const folder of [learningFolder, templatesFolder]) {
+      if (!folder) continue;
+      for (const stale of folder.querySelectorAll("[data-catalog-app]")) {
         stale.remove();
       }
     }
@@ -101,19 +131,23 @@ export function setupCatalog(t, onOpenCatalog) {
         continue;
       }
 
-      if (BUILTIN_TOOLS.has(example.slug) || !templatesFolder) continue;
+      if (BUILTIN_TOOLS.has(example.slug)) continue;
+      const targetFolder = example.category === "learning" ? learningFolder : templatesFolder;
+      if (!targetFolder) continue;
+
       const button = document.createElement("button");
       button.type = "button";
       button.dataset.catalogApp = example.slug;
+      button.dataset.catalogCategory = String(example.category || "template");
       button.dataset.catalogVersion = String(example.version || "");
       if (typeof example.summary === "string" && example.summary) {
         button.title = example.summary;
       }
       const label = document.createElement("span");
       label.textContent = (example.name || example.slug) + ".html";
-      button.append(label);
+      button.append(makeSidebarIcon(example.category), label);
       button.onclick = () => openCatalogExample(example.slug);
-      templatesFolder.append(button);
+      targetFolder.append(button);
     }
   }
 
@@ -135,6 +169,11 @@ export function setupCatalog(t, onOpenCatalog) {
   return {
     refresh,
     deactivate,
+    render() {
+      if (activeSlug && runnerStatus) {
+        runnerStatus.textContent = statusKey ? t(statusKey) : "";
+      }
+    },
     isActive() {
       return Boolean(activeSlug);
     },

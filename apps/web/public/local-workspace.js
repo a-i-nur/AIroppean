@@ -63,7 +63,7 @@ async function readLocalProjectEntry(dirHandle, id) {
   return { ...manifest, html: await entryFile.text() };
 }
 
-export function setupLocalWorkspace(t, onSelectGuest) {
+export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
   let dirHandle = null;
   let projects = [];
   let activeId = null;
@@ -111,6 +111,7 @@ export function setupLocalWorkspace(t, onSelectGuest) {
     if (!dirHandle) return;
     try {
       const project = await readLocalProjectEntry(dirHandle, id);
+      onOpenLocal?.();
       clearRunner();
       activeId = project.id;
       $("#tutorial").hidden = true;

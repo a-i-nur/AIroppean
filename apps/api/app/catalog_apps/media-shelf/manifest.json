@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "media-shelf",
+  "name": "Watch & Read",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "mobile-360-stress",
+  "name": "Mobile 360 Stress Fixture",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "corrupt-recovery",
+  "name": "Corrupt JSON Recovery Fixture",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

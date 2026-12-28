@@ -1,0 +1,584 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Focus Timer</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f3ee;
+      --surface: #ffffff;
+      --subtle: #e9e7df;
+      --ink: #17171a;
+      --muted: #5c5c64;
+      --border: #dad7cd;
+      --accent: #cc4425;
+      --accent-soft: #fdebe7;
+      --ok: #17784b;
+      --ok-soft: #e6f6ee;
+      --mono: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #121214;
+        --surface: #1a1a1e;
+        --subtle: #25252b;
+        --ink: #f3f2ef;
+        --muted: #a1a0a9;
+        --border: #31313a;
+        --accent: #f06d4f;
+        --accent-soft: #351c16;
+        --ok: #46d18c;
+        --ok-soft: #132d22;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #121214;
+      --surface: #1a1a1e;
+      --subtle: #25252b;
+      --ink: #f3f2ef;
+      --muted: #a1a0a9;
+      --border: #31313a;
+      --accent: #f06d4f;
+      --accent-soft: #351c16;
+      --ok: #46d18c;
+      --ok-soft: #132d22;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.5 var(--sans);
+      font-variant-numeric: tabular-nums;
+      padding: 16px;
+      overflow-wrap: break-word;
+    }
+    main { max-width: 820px; margin: 0 auto; display: grid; gap: 14px; }
+    h1, h2, p { margin: 0; }
+    button, input { font: inherit; color: inherit; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-width: 0; }
+    .icon-box {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.24rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    :root[data-theme="dark"] .btn-primary { color: #1b0c08; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary { color: #1b0c08; }
+    }
+    .btn-ok { background: var(--ok-soft); border-color: var(--ok); color: var(--ok); }
+    .timer-grid {
+      display: grid;
+      grid-template-columns: 200px minmax(0, 1fr);
+      gap: 18px;
+      align-items: center;
+    }
+    .dial-wrap { position: relative; width: 192px; height: 192px; margin: 0 auto; }
+    .dial-wrap svg { display: block; width: 192px; height: 192px; transform: rotate(-90deg); }
+    .dial-center {
+      position: absolute;
+      inset: 0;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 2px;
+    }
+    .clock {
+      font-family: var(--mono);
+      font-size: 2.15rem;
+      font-weight: 700;
+      letter-spacing: -0.03em;
+    }
+    .phase-tag {
+      font-size: 0.78rem;
+      font-weight: 650;
+      color: var(--accent);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .timer-right { display: grid; gap: 12px; min-width: 0; }
+    .mode-pills { display: flex; gap: 6px; flex-wrap: wrap; }
+    .chip {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .task-input {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      min-width: 0;
+    }
+    .timer-actions { display: flex; gap: 8px; flex-wrap: wrap; }
+    .goal-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+    .bar {
+      width: 100%;
+      height: 10px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+      margin-bottom: 14px;
+    }
+    .bar-fill { height: 100%; width: 0%; background: var(--ok); border-radius: 999px; transition: width 0.2s; }
+    .log-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 8px; }
+    .log-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .log-meta { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .pill {
+      font-family: var(--mono);
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--ink);
+    }
+    .del-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .empty { text-align: center; padding: 20px 12px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .confirm-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .card { padding: 14px; }
+      .timer-grid { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="card topbar">
+      <div class="title-wrap">
+        <div class="icon-box" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <circle cx="12" cy="13" r="8"/>
+            <path d="M12 9v4l2.5 2M9 3h6"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Focus Timer</h1>
+          <p class="muted">Deep-work timer &amp; offline session log</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="theme-toggle">Theme</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <span class="confirm-group" id="reset-confirm" hidden>
+          <button type="button" class="btn btn-primary" id="reset-yes">Confirm reset</button>
+          <button type="button" class="btn" id="reset-no">Cancel</button>
+        </span>
+      </div>
+    </header>
+
+    <section class="card timer-grid" aria-label="Countdown timer">
+      <div class="dial-wrap">
+        <svg viewBox="0 0 120 120" aria-hidden="true">
+          <circle cx="60" cy="60" r="52" fill="none" stroke="var(--subtle)" stroke-width="8"/>
+          <circle id="dial-arc" cx="60" cy="60" r="52" fill="none" stroke="var(--accent)" stroke-width="8" stroke-linecap="round" stroke-dasharray="326.73" stroke-dashoffset="0"/>
+        </svg>
+        <div class="dial-center">
+          <span class="phase-tag" id="phase-label">Focus</span>
+          <output class="clock" id="clock-readout">25:00</output>
+        </div>
+      </div>
+
+      <div class="timer-right">
+        <div class="mode-pills" id="mode-pills" role="group" aria-label="Timer duration"></div>
+        <input class="task-input" id="task-input" type="text" maxlength="100" placeholder="What are you focusing on?" aria-label="Current focus task">
+        <div class="timer-actions">
+          <button type="button" class="btn btn-primary" id="start-btn">Start</button>
+          <button type="button" class="btn" id="restart-btn">Restart</button>
+          <button type="button" class="btn btn-ok" id="log-btn">Complete &amp; log</button>
+        </div>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Session log">
+      <div class="goal-head">
+        <h2>Today's Sessions</h2>
+        <span class="muted" id="goal-summary">50 / 90 min goal</span>
+      </div>
+      <div class="bar" aria-hidden="true"><div class="bar-fill" id="goal-fill"></div></div>
+      <ul class="log-list" id="log-list" aria-label="Completed focus sessions"></ul>
+      <p class="empty" id="empty-msg" hidden>No sessions logged yet. Finish a focus block or click Complete &amp; log.</p>
+    </section>
+
+    <footer class="status-line">
+      <span id="save-status" role="status">Ready</span>
+      <span>Focus Timer · offline json-v1</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "airoppean.template.focus-timer.v1";
+    const CIRC = 2 * Math.PI * 52;
+    const MODES = [
+      { id: "focus-15", label: "15m Focus", phase: "Focus", minutes: 15, isBreak: false },
+      { id: "focus-25", label: "25m Focus", phase: "Focus", minutes: 25, isBreak: false },
+      { id: "focus-45", label: "45m Deep", phase: "Deep Work", minutes: 45, isBreak: false },
+      { id: "break-5", label: "5m Break", phase: "Break", minutes: 5, isBreak: true }
+    ];
+    const INITIAL = {
+      dailyGoalMinutes: 90,
+      focusMinutes: 25,
+      currentTask: "Draft architecture notes",
+      sessions: [
+        { id: "s1", task: "Review pull request diff", minutes: 25, completedAt: "09:40" },
+        { id: "s2", task: "Write unit tests for parser", minutes: 25, completedAt: "11:15" }
+      ]
+    };
+
+    let state = structuredClone(INITIAL);
+    let activeMode = MODES[1];
+    let remainingSec = activeMode.minutes * 60;
+    let running = false;
+    let ticker = null;
+    let userPickedTheme = false;
+    let resetTimer = null;
+
+    const dialArc = document.querySelector("#dial-arc");
+    const phaseLabel = document.querySelector("#phase-label");
+    const clockReadout = document.querySelector("#clock-readout");
+    const modePills = document.querySelector("#mode-pills");
+    const taskInput = document.querySelector("#task-input");
+    const startBtn = document.querySelector("#start-btn");
+    const goalSummary = document.querySelector("#goal-summary");
+    const goalFill = document.querySelector("#goal-fill");
+    const logList = document.querySelector("#log-list");
+    const emptyMsg = document.querySelector("#empty-msg");
+    const saveStatus = document.querySelector("#save-status");
+    const themeToggle = document.querySelector("#theme-toggle");
+    const resetBtn = document.querySelector("#reset-btn");
+    const resetConfirm = document.querySelector("#reset-confirm");
+
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "Light theme" : "Dark theme";
+    }
+    function initTheme() {
+      const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+      themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+      window.addEventListener("message", event => {
+        if (userPickedTheme) return;
+        const msg = event.data;
+        if (msg && msg.channel === "airoppean-host-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+          applyTheme(msg.theme);
+        }
+      });
+    }
+    themeToggle.addEventListener("click", () => {
+      userPickedTheme = true;
+      const current = document.documentElement.dataset.theme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.sessions)) return structuredClone(INITIAL);
+      return {
+        ...raw,
+        dailyGoalMinutes: Number.isFinite(Number(raw.dailyGoalMinutes)) && Number(raw.dailyGoalMinutes) > 0
+          ? Number(raw.dailyGoalMinutes) : INITIAL.dailyGoalMinutes,
+        focusMinutes: Number.isFinite(Number(raw.focusMinutes)) && Number(raw.focusMinutes) > 0
+          ? Number(raw.focusMinutes) : INITIAL.focusMinutes,
+        currentTask: typeof raw.currentTask === "string" ? raw.currentTask.slice(0, 100) : INITIAL.currentTask,
+        sessions: raw.sessions
+          .filter(s => s && typeof s.task === "string" && s.task.trim() && Number.isFinite(Number(s.minutes)))
+          .map((s, idx) => ({
+            ...s,
+            id: typeof s.id === "string" && s.id ? s.id : "s-" + idx,
+            task: s.task.trim(),
+            minutes: Math.max(1, Math.round(Number(s.minutes))),
+            completedAt: typeof s.completedAt === "string" ? s.completedAt : ""
+          }))
+      };
+    }
+
+    async function loadState() {
+      try {
+        if (window.projectData) {
+          const saved = await window.projectData.read();
+          if (saved) state = normalizeState(saved);
+          saveStatus.textContent = "Loaded from workspace";
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = normalizeState(JSON.parse(raw));
+          saveStatus.textContent = "Loaded from browser";
+        }
+      } catch {
+        state = structuredClone(INITIAL);
+        saveStatus.textContent = "Recovered default session log";
+      }
+      const match = MODES.find(m => !m.isBreak && m.minutes === state.focusMinutes);
+      if (match) {
+        activeMode = match;
+        remainingSec = match.minutes * 60;
+      }
+      render();
+    }
+
+    async function saveState() {
+      try {
+        if (window.projectData) {
+          await window.projectData.save(state);
+          saveStatus.textContent = "Saved to workspace";
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveStatus.textContent = "Saved in browser";
+        }
+      } catch {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+
+    function stopTicker() {
+      running = false;
+      clearInterval(ticker);
+      ticker = null;
+    }
+
+    function formatTime(sec) {
+      const m = Math.floor(sec / 60);
+      const s = sec % 60;
+      return String(m).padStart(2, "0") + ":" + String(s).padStart(2, "0");
+    }
+
+    function logCurrentSession() {
+      const task = (state.currentTask || "").trim() || "Focus session";
+      const now = new Date();
+      const stamp = String(now.getHours()).padStart(2, "0") + ":" + String(now.getMinutes()).padStart(2, "0");
+      state.sessions.unshift({
+        id: "s-" + Date.now(),
+        task,
+        minutes: activeMode.minutes,
+        completedAt: stamp
+      });
+      stopTicker();
+      remainingSec = activeMode.minutes * 60;
+      render();
+      saveState();
+      saveStatus.textContent = "Logged " + activeMode.minutes + "m session";
+    }
+
+    function renderClock() {
+      const totalSec = activeMode.minutes * 60;
+      const ratio = totalSec > 0 ? remainingSec / totalSec : 0;
+      clockReadout.textContent = formatTime(remainingSec);
+      phaseLabel.textContent = running ? activeMode.phase + " · Live" : activeMode.phase;
+      dialArc.setAttribute("stroke-dashoffset", String(CIRC * (1 - ratio)));
+      startBtn.textContent = running ? "Pause" : "Start";
+    }
+
+    function render() {
+      if (taskInput.value !== state.currentTask) taskInput.value = state.currentTask;
+      renderClock();
+
+      modePills.replaceChildren();
+      for (const mode of MODES) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = mode.label;
+        btn.setAttribute("aria-pressed", String(activeMode.id === mode.id));
+        btn.addEventListener("click", () => {
+          stopTicker();
+          activeMode = mode;
+          remainingSec = mode.minutes * 60;
+          if (!mode.isBreak) {
+            state.focusMinutes = mode.minutes;
+            saveState();
+          }
+          render();
+        });
+        modePills.append(btn);
+      }
+
+      const totalMin = state.sessions.reduce((sum, s) => sum + s.minutes, 0);
+      const goalPct = Math.min(100, Math.round((totalMin / state.dailyGoalMinutes) * 100));
+      goalSummary.textContent = totalMin + " / " + state.dailyGoalMinutes + " min (" + state.sessions.length + " sessions)";
+      goalFill.style.width = goalPct + "%";
+
+      logList.replaceChildren();
+      emptyMsg.hidden = state.sessions.length > 0;
+      for (const entry of state.sessions) {
+        const li = document.createElement("li");
+        li.className = "log-row";
+        const left = document.createElement("div");
+        const title = document.createElement("strong");
+        title.style.display = "block";
+        title.textContent = entry.task;
+        const when = document.createElement("span");
+        when.className = "muted";
+        when.textContent = entry.completedAt ? "Logged at " + entry.completedAt : "Logged session";
+        left.append(title, when);
+
+        const meta = document.createElement("div");
+        meta.className = "log-meta";
+        const pill = document.createElement("span");
+        pill.className = "pill";
+        pill.textContent = entry.minutes + "m";
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Delete session " + entry.task);
+        del.addEventListener("click", () => {
+          state.sessions = state.sessions.filter(item => item.id !== entry.id);
+          render();
+          saveState();
+        });
+        meta.append(pill, del);
+        li.append(left, meta);
+        logList.append(li);
+      }
+    }
+
+    startBtn.addEventListener("click", () => {
+      if (running) {
+        stopTicker();
+        renderClock();
+        return;
+      }
+      running = true;
+      renderClock();
+      ticker = setInterval(() => {
+        if (remainingSec > 1) {
+          remainingSec -= 1;
+          renderClock();
+        } else {
+          remainingSec = 0;
+          if (!activeMode.isBreak) {
+            logCurrentSession();
+          } else {
+            stopTicker();
+            remainingSec = activeMode.minutes * 60;
+            renderClock();
+            saveStatus.textContent = "Break complete";
+          }
+        }
+      }, 1000);
+    });
+
+    document.querySelector("#restart-btn").addEventListener("click", () => {
+      stopTicker();
+      remainingSec = activeMode.minutes * 60;
+      renderClock();
+    });
+
+    document.querySelector("#log-btn").addEventListener("click", logCurrentSession);
+
+    taskInput.addEventListener("input", () => {
+      state.currentTask = taskInput.value;
+      saveState();
+    });
+
+    function closeResetConfirm() {
+      resetConfirm.hidden = true;
+      resetBtn.hidden = false;
+      clearTimeout(resetTimer);
+    }
+    resetBtn.addEventListener("click", () => {
+      resetBtn.hidden = true;
+      resetConfirm.hidden = false;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(closeResetConfirm, 6000);
+    });
+    document.querySelector("#reset-no").addEventListener("click", closeResetConfirm);
+    document.querySelector("#reset-yes").addEventListener("click", () => {
+      closeResetConfirm();
+      stopTicker();
+      state = structuredClone(INITIAL);
+      activeMode = MODES[1];
+      remainingSec = activeMode.minutes * 60;
+      render();
+      saveState();
+    });
+
+    initTheme();
+    loadState();
+  </script>
+</body>
+</html>

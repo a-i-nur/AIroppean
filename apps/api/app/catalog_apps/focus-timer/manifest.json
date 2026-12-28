@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "focus-timer",
+  "name": "Focus Timer",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

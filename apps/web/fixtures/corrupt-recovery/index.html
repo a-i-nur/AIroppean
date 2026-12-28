@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Corrupt JSON Recovery Fixture</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f7fb; --ink: #161a24; --border: #cfd6e4; --accent: #2457d6; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #10141c; --ink: #eef2fb; --border: #2b3447; --accent: #7da4ff; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; background: var(--bg); color: var(--ink); font: 400 15px/1.5 system-ui, sans-serif; }
+    main { max-width: 560px; margin: 0 auto; display: grid; gap: 12px; }
+    button { min-height: 44px; padding: 0 14px; border-radius: 10px; border: 1px solid var(--border); background: var(--accent); color: #fff; font-weight: 600; cursor: pointer; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Corrupt JSON Recovery Fixture</h1>
+    <p id="status" role="status">Loading…</p>
+    <ul id="items"></ul>
+    <button id="repair-btn" type="button">Save clean data</button>
+  </main>
+  <script>
+    const FALLBACK = { schemaVersion: 1, items: ["Recovered default entry"] };
+    let state = structuredClone(FALLBACK);
+    const statusEl = document.querySelector("#status");
+    const listEl = document.querySelector("#items");
+
+    function render() {
+      listEl.replaceChildren();
+      for (const entry of state.items) {
+        const li = document.createElement("li");
+        li.textContent = String(entry);
+        listEl.append(li);
+      }
+    }
+
+    async function load() {
+      try {
+        const raw = window.projectData ? await window.projectData.read() : null;
+        if (raw && Array.isArray(raw.items)) {
+          state = raw;
+          statusEl.textContent = "Loaded valid data";
+        } else if (raw !== null) {
+          state = structuredClone(FALLBACK);
+          statusEl.textContent = "Recovered from unexpected data shape";
+        } else {
+          state = structuredClone(FALLBACK);
+          statusEl.textContent = "Initialized clean defaults";
+        }
+      } catch {
+        state = structuredClone(FALLBACK);
+        statusEl.textContent = "Recovered from malformed JSON";
+      }
+      render();
+    }
+
+    document.querySelector("#repair-btn").addEventListener("click", async () => {
+      state.items.push("Saved after recovery");
+      render();
+      if (window.projectData) {
+        await window.projectData.save(state);
+        statusEl.textContent = "Repaired and saved";
+      }
+    });
+
+    load();
+  </script>
+</body>
+</html>

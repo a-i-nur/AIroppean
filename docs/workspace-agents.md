@@ -48,6 +48,7 @@ Maximum size: `4 MiB`.
 
 - Inline all CSS, JavaScript, and icons (inline SVG).
 - **No external network dependencies:** no CDNs, remote fonts, remote images, external scripts, or `fetch()` calls. The isolated AIroppean runner enforces `default-src 'none'; connect-src 'none'`.
+- **Sandbox-safe controls:** use `<button type="button">` with click / Enter-key listeners and inline confirmation instead of native `<form>` submissions or `window.confirm()`, because `<iframe sandbox="allow-scripts">` intentionally blocks native form submission and modal dialogs.
 - **No XSS:** always render user-provided text with `textContent` or `document.createTextNode`, never `innerHTML`.
 - Never include credentials, secrets, or private personal data in template code.
 

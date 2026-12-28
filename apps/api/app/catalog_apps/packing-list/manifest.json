@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "packing-list",
+  "name": "Packing List",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

@@ -1,0 +1,663 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Trip Budget</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f4f6f8;
+      --surface: #ffffff;
+      --subtle: #eaeff4;
+      --ink: #121a24;
+      --muted: #526273;
+      --border: #d4dde6;
+      --accent: #0e6f8c;
+      --accent-soft: #e2f3f8;
+      --ok: #157a49;
+      --ok-soft: #e6f6ee;
+      --danger: #b91c1c;
+      --danger-soft: #fdecec;
+      --c-transport: #2563eb;
+      --c-stay: #0d9488;
+      --c-food: #d97706;
+      --c-activities: #7c3aed;
+      --c-other: #64748b;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0e1319;
+        --surface: #151c24;
+        --subtle: #1d2632;
+        --ink: #ecf2f8;
+        --muted: #93a4b7;
+        --border: #2a3646;
+        --accent: #38bdf8;
+        --accent-soft: #132d3b;
+        --ok: #4ade80;
+        --ok-soft: #122d1f;
+        --danger: #f87171;
+        --danger-soft: #331618;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0e1319;
+      --surface: #151c24;
+      --subtle: #1d2632;
+      --ink: #ecf2f8;
+      --muted: #93a4b7;
+      --border: #2a3646;
+      --accent: #38bdf8;
+      --accent-soft: #132d3b;
+      --ok: #4ade80;
+      --ok-soft: #122d1f;
+      --danger: #f87171;
+      --danger-soft: #331618;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.5 var(--sans);
+      font-variant-numeric: tabular-nums;
+      padding: 16px;
+      overflow-wrap: break-word;
+    }
+    main { max-width: 860px; margin: 0 auto; display: grid; gap: 14px; }
+    h1, h2, p { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-width: 0; }
+    .icon-tile {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.24rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    :root[data-theme="dark"] .btn-primary { color: #071923; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary { color: #071923; }
+    }
+    .btn-danger { background: var(--danger-soft); border-color: var(--danger); color: var(--danger); }
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 10px;
+    }
+    .metric {
+      padding: 12px 14px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .metric-label { font-size: 0.78rem; color: var(--muted); display: block; }
+    .metric-val { font-size: 1.32rem; font-weight: 750; letter-spacing: -0.02em; display: block; margin-top: 2px; }
+    .metric.over { border-color: var(--danger); background: var(--danger-soft); }
+    .metric.over .metric-val { color: var(--danger); }
+    .metric.ok .metric-val { color: var(--ok); }
+    .bar-wrap { margin-top: 12px; }
+    .bar-svg { display: block; width: 100%; height: 18px; border-radius: 999px; overflow: hidden; background: var(--subtle); }
+    .bar-caption {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+      font-size: 0.82rem;
+      color: var(--muted);
+    }
+    .alert-pill {
+      display: inline-block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 2px 9px;
+      border-radius: 999px;
+      background: var(--danger-soft);
+      color: var(--danger);
+    }
+    .settings-row {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 12px;
+      padding-top: 12px;
+      border-top: 1px solid var(--border);
+    }
+    .settings-row label {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.84rem;
+      color: var(--muted);
+    }
+    .settings-row input, .settings-row select {
+      min-height: 44px;
+      padding: 6px 10px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--ink);
+      min-width: 0;
+    }
+    .settings-row input[type="number"] { width: 112px; }
+    .cats { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 12px; }
+    .cat-btn {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+    }
+    .cat-btn[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--ink);
+    }
+    .dot { width: 9px; height: 9px; border-radius: 50%; flex-shrink: 0; }
+    .expense-list { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
+    .expense-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .exp-info { min-width: 0; flex: 1; }
+    .exp-title { font-weight: 600; display: block; }
+    .exp-meta { font-size: 0.8rem; color: var(--muted); display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 2px; }
+    .exp-right { display: flex; align-items: center; gap: 8px; flex-shrink: 0; }
+    .exp-amount { font-weight: 700; font-size: 0.98rem; }
+    .del-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--surface);
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.85fr) minmax(0, 0.95fr) auto;
+      gap: 8px;
+    }
+    .add-form input, .add-form select {
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      min-width: 0;
+    }
+    .empty { text-align: center; padding: 20px 12px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; margin-bottom: 12px; }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .confirm-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 680px) {
+      body { padding: 10px; }
+      .card { padding: 14px; }
+      .metrics { grid-template-columns: minmax(0, 1fr); }
+      .add-form { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="card topbar">
+      <div class="title-wrap">
+        <div class="icon-tile" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="2" y="6" width="20" height="14" rx="3"/>
+            <path d="M2 10h20M16 14h2"/>
+          </svg>
+        </div>
+        <div>
+          <h1 id="trip-heading">Weekend Rail Trip</h1>
+          <p class="muted">Offline travel expense ledger</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="theme-toggle">Theme</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <span class="confirm-group" id="reset-confirm" hidden>
+          <button type="button" class="btn btn-danger" id="reset-yes">Confirm reset</button>
+          <button type="button" class="btn" id="reset-no">Cancel</button>
+        </span>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Budget summary">
+      <div class="metrics">
+        <div class="metric">
+          <span class="metric-label">Spent</span>
+          <strong class="metric-val" id="spent-val">€0.00</strong>
+        </div>
+        <div class="metric" id="remaining-card">
+          <span class="metric-label" id="remaining-label">Remaining</span>
+          <strong class="metric-val" id="remaining-val">€0.00</strong>
+        </div>
+        <div class="metric">
+          <span class="metric-label">Budget cap</span>
+          <strong class="metric-val" id="budget-val">€450.00</strong>
+        </div>
+      </div>
+
+      <div class="bar-wrap">
+        <svg class="bar-svg" id="bar-svg" viewBox="0 0 100 10" preserveAspectRatio="none" role="img" aria-label="Spending breakdown by category"></svg>
+        <div class="bar-caption">
+          <span id="bar-summary">0% of budget used</span>
+          <span class="alert-pill" id="over-badge" hidden>Over budget</span>
+        </div>
+      </div>
+
+      <div class="settings-row">
+        <label>
+          <span>Trip</span>
+          <input id="trip-input" type="text" maxlength="60" aria-label="Trip name">
+        </label>
+        <label>
+          <span>Budget</span>
+          <input id="budget-input" type="number" min="1" max="1000000" step="10" aria-label="Budget cap">
+        </label>
+        <label>
+          <span>Currency</span>
+          <select id="currency-select" aria-label="Currency">
+            <option value="€">EUR (€)</option>
+            <option value="$">USD ($)</option>
+            <option value="£">GBP (£)</option>
+            <option value="CHF ">CHF</option>
+          </select>
+        </label>
+      </div>
+    </section>
+
+    <section class="card" aria-label="Expenses">
+      <div class="cats" id="cat-filters" role="group" aria-label="Filter by category"></div>
+      <ul class="expense-list" id="expense-list" aria-label="Expense items"></ul>
+      <p class="empty" id="empty-msg" hidden>No expenses in this category yet. Log one below.</p>
+      <div class="add-form" id="add-form">
+        <input id="exp-title" type="text" maxlength="100" placeholder="Expense (e.g. Espresso & pastries)" aria-label="Expense description">
+        <input id="exp-amount" type="number" min="0.01" max="1000000" step="0.01" placeholder="Amount" aria-label="Amount">
+        <select id="exp-cat" aria-label="Category"></select>
+        <button type="button" id="add-btn" class="btn btn-primary">Add</button>
+      </div>
+    </section>
+
+    <footer class="status-line">
+      <span id="save-status" role="status">Ready</span>
+      <span>Trip Budget · offline json-v1</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "airoppean.template.trip-budget.v1";
+    const CATEGORIES = [
+      { id: "transport", label: "Transport", color: "var(--c-transport)" },
+      { id: "stay", label: "Stay", color: "var(--c-stay)" },
+      { id: "food", label: "Food", color: "var(--c-food)" },
+      { id: "activities", label: "Activities", color: "var(--c-activities)" },
+      { id: "other", label: "Other", color: "var(--c-other)" }
+    ];
+    const INITIAL = {
+      tripName: "Weekend Rail Trip",
+      currency: "€",
+      budget: 450,
+      expenses: [
+        { id: "e1", title: "Return train tickets", category: "transport", amount: 118.5, date: "2026-05-14" },
+        { id: "e2", title: "Boutique hotel (2 nights)", category: "stay", amount: 184.0, date: "2026-05-15" },
+        { id: "e3", title: "Dinner at harbor market", category: "food", amount: 42.8, date: "2026-05-15" },
+        { id: "e4", title: "City museum pass", category: "activities", amount: 24.0, date: "2026-05-16" }
+      ]
+    };
+
+    let state = structuredClone(INITIAL);
+    let activeCat = "all";
+    let userPickedTheme = false;
+    let resetTimer = null;
+
+    const tripHeading = document.querySelector("#trip-heading");
+    const spentVal = document.querySelector("#spent-val");
+    const remainingCard = document.querySelector("#remaining-card");
+    const remainingLabel = document.querySelector("#remaining-label");
+    const remainingVal = document.querySelector("#remaining-val");
+    const budgetVal = document.querySelector("#budget-val");
+    const barSvg = document.querySelector("#bar-svg");
+    const barSummary = document.querySelector("#bar-summary");
+    const overBadge = document.querySelector("#over-badge");
+    const tripInput = document.querySelector("#trip-input");
+    const budgetInput = document.querySelector("#budget-input");
+    const currencySelect = document.querySelector("#currency-select");
+    const catFilters = document.querySelector("#cat-filters");
+    const expenseList = document.querySelector("#expense-list");
+    const emptyMsg = document.querySelector("#empty-msg");
+    const expCat = document.querySelector("#exp-cat");
+    const saveStatus = document.querySelector("#save-status");
+    const themeToggle = document.querySelector("#theme-toggle");
+    const resetBtn = document.querySelector("#reset-btn");
+    const resetConfirm = document.querySelector("#reset-confirm");
+
+    for (const cat of CATEGORIES) {
+      const opt = document.createElement("option");
+      opt.value = cat.id;
+      opt.textContent = cat.label;
+      expCat.append(opt);
+    }
+
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "Light theme" : "Dark theme";
+    }
+    function initTheme() {
+      const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+      themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+      window.addEventListener("message", event => {
+        if (userPickedTheme) return;
+        const msg = event.data;
+        if (msg && msg.channel === "airoppean-host-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+          applyTheme(msg.theme);
+        }
+      });
+    }
+    themeToggle.addEventListener("click", () => {
+      userPickedTheme = true;
+      const current = document.documentElement.dataset.theme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    function fmt(amount) {
+      return state.currency + Number(amount || 0).toFixed(2);
+    }
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.expenses)) return structuredClone(INITIAL);
+      const validCats = new Set(CATEGORIES.map(c => c.id));
+      const allowedCur = new Set(["€", "$", "£", "CHF "]);
+      return {
+        ...raw,
+        tripName: typeof raw.tripName === "string" && raw.tripName.trim() ? raw.tripName.trim().slice(0, 60) : INITIAL.tripName,
+        currency: allowedCur.has(raw.currency) ? raw.currency : "€",
+        budget: Number.isFinite(Number(raw.budget)) && Number(raw.budget) > 0 ? Number(raw.budget) : INITIAL.budget,
+        expenses: raw.expenses
+          .filter(e => e && typeof e.title === "string" && e.title.trim() && Number.isFinite(Number(e.amount)) && Number(e.amount) >= 0)
+          .map((e, idx) => ({
+            ...e,
+            id: typeof e.id === "string" && e.id ? e.id : "e-" + idx,
+            title: e.title.trim(),
+            category: validCats.has(e.category) ? e.category : "other",
+            amount: Math.round(Number(e.amount) * 100) / 100,
+            date: typeof e.date === "string" ? e.date : ""
+          }))
+      };
+    }
+
+    async function loadState() {
+      try {
+        if (window.projectData) {
+          const saved = await window.projectData.read();
+          if (saved) state = normalizeState(saved);
+          saveStatus.textContent = "Loaded from workspace";
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = normalizeState(JSON.parse(raw));
+          saveStatus.textContent = "Loaded from browser";
+        }
+      } catch {
+        state = structuredClone(INITIAL);
+        saveStatus.textContent = "Recovered sample trip budget";
+      }
+      render();
+    }
+
+    async function saveState() {
+      try {
+        if (window.projectData) {
+          await window.projectData.save(state);
+          saveStatus.textContent = "Saved to workspace";
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveStatus.textContent = "Saved in browser";
+        }
+      } catch {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+
+    function render() {
+      tripHeading.textContent = state.tripName;
+      if (tripInput.value !== state.tripName) tripInput.value = state.tripName;
+      if (Number(budgetInput.value) !== state.budget) budgetInput.value = String(state.budget);
+      currencySelect.value = state.currency;
+
+      const totalSpent = state.expenses.reduce((sum, e) => sum + e.amount, 0);
+      const diff = state.budget - totalSpent;
+      const pct = state.budget > 0 ? Math.round((totalSpent / state.budget) * 100) : 0;
+
+      spentVal.textContent = fmt(totalSpent);
+      budgetVal.textContent = fmt(state.budget);
+      if (diff < 0) {
+        remainingCard.className = "metric over";
+        remainingLabel.textContent = "Over budget by";
+        remainingVal.textContent = fmt(Math.abs(diff));
+        overBadge.hidden = false;
+      } else {
+        remainingCard.className = "metric ok";
+        remainingLabel.textContent = "Remaining";
+        remainingVal.textContent = fmt(diff);
+        overBadge.hidden = true;
+      }
+      barSummary.textContent = pct + "% of budget used · " + state.expenses.length + " entries";
+
+      // Stacked SVG bar by category
+      barSvg.replaceChildren();
+      const scaleMax = Math.max(state.budget, totalSpent, 1);
+      let x = 0;
+      for (const cat of CATEGORIES) {
+        const catTotal = state.expenses
+          .filter(e => e.category === cat.id)
+          .reduce((sum, e) => sum + e.amount, 0);
+        if (catTotal <= 0) continue;
+        const w = (catTotal / scaleMax) * 100;
+        const rect = document.createElementNS(barSvg.namespaceURI, "rect");
+        rect.setAttribute("x", String(x));
+        rect.setAttribute("y", "0");
+        rect.setAttribute("width", String(w));
+        rect.setAttribute("height", "10");
+        rect.setAttribute("fill", cat.color);
+        barSvg.append(rect);
+        x += w;
+      }
+
+      catFilters.replaceChildren();
+      const allBtn = document.createElement("button");
+      allBtn.type = "button";
+      allBtn.className = "cat-btn";
+      allBtn.textContent = "All · " + fmt(totalSpent);
+      allBtn.setAttribute("aria-pressed", String(activeCat === "all"));
+      allBtn.addEventListener("click", () => { activeCat = "all"; render(); });
+      catFilters.append(allBtn);
+
+      for (const cat of CATEGORIES) {
+        const catSum = state.expenses.filter(e => e.category === cat.id).reduce((s, e) => s + e.amount, 0);
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "cat-btn";
+        btn.setAttribute("aria-pressed", String(activeCat === cat.id));
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = cat.color;
+        const txt = document.createElement("span");
+        txt.textContent = cat.label + " · " + fmt(catSum);
+        btn.append(dot, txt);
+        btn.addEventListener("click", () => { activeCat = cat.id; render(); });
+        catFilters.append(btn);
+      }
+
+      const visible = activeCat === "all"
+        ? state.expenses
+        : state.expenses.filter(e => e.category === activeCat);
+      expenseList.replaceChildren();
+      emptyMsg.hidden = visible.length > 0;
+      for (const exp of visible) {
+        const catObj = CATEGORIES.find(c => c.id === exp.category) || CATEGORIES[4];
+        const li = document.createElement("li");
+        li.className = "expense-row";
+        const info = document.createElement("div");
+        info.className = "exp-info";
+        const title = document.createElement("span");
+        title.className = "exp-title";
+        title.textContent = exp.title;
+        const meta = document.createElement("div");
+        meta.className = "exp-meta";
+        const dot = document.createElement("span");
+        dot.className = "dot";
+        dot.style.background = catObj.color;
+        const catLabel = document.createElement("span");
+        catLabel.textContent = catObj.label + (exp.date ? " · " + exp.date : "");
+        meta.append(dot, catLabel);
+        info.append(title, meta);
+
+        const right = document.createElement("div");
+        right.className = "exp-right";
+        const amt = document.createElement("span");
+        amt.className = "exp-amount";
+        amt.textContent = fmt(exp.amount);
+        const del = document.createElement("button");
+        del.type = "button";
+        del.className = "del-btn";
+        del.textContent = "×";
+        del.setAttribute("aria-label", "Delete " + exp.title);
+        del.addEventListener("click", () => {
+          state.expenses = state.expenses.filter(entry => entry.id !== exp.id);
+          render();
+          saveState();
+        });
+        right.append(amt, del);
+        li.append(info, right);
+        expenseList.append(li);
+      }
+    }
+
+    tripInput.addEventListener("input", () => {
+      state.tripName = tripInput.value.trim() || "Trip Budget";
+      tripHeading.textContent = state.tripName;
+      saveState();
+    });
+    budgetInput.addEventListener("change", () => {
+      const val = Number(budgetInput.value);
+      if (Number.isFinite(val) && val > 0) {
+        state.budget = Math.round(val * 100) / 100;
+        render();
+        saveState();
+      }
+    });
+    currencySelect.addEventListener("change", () => {
+      state.currency = currencySelect.value;
+      render();
+      saveState();
+    });
+
+    function addExpense() {
+      const titleEl = document.querySelector("#exp-title");
+      const amountEl = document.querySelector("#exp-amount");
+      const title = titleEl.value.trim();
+      const amount = Number(amountEl.value);
+      if (!title || !Number.isFinite(amount) || amount <= 0) return;
+      const today = new Date().toISOString().slice(0, 10);
+      state.expenses.unshift({
+        id: "e-" + Date.now(),
+        title,
+        category: expCat.value,
+        amount: Math.round(amount * 100) / 100,
+        date: today
+      });
+      titleEl.value = "";
+      amountEl.value = "";
+      render();
+      saveState();
+    }
+    document.querySelector("#add-btn").addEventListener("click", addExpense);
+    for (const sel of ["#exp-title", "#exp-amount"]) {
+      document.querySelector(sel).addEventListener("keydown", event => {
+        if (event.key === "Enter") { event.preventDefault(); addExpense(); }
+      });
+    }
+
+    function closeResetConfirm() {
+      resetConfirm.hidden = true;
+      resetBtn.hidden = false;
+      clearTimeout(resetTimer);
+    }
+    resetBtn.addEventListener("click", () => {
+      resetBtn.hidden = true;
+      resetConfirm.hidden = false;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(closeResetConfirm, 6000);
+    });
+    document.querySelector("#reset-no").addEventListener("click", closeResetConfirm);
+    document.querySelector("#reset-yes").addEventListener("click", () => {
+      closeResetConfirm();
+      state = structuredClone(INITIAL);
+      activeCat = "all";
+      render();
+      saveState();
+    });
+
+    initTheme();
+    loadState();
+  </script>
+</body>
+</html>

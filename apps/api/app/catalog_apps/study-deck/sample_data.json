@@ -1,0 +1,40 @@
+{
+  "deckTitle": "HTTP & Web Fundamentals",
+  "cards": [
+    {
+      "id": "c-1",
+      "topic": "HTTP",
+      "front": "What is the difference between HTTP 401 and 403?",
+      "back": "401 Unauthorized means missing or invalid credentials (who are you?). 403 Forbidden means identity is known, but permission is denied.",
+      "mastered": true
+    },
+    {
+      "id": "c-2",
+      "topic": "Security",
+      "front": "Why omit allow-same-origin on a sandboxed HTML iframe?",
+      "back": "Without allow-same-origin, the frame runs in an opaque null origin and cannot read the parent DOM, cookies, or host localStorage.",
+      "mastered": false
+    },
+    {
+      "id": "c-3",
+      "topic": "Storage",
+      "front": "Why separate data/<id>.json from apps/<id>/index.html?",
+      "back": "UI redesigns replace only index.html while accumulated user records remain untouched on disk.",
+      "mastered": false
+    },
+    {
+      "id": "c-4",
+      "topic": "HTTP",
+      "front": "What does an idempotent HTTP method guarantee?",
+      "back": "Repeating the same request multiple times leaves the server in the same state as sending it once (e.g., GET, PUT, DELETE).",
+      "mastered": true
+    },
+    {
+      "id": "c-5",
+      "topic": "CSS",
+      "front": "Why use font-variant-numeric: tabular-nums in counters and tables?",
+      "back": "Every digit takes the same horizontal width so numbers stay vertically aligned and timers do not jitter as digits change.",
+      "mastered": false
+    }
+  ]
+}

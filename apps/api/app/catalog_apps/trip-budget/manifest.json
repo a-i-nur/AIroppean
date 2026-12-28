@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "trip-budget",
+  "name": "Trip Budget",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}
