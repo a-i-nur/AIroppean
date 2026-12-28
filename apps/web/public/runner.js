@@ -313,21 +313,24 @@ export function mountIsolatedApp(container, dirHandle, project, onStatus) {
 
   const currentHostTheme = () =>
     document.documentElement.dataset.theme === "light" ? "light" : "dark";
+  const currentHostLang = () =>
+    (document.documentElement.lang || "en").slice(0, 2);
 
-  function syncTheme() {
+  function syncHostContext() {
     const theme = currentHostTheme();
+    const lang = currentHostLang();
     iframe.style.colorScheme = theme;
-    iframe.contentWindow?.postMessage({ channel: "airoppean-host-theme", theme }, "*");
+    iframe.contentWindow?.postMessage({ channel: "airoppean-host-theme", theme, lang }, "*");
   }
 
   iframe.style.colorScheme = currentHostTheme();
-  iframe.addEventListener("load", syncTheme);
+  iframe.addEventListener("load", syncHostContext);
   const themeObserver = typeof MutationObserver === "function"
-    ? new MutationObserver(syncTheme)
+    ? new MutationObserver(syncHostContext)
     : null;
   themeObserver?.observe(document.documentElement, {
     attributes: true,
-    attributeFilter: ["data-theme"],
+    attributeFilter: ["data-theme", "lang"],
   });
 
   if (hasBridge) window.addEventListener("message", onMessage);
@@ -337,7 +340,7 @@ export function mountIsolatedApp(container, dirHandle, project, onStatus) {
   return () => {
     active = false;
     themeObserver?.disconnect();
-    iframe.removeEventListener("load", syncTheme);
+    iframe.removeEventListener("load", syncHostContext);
     if (hasBridge) window.removeEventListener("message", onMessage);
     iframe.srcdoc = "";
     iframe.remove();

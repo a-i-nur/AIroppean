@@ -1,33 +1,21 @@
 import { mountIsolatedApp } from "./runner.js";
+import { createAppIcon } from "./icons.js";
 
-const BUILTIN_TOOLS = new Set(["learn", "week", "shop", "habits"]);
-const SVG_NS = "http://www.w3.org/2000/svg";
 const $ = selector => document.querySelector(selector);
 
-function makeSidebarIcon(category) {
-  const svg = document.createElementNS(SVG_NS, "svg");
-  svg.setAttribute("viewBox", "0 0 24 24");
-  svg.setAttribute("aria-hidden", "true");
-  const path = document.createElementNS(SVG_NS, "path");
-  if (category === "learning") {
-    path.setAttribute("d", "M4 5.5A2.5 2.5 0 0 1 6.5 3H20v17H6.5A2.5 2.5 0 0 0 4 22V5.5ZM8 7h8M8 11h6");
-  } else {
-    path.setAttribute("d", "M5 3h9l5 5v13H5zM14 3v6h5M9 14h6M9 17h4");
-  }
-  svg.append(path);
-  return svg;
-}
-
-export function setupCatalog(t, onOpenCatalog) {
+export function setupCatalog(t, onOpenCatalog, onCopyText) {
   const workspace = $("#workspace");
-  const learningFolder = $("#files details:nth-of-type(1)");
-  const templatesFolder = $("#files details:nth-of-type(2)");
+  const learningFolder = $("#start-folder");
+  const examplesFolder = $("#examples-folder");
   const runnerPane = $("#local-runner");
   const runnerHost = $("#runner-host");
   const runnerTitle = $("#runner-title");
   const runnerStatus = $("#runner-status");
+  const runnerActions = $("#runner-actions");
+  const copyAgentBtn = $("#runner-copy-agent");
+  const downloadBtn = $("#runner-download");
 
-  let activeSlug = null;
+  let activeDetail = null;
   let statusKey = "";
   let unmountRunner = null;
 
@@ -41,17 +29,46 @@ export function setupCatalog(t, onOpenCatalog) {
       unmountRunner();
       unmountRunner = null;
     }
-    activeSlug = null;
+    activeDetail = null;
     statusKey = "";
+    if (runnerActions) runnerActions.hidden = true;
   }
 
   function deactivate() {
-    if (!activeSlug) return;
+    if (!activeDetail) return;
     clearRunner();
     if (runnerPane) runnerPane.hidden = true;
     for (const node of document.querySelectorAll('#files [data-catalog-app][aria-current="page"]')) {
       node.removeAttribute("aria-current");
     }
+  }
+
+  if (copyAgentBtn) {
+    copyAgentBtn.onclick = () => {
+      if (!activeDetail) return;
+      const origin = location.origin === "null" ? "https://airoppean.com" : location.origin;
+      const apiUrl = `${origin}/api/examples/${encodeURIComponent(activeDetail.slug)}`;
+      const prompt = t("runner.agentPrompt")
+        .replaceAll("{name}", activeDetail.name)
+        .replaceAll("{slug}", activeDetail.slug)
+        .replaceAll("{url}", apiUrl);
+      onCopyText?.(prompt);
+    };
+  }
+
+  if (downloadBtn) {
+    downloadBtn.onclick = () => {
+      if (!activeDetail) return;
+      const blob = new Blob([activeDetail.html], { type: "text/html;charset=utf-8" });
+      const href = URL.createObjectURL(blob);
+      const link = document.createElement("a");
+      link.href = href;
+      link.download = `${activeDetail.slug}.html`;
+      document.body.append(link);
+      link.click();
+      link.remove();
+      setTimeout(() => URL.revokeObjectURL(href), 1000);
+    };
   }
 
   async function openCatalogExample(slug) {
@@ -65,12 +82,13 @@ export function setupCatalog(t, onOpenCatalog) {
 
       onOpenCatalog?.();
       clearRunner();
-      activeSlug = slug;
+      activeDetail = detail;
       $("#tutorial").hidden = true;
       $("#template").hidden = true;
       const windowFoot = $("#window-foot");
       if (windowFoot) windowFoot.hidden = true;
       if (runnerPane) runnerPane.hidden = false;
+      if (runnerActions) runnerActions.hidden = false;
       if (runnerTitle) runnerTitle.textContent = detail.name;
       updateStatus("local.isolated");
       if (workspace) workspace.dataset.app = "catalog";
@@ -112,7 +130,7 @@ export function setupCatalog(t, onOpenCatalog) {
     workspace.dataset.catalogSource = "api";
     workspace.dataset.catalogCount = String(examples.length);
 
-    for (const folder of [learningFolder, templatesFolder]) {
+    for (const folder of [learningFolder, examplesFolder]) {
       if (!folder) continue;
       for (const stale of folder.querySelectorAll("[data-catalog-app]")) {
         stale.remove();
@@ -121,18 +139,7 @@ export function setupCatalog(t, onOpenCatalog) {
 
     for (const example of examples) {
       if (typeof example?.slug !== "string") continue;
-      const builtin = document.querySelector(`#files [data-tool="${example.slug}"]`);
-      if (builtin) {
-        builtin.dataset.catalogVersion = String(example.version || "");
-        builtin.dataset.catalogSha256 = String(example.sha256 || "");
-        if (typeof example.summary === "string" && example.summary) {
-          builtin.title = example.summary;
-        }
-        continue;
-      }
-
-      if (BUILTIN_TOOLS.has(example.slug)) continue;
-      const targetFolder = example.category === "learning" ? learningFolder : templatesFolder;
+      const targetFolder = example.category === "learning" ? learningFolder : examplesFolder;
       if (!targetFolder) continue;
 
       const button = document.createElement("button");
@@ -145,7 +152,7 @@ export function setupCatalog(t, onOpenCatalog) {
       }
       const label = document.createElement("span");
       label.textContent = (example.name || example.slug) + ".html";
-      button.append(makeSidebarIcon(example.category), label);
+      button.append(createAppIcon(example.icon, example.slug, example.name), label);
       button.onclick = () => openCatalogExample(example.slug);
       targetFolder.append(button);
     }
@@ -170,12 +177,12 @@ export function setupCatalog(t, onOpenCatalog) {
     refresh,
     deactivate,
     render() {
-      if (activeSlug && runnerStatus) {
+      if (activeDetail && runnerStatus) {
         runnerStatus.textContent = statusKey ? t(statusKey) : "";
       }
     },
     isActive() {
-      return Boolean(activeSlug);
+      return Boolean(activeDetail);
     },
   };
 }

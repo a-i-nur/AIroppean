@@ -50,6 +50,7 @@ def list_published_examples(
     items: list[ExampleSummary] = []
     for example, current in rows:
         data_schema = current.manifest_json.get("dataSchema")
+        icon = current.manifest_json.get("icon")
         items.append(
             ExampleSummary(
                 slug=example.slug,
@@ -57,6 +58,7 @@ def list_published_examples(
                 summary=example.summary,
                 category=example.category,
                 version=current.version,
+                icon=icon if isinstance(icon, str) else None,
                 dataSchema=data_schema if isinstance(data_schema, str) else None,
                 sha256=current.sha256,
                 url=f"/api/examples/{example.slug}",
@@ -81,6 +83,7 @@ def get_published_example(db: Session, slug: str) -> ExampleDetailResponse | Non
         return None
 
     data_schema = current.manifest_json.get("dataSchema")
+    icon = current.manifest_json.get("icon")
     version_items = [
         ExampleVersionSummary(
             version=v.version,
@@ -97,6 +100,7 @@ def get_published_example(db: Session, slug: str) -> ExampleDetailResponse | Non
         summary=example.summary,
         category=example.category,
         version=current.version,
+        icon=icon if isinstance(icon, str) else None,
         dataSchema=data_schema if isinstance(data_schema, str) else None,
         sha256=current.sha256,
         url=f"/api/examples/{example.slug}",

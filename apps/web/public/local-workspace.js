@@ -1,4 +1,5 @@
 import { mountIsolatedApp } from "./runner.js";
+import { createAppIcon } from "./icons.js";
 
 const PROJECT_ID = /^[a-z0-9-]+$/;
 const MAX_MANIFEST_BYTES = 64 * 1024;
@@ -29,7 +30,12 @@ async function readManifest(projectDir, id) {
   ) {
     throw new Error("Invalid project manifest");
   }
-  return { id, name: fields.name.trim(), dataSchema: fields.dataSchema };
+  return {
+    id,
+    name: fields.name.trim(),
+    icon: typeof fields.icon === "string" ? fields.icon.trim() : "",
+    dataSchema: fields.dataSchema,
+  };
 }
 
 async function readLocalProjects(dirHandle) {
@@ -85,6 +91,10 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
   const runnerHost = $("#runner-host");
   const runnerTitle = $("#runner-title");
   const runnerStatus = $("#runner-status");
+  const runnerActions = $("#runner-actions");
+  const workspaceMode = $("#workspace-mode");
+  const startFolder = $("#start-folder");
+  const examplesFolder = $("#examples-folder");
   const connectBanner = $("#connect-banner");
   const connectTitle = $("#connect-title");
   const connectNote = $("#connect-note");
@@ -117,6 +127,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       $("#tutorial").hidden = true;
       $("#template").hidden = true;
       if (windowFoot) windowFoot.hidden = true;
+      if (runnerActions) runnerActions.hidden = true;
       runnerPane.hidden = false;
       runnerTitle.textContent = project.name;
       updateRunnerStatus(project.dataSchema ? "local.autoSave" : "local.isolated");
@@ -202,6 +213,12 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
     if (group) group.hidden = false;
 
     const connected = Boolean(dirHandle);
+    $("#workspace")?.classList.toggle("has-local", connected);
+    if (workspaceMode) {
+      workspaceMode.textContent = connected
+        ? `${t("local.modePrefix")} · ${dirHandle.name}`
+        : t("guest");
+    }
     if (folderName) {
       folderName.hidden = !connected;
       folderName.textContent = connected ? dirHandle.name : "";
@@ -224,7 +241,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
         if (project.id === activeId) button.setAttribute("aria-current", "page");
         const label = document.createElement("span");
         label.textContent = project.name;
-        button.append(label);
+        button.append(createAppIcon(project.icon, project.id, project.name), label);
         button.onclick = () => openProject(project.id);
         list.append(button);
       }
@@ -241,6 +258,8 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       dirHandle = handle;
       const requestedApp = connectIntent?.app || "";
       connectIntent = null;
+      if (startFolder) startFolder.open = false;
+      if (examplesFolder) examplesFolder.open = false;
       await scanFolder();
       const target = projects.find(p => p.id === requestedApp) || projects[0];
       if (target) await openProject(target.id);
@@ -267,6 +286,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       dirHandle = null;
       projects = [];
       folderMessageKey = "";
+      if (startFolder) startFolder.open = true;
       onSelectGuest?.();
       render();
     };
