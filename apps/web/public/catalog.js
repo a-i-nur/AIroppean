@@ -15,6 +15,15 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
   const copyAgentBtn = $("#runner-copy-agent");
   const downloadBtn = $("#runner-download");
 
+  const displayName = example => t("example." + example.slug) || example.name || example.slug;
+
+  function localizeRunner() {
+    const name = displayName(activeDetail);
+    runnerTitle.textContent = name;
+    const frame = runnerHost.querySelector("iframe");
+    if (frame) frame.title = name;
+  }
+
   let activeDetail = null;
   let statusKey = "";
   let unmountRunner = null;
@@ -49,7 +58,7 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
       const origin = location.origin === "null" ? "https://airoppean.com" : location.origin;
       const apiUrl = `${origin}/api/examples/${encodeURIComponent(activeDetail.slug)}`;
       const prompt = t("runner.agentPrompt")
-        .replaceAll("{name}", activeDetail.name)
+        .replaceAll("{name}", displayName(activeDetail))
         .replaceAll("{slug}", activeDetail.slug)
         .replaceAll("{url}", apiUrl);
       onCopyText?.(prompt);
@@ -89,7 +98,7 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
       if (windowFoot) windowFoot.hidden = true;
       if (runnerPane) runnerPane.hidden = false;
       if (runnerActions) runnerActions.hidden = false;
-      if (runnerTitle) runnerTitle.textContent = detail.name;
+      runnerTitle.textContent = displayName(detail);
       updateStatus("local.isolated");
       if (workspace) workspace.dataset.app = "catalog";
 
@@ -107,7 +116,7 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
         null,
         {
           id: detail.slug,
-          name: detail.name,
+          name: displayName(detail),
           dataSchema: detail.dataSchema || undefined,
           html: detail.html,
           sampleData: detail.sampleData ?? null,
@@ -147,11 +156,9 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
       button.dataset.catalogApp = example.slug;
       button.dataset.catalogCategory = String(example.category || "template");
       button.dataset.catalogVersion = String(example.version || "");
-      if (typeof example.summary === "string" && example.summary) {
-        button.title = example.summary;
-      }
+      button.dataset.name = example.name || example.slug;
       const label = document.createElement("span");
-      label.textContent = (example.name || example.slug) + ".html";
+      label.textContent = displayName(example) + ".html";
       button.append(createAppIcon(example.icon, example.slug, example.name), label);
       button.onclick = () => openCatalogExample(example.slug);
       targetFolder.append(button);
@@ -177,7 +184,12 @@ export function setupCatalog(t, onOpenCatalog, onCopyText) {
     refresh,
     deactivate,
     render() {
+      for (const button of workspace.querySelectorAll("[data-catalog-app]")) {
+        const name = displayName({ slug: button.dataset.catalogApp, name: button.dataset.name });
+        button.querySelector("span").textContent = name + ".html";
+      }
       if (activeDetail && runnerStatus) {
+        localizeRunner();
         runnerStatus.textContent = statusKey ? t(statusKey) : "";
       }
     },

@@ -1,0 +1,1537 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Feynman — How an LLM Writes</title>
+<style>
+:root {
+  color-scheme: dark;
+  --bg: #10101b;
+  --panel: #181827;
+  --raised: #202034;
+  --ink: #fbf7ff;
+  --muted: #bbb7d2;
+  --line: #ffffff21;
+  --purple: #c3adff;
+  --accent: #c7b2ff;
+  --on-accent: #1d1036;
+  --peach: #ffc9a9;
+  --mint: #a0e8cb;
+  --warning: #ffcd8b;
+  --serif: Georgia, 'Times New Roman', serif;
+  font: 16px/1.53 system-ui, sans-serif;
+}
+:root[data-theme="light"] {
+  color-scheme: light;
+  --bg: #f3effa;
+  --panel: #fffcff;
+  --raised: #f0e9fb;
+  --ink: #221838;
+  --muted: #5a4f6c;
+  --line: #34204b28;
+  --purple: #603bb0;
+  --accent: #5733a2;
+  --on-accent: #fffaff;
+  --peach: #9c4c32;
+  --mint: #17684d;
+  --warning: #844d13;
+}
+@media (prefers-color-scheme: light) {
+  :root:not([data-theme="dark"]) {
+    color-scheme: light;
+    --bg: #f3effa;
+    --panel: #fffcff;
+    --raised: #f0e9fb;
+    --ink: #221838;
+    --muted: #5a4f6c;
+    --line: #34204b28;
+    --purple: #603bb0;
+    --accent: #5733a2;
+    --on-accent: #fffaff;
+    --peach: #9c4c32;
+    --mint: #17684d;
+    --warning: #844d13;
+  }
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: var(--bg) }
+button, textarea, select, input { font: inherit }
+button, select { cursor: pointer; color: inherit }
+button:disabled { cursor: default; opacity: .48 }
+a { color: inherit }
+:focus-visible { outline: 3px solid var(--purple); outline-offset: 3px }
+[hidden] { display: none !important }
+h1, h2, h3, p { margin: 0 }
+.wrap { width: min(1240px, 100%); margin: auto; padding: 0 clamp(14px, 4vw, 46px) 36px }
+.top { min-height: 67px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding-block: 6px }
+.brand { display: flex; gap: 9px; align-items: center; font-weight: 850; letter-spacing: -.025em; font-size: 1.15rem }
+.logo { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 9px; background: var(--accent); color: var(--on-accent); font: italic bold 1.36rem var(--serif) }
+.top-controls { display: flex; flex-wrap: wrap; align-items: center; gap: 6px clamp(10px, 2.5vw, 20px) }
+.top nav { display: flex; gap: clamp(10px, 3vw, 22px); align-items: center; font-size: .79rem; font-weight: 700 }
+.top a { display: flex; align-items: center; min-height: 40px; text-decoration: none; color: var(--muted) }
+.top a:hover { color: var(--purple) }
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--panel) }
+.lang-switch button { min-height: 30px; min-width: 30px; padding: 3px 7px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: .7rem; font-weight: 780; letter-spacing: .04em; transition: background .15s ease, color .15s ease }
+.lang-switch button:hover { color: var(--ink) }
+.lang-switch button[aria-pressed=true] { background: var(--raised); color: var(--purple) }
+.hero { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.18fr) minmax(0, 1fr); align-items: stretch; background: #1b1532; color: #fbf6ff; border: 1px solid #8e75ba55; border-radius: 24px }
+.hero-copy { z-index: 1; padding: clamp(27px, 5vw, 61px) clamp(23px, 5vw, 58px); padding-right: 10px; min-width: 0 }
+.hero-top, .kicker { font: 800 .69rem/1.3 system-ui; letter-spacing: .13em; text-transform: uppercase; color: var(--purple) }
+.hero-top { color: #d3bfff }
+h1 { margin-top: 12px; font: normal clamp(2.15rem, 6.8vw, 5.85rem)/.93 var(--serif); letter-spacing: -.065em; overflow-wrap: break-word }
+h1 em { font-weight: 400; color: #dfcaff }
+.hero p { max-width: 46ch; margin-top: 17px; color: #d6cce9; font-size: clamp(.87rem, 1.6vw, 1rem) }
+.hero-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 10px 15px; margin-top: 20px }
+.button { display: inline-flex; align-items: center; justify-content: center; gap: 7px; min-height: 44px; max-width: 100%; padding: 8px 13px; border: 1px solid var(--line); border-radius: 10px; background: var(--raised); font-size: .82rem; font-weight: 780; text-decoration: none; text-align: center }
+.button:hover:not(:disabled) { border-color: var(--purple) }
+.primary { background: var(--accent); color: var(--on-accent); border-color: transparent }
+.hero .primary { background: #ddcaff; color: #211538 }
+.hero-status { color: #d6cce9; font-size: .78rem; font-weight: 650 }
+.visual { position: relative; min-height: 270px; margin: 12px 12px 12px 0; border-radius: 16px; overflow: hidden; background: radial-gradient(ellipse at 54% 46%, #5a328c 0, #352451 38%, #211836 72%); display: grid; place-items: center }
+.visual::before { content: ''; position: absolute; inset: 0; opacity: .65; background: radial-gradient(circle, #debaff54 1px, transparent 1.2px) 0 0/19px 19px; mask-image: radial-gradient(ellipse, black, transparent 78%) }
+.machine { position: relative; width: min(92%, 430px); aspect-ratio: 1.36; display: grid; place-items: center; font-size: clamp(.69rem, 1.4vw, .89rem) }
+.orbit { position: absolute; inset: 18% 6%; border: 1px solid #e0baff53; border-radius: 50%; transform: rotate(-24deg) }
+.orbit + .orbit { transform: rotate(27deg); inset: 17% 9% }
+.orbit + .orbit + .orbit { transform: rotate(90deg); inset: 21% 19%; border-style: dashed }
+.core { display: grid; place-content: center; gap: 4px; text-align: center; width: 34%; aspect-ratio: 1; border-radius: 25%; border: 1px solid #e5cfff; background: radial-gradient(at 15% 0, #946dd1, #44266e 70%); box-shadow: 0 0 40px #cc93ff60, inset 0 0 21px #f4d8ff3c; z-index: 1 }
+.core b { font: italic normal clamp(1.6rem, 3.6vw, 3.1rem)/1 var(--serif); color: #fff1ff }
+.core span { font-size: .86em; color: #eadbff }
+.signal { position: absolute; z-index: 2; padding: 5px 8px; border: 1px solid #f2d5ff60; border-radius: 8px; background: #2f2048; color: #f9edff; font-weight: 700; white-space: nowrap }
+.signal:nth-child(5) { top: 20%; left: 5%; transform: rotate(-8deg) }
+.signal:nth-child(6) { top: 13%; right: 7%; transform: rotate(8deg); color: #ffd1b6 }
+.signal:nth-child(7) { bottom: 17%; right: 4%; transform: rotate(-7deg); color: #c8ffe8 }
+.signal:nth-child(8) { bottom: 12%; left: 9%; transform: rotate(4deg) }
+.methods { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin-block: 14px 29px }
+.method, .card { background: var(--panel); border: 1px solid var(--line); border-radius: 15px; min-width: 0 }
+.method { display: grid; grid-template-columns: 31px 1fr; gap: 10px; align-content: start; padding: 13px }
+.method-icon { display: grid; place-items: center; width: 31px; height: 31px; border-radius: 8px; background: var(--raised); color: var(--purple); font-weight: 850 }
+.method:nth-child(2) .method-icon { color: var(--peach) }
+.method:nth-child(3) .method-icon { color: var(--mint) }
+.method h2 { font-size: .9rem; line-height: 1.25 }
+.method p { margin-top: 4px; color: var(--muted); font-size: .77rem; line-height: 1.42 }
+.section-title { margin-bottom: 12px; display: flex; justify-content: space-between; gap: 10px; align-items: end }
+.section-title h2, .lesson-heading h3 { font: normal clamp(1.8rem, 4vw, 2.85rem)/1.02 var(--serif); letter-spacing: -.045em }
+.progress-caption { font-size: .77rem; color: var(--muted); text-align: right }
+.study-grid { display: grid; grid-template-columns: minmax(210px, .75fr) minmax(0, 2.35fr); gap: 12px; align-items: start }
+.route { padding: 9px }
+.route ol { list-style: none; margin: 0; padding: 0; display: grid; gap: 3px }
+.route button { display: grid; grid-template-columns: auto minmax(0, 1fr) auto; gap: 8px; align-items: center; width: 100%; min-height: 44px; padding: 6px 8px; background: none; border: 1px solid transparent; border-radius: 9px; text-align: left; font-size: .79rem; font-weight: 720 }
+.route button:hover, .route button[aria-current=step] { background: var(--raised); border-color: var(--line) }
+.route button[aria-current=step] { color: var(--purple) }
+.route .num { display: grid; place-items: center; width: 25px; height: 25px; border: 1px solid var(--line); border-radius: 7px; font-size: .7rem; font-variant-numeric: tabular-nums }
+.route .mastered { color: var(--mint) }
+.route .review { color: var(--warning) }
+.route-select { display: none }
+.lesson { padding: clamp(14px, 3vw, 27px) }
+.lesson-heading { display: grid; gap: 8px }
+#lesson-intro { margin-top: 9px; max-width: 68ch }
+#lesson-body { margin-top: 8px; color: var(--muted); font-size: .9rem; max-width: 73ch }
+.diagram { min-width: 0; color: var(--ink); background: var(--raised); border: 1px solid var(--line); border-radius: 12px; margin-top: 15px; padding: clamp(11px, 2.5vw, 17px) }
+.diagram p + p { margin-top: 8px }
+.vlabel { color: var(--muted); font-size: .75rem; margin-bottom: 7px }
+.flow { display: flex; flex-wrap: wrap; align-items: center; gap: 7px; font-size: .83rem }
+.arrow { color: var(--purple); font-weight: 800 }
+.chip, .flow-box { border: 1px solid var(--line); background: var(--panel); border-radius: 8px; padding: 6px 9px; font-size: .8rem; line-height: 1.3; overflow-wrap: anywhere }
+.chip { font-family: ui-monospace, Consolas, monospace; color: var(--purple) }
+.chip:nth-of-type(3n) { color: var(--mint) }
+.chip:nth-of-type(3n + 1) { color: var(--peach) }
+.note { margin-top: 9px; color: var(--muted); font-size: .77rem }
+details { margin-top: 12px }
+summary { cursor: pointer; min-height: 44px; padding-block: 10px; font-size: .84rem; font-weight: 750 }
+summary:hover { color: var(--purple) }
+.math { display: grid; gap: 8px; color: var(--muted); font-size: .85rem; margin-bottom: 7px }
+.formula { display: block; padding: 9px; background: var(--raised); border: 1px solid var(--line); border-radius: 8px; overflow-wrap: anywhere; color: var(--purple); font: .84rem/1.6 ui-monospace, Consolas, monospace; white-space: pre-wrap }
+.cols { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px }
+.term { padding: 8px; border: 1px solid var(--line); border-radius: 8px; background: var(--panel); color: var(--muted); font-size: .74rem; overflow-wrap: anywhere }
+.term b { display: block; color: var(--purple); margin-bottom: 3px }
+.matrix-wrap { max-width: 100%; overflow-x: auto }
+.matrix { border-collapse: collapse; font-size: .75rem; margin: 8px 0 0; text-align: center }
+.matrix th, .matrix td { padding: 4px 8px; border: 1px solid var(--line) }
+.matrix td.yes { color: var(--mint) }
+.matrix td.no { color: var(--muted) }
+.bar-list { display: grid; gap: 6px }
+.bar-row { display: grid; grid-template-columns: minmax(5.2rem, auto) minmax(24px, 1fr) 3.6rem; gap: 8px; align-items: center; font-size: .79rem }
+.meter { height: 7px; border-radius: 9px; background: var(--line); overflow: hidden }
+.meter i { display: block; height: 100%; background: var(--purple); border-radius: 9px; transition: width .18s ease }
+.bar-row:nth-child(2) i { background: var(--peach) }
+.bar-row:nth-child(3) i { background: var(--mint) }
+.value { text-align: right; font-variant-numeric: tabular-nums }
+.slider-label { display: block; font-size: .82rem; font-weight: 750; margin-top: 10px }
+input[type=range] { width: 100%; min-height: 44px; accent-color: var(--accent); cursor: pointer }
+.demo-actions, .actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px }
+.demo-actions { margin-top: 12px }
+.sentence { padding: 9px 11px; font-weight: 750; background: var(--panel); border: 1px solid var(--line); border-radius: 8px }
+.sentence strong { color: var(--mint) }
+.recall { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 15px }
+.recall h4 { font-size: 1rem; margin: 3px 0 5px }
+.recall label { display: block; font-size: .77rem; color: var(--muted); margin: 9px 0 5px }
+textarea, select { width: 100%; border: 1px solid var(--line); background: var(--bg); color: var(--ink); border-radius: 9px; padding: 8px 10px }
+textarea { min-height: 76px; resize: vertical }
+select { min-height: 44px }
+.answer { border-left: 3px solid var(--purple); padding: 9px 11px; margin: 8px 0 12px; background: var(--raised); border-radius: 0 8px 8px 0; color: var(--ink); font-size: .87rem }
+.assess { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 9px }
+.assess button[aria-pressed=true] { border-color: var(--purple); color: var(--purple) }
+.lesson-foot { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 9px; margin-top: 16px; padding-top: 12px; border-top: 1px solid var(--line) }
+.review-section { margin-top: 28px }
+.review-grid { display: grid; grid-template-columns: minmax(0, 1.12fr) minmax(0, 1fr); gap: 12px }
+.review-grid .card { padding: clamp(13px, 2.8vw, 21px) }
+.review-grid h3 { font-size: 1.01rem }
+#curve { width: 100%; height: 180px; display: block; margin-top: 7px }
+.chart-legend { display: flex; flex-wrap: wrap; gap: 4px 14px; color: var(--muted); font-size: .73rem }
+.chart-legend span::before { content: ''; display: inline-block; vertical-align: middle; width: 15px; margin-right: 5px; border-bottom: 2px solid var(--purple) }
+.chart-legend span + span::before { border-bottom: 2px dashed var(--muted) }
+.checkpoints { display: grid; gap: 3px; margin: 8px 0 10px }
+.checkpoint { min-height: 48px; display: grid; grid-template-columns: auto minmax(0, 1fr) auto; align-items: center; gap: 8px; padding: 6px 4px; border-bottom: 1px solid var(--line); cursor: pointer }
+.checkpoint input { width: 19px; height: 19px; accent-color: var(--accent) }
+.checkpoint b, .checkpoint small { display: block }
+.checkpoint b { font-size: .8rem }
+.checkpoint small { font-size: .73rem; color: var(--muted) }
+.checkpoint time { color: var(--purple); font-size: .75rem; text-align: right }
+.checkpoint:has(input:checked) time { color: var(--mint) }
+.source { margin-top: 10px; border-top: 1px solid var(--line); color: var(--muted); font-size: .8rem }
+.source ul { margin-top: 0; padding-left: 18px }
+footer.global-foot { display: flex; justify-content: space-between; gap: 8px; flex-wrap: wrap; color: var(--muted); font-size: .75rem; margin-top: 15px }
+.error { color: var(--warning) }
+dialog { background: var(--panel); color: var(--ink); border: 1px solid var(--line); border-radius: 15px; width: min(540px, calc(100% - 26px)); padding: clamp(15px, 4vw, 25px); max-height: 90dvh }
+dialog::backdrop { background: #100a22c0 }
+dialog h2 { margin: 6px 0 8px; font: normal 1.75rem/1.08 var(--serif) }
+dialog .actions { margin-top: 11px }
+dialog .note { margin-bottom: 7px }
+@media (max-width: 800px) {
+  .hero-copy { padding-right: 12px }
+  .study-grid { grid-template-columns: minmax(165px, .8fr) minmax(0, 2.1fr) }
+}
+@media (max-width: 620px) {
+  .hero { grid-template-columns: 1fr }
+  .hero-copy { padding: 25px 20px 19px }
+  .visual { min-height: 0; margin: 0 9px 9px; height: 176px }
+  .machine { width: 238px }
+  .methods { grid-template-columns: 1fr; gap: 6px; margin-bottom: 20px }
+  .method { padding: 9px 11px }
+  .study-grid, .review-grid { grid-template-columns: minmax(0, 1fr) }
+  .route ol { display: none }
+  .route-select { display: block }
+  .route label { display: block; font-size: .72rem; color: var(--muted); margin: 0 0 4px }
+  .section-title { align-items: center }
+  .matrix th, .matrix td { padding: 4px 6px }
+}
+@media (max-width: 460px) {
+  .cols { grid-template-columns: 1fr }
+}
+@media (prefers-reduced-motion: reduce) { *, *::before, *::after { transition: none !important; scroll-behavior: auto !important } }
+</style>
+</head>
+<body>
+<main class="wrap">
+  <header class="top">
+    <div class="brand"><span class="logo" aria-hidden="true">ƒ</span> Feynman</div>
+    <div class="top-controls">
+      <nav id="top-nav" aria-label="Sections">
+        <a href="#study" id="nav-study">Lesson</a>
+        <a href="#review" id="nav-review">Review</a>
+      </nav>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="main-title">
+    <div class="hero-copy">
+      <div class="hero-top" id="hero-kicker">From prompt to answer</div>
+      <h1 id="main-title">How an LLM<br>writes an <em>answer</em></h1>
+      <p id="hero-lead">Preparing for an exam or an interview? Trace one phrase step by step through a language model, then explain it in your own words.</p>
+      <div class="hero-actions"><a class="button primary" href="#study" id="start">Start lesson ↓</a><span id="hero-status" class="hero-status">8 short chapters</span></div>
+    </div>
+    <div class="visual" aria-hidden="true">
+      <div class="machine">
+        <i class="orbit"></i><i class="orbit"></i><i class="orbit"></i>
+        <div class="core"><b>Q K V</b><span>Attention</span></div>
+        <div class="signal" id="signal-in">“On the table…”</div>
+        <div class="signal">[ 12, 47, … ]</div>
+        <div class="signal" id="signal-out">“…lies a book”</div>
+        <div class="signal">softmax</div>
+      </div>
+    </div>
+  </section>
+  <section class="methods" id="methods-section" aria-label="Three learning principles">
+    <article class="method"><div class="method-icon" aria-hidden="true">ƒ</div><div><h2 id="m1-title">Feynman Technique</h2><p id="m1-desc">Explain the idea to someone with no background. Any hesitation shows what to revisit.</p></div></article>
+    <article class="method"><div class="method-icon" aria-hidden="true">↶</div><div><h2 id="m2-title">Active Recall</h2><p id="m2-desc">Answer from memory first. Then open the explanation and check what you missed.</p></div></article>
+    <article class="method"><div class="method-icon" aria-hidden="true">↗</div><div><h2 id="m3-title">Spaced Repetition</h2><p id="m3-desc">Details fade over time. Return to the questions a few days later and recall them again.</p></div></article>
+  </section>
+  <section id="study" inert aria-labelledby="study-title">
+    <header class="section-title"><h2 id="study-title">Journey of one token</h2><p class="progress-caption" id="progress" aria-live="polite">Mastered 0 of 8</p></header>
+    <div class="study-grid">
+      <nav class="route card" id="route-nav" aria-label="Lesson chapters">
+        <div class="route-select"><label for="chapter-select" id="chapter-select-label">Chapter</label><select id="chapter-select"></select></div>
+        <ol id="chapters"></ol>
+      </nav>
+      <article class="lesson card" aria-labelledby="lesson-title">
+        <div class="lesson-heading"><p class="kicker" id="lesson-index"></p><h3 id="lesson-title" tabindex="-1"></h3></div>
+        <p id="lesson-intro"></p><p id="lesson-body"></p>
+        <div class="diagram" id="diagram"></div>
+        <details id="math"><summary id="math-label"></summary><div class="math" id="math-body"></div></details>
+        <section class="recall" aria-labelledby="question">
+          <p class="kicker" id="recall-kicker">Memory check</p><h4 id="question"></h4>
+          <label for="draft" id="draft-label">Your explanation · you can also answer aloud</label>
+          <textarea id="draft" maxlength="4000" placeholder="If I were explaining this to a friend…"></textarea>
+          <div class="actions"><button type="button" class="button" id="reveal" aria-expanded="false" aria-controls="answer">Show explanation</button></div>
+          <div class="answer" id="answer" hidden></div>
+          <div class="assess" id="assess" hidden>
+            <button type="button" class="button" id="mastered" aria-pressed="false">✓ I can explain this</button>
+            <button type="button" class="button" id="needs-review" aria-pressed="false">Revisit chapter</button>
+          </div>
+        </section>
+        <div class="lesson-foot">
+          <button type="button" class="button" id="previous">← Previous</button>
+          <button type="button" class="button primary" id="next">Next →</button>
+        </div>
+      </article>
+    </div>
+  </section>
+  <section class="review-section" id="review" inert aria-labelledby="review-title">
+    <header class="section-title"><h2 id="review-title" tabindex="-1">Lock it into memory</h2><p class="progress-caption" id="review-progress" aria-live="polite">Completed 0 of 4</p></header>
+    <div class="review-grid">
+      <article class="card">
+        <h3 id="curve-title">Forgetting curve</h3>
+        <p class="note" id="curve-intro">Without review, recall usually fades. Try retrieving the material after a pause, then check your answer.</p>
+        <canvas id="curve" role="img" aria-label="Schematic illustration. Without review, memory accessibility drops; on review days it rises again."></canvas>
+        <div class="chart-legend"><span id="legend-with">With reviews</span><span id="legend-without">Without reviews</span></div>
+        <p class="note" id="curve-footnote">Lines are schematic. The exact shape depends on the material and the learner.</p>
+      </article>
+      <article class="card">
+        <h3 id="plan-title">Two-week plan</h3>
+        <p class="note" id="plan-intro">Dates count from your first session. If you are preparing for a fixed date, adjust the intervals to match.</p>
+        <div id="checkpoints" class="checkpoints"></div>
+        <button type="button" id="open-review" class="button primary">Review without hints →</button>
+        <p class="note" id="next-date"></p>
+      </article>
+    </div>
+  </section>
+  <details class="source">
+    <summary id="sources-summary">Sources and lesson scope</summary>
+    <ul id="sources-list"></ul>
+    <p id="sources-scope"></p>
+  </details>
+  <footer class="global-foot"><span id="footer-brand">Feynman · Study notebook</span><span id="save-status" role="status">Opening notebook…</span></footer>
+</main>
+<dialog id="review-dialog" aria-labelledby="review-question">
+  <p class="kicker" id="review-counter"></p>
+  <h2 id="review-question" tabindex="-1"></h2>
+  <p class="note" id="review-hint"></p>
+  <div id="review-answer" class="answer" hidden></div>
+  <div class="actions">
+    <button class="button" id="review-close" type="button">Close</button>
+    <button class="button" id="review-reveal" type="button" aria-expanded="false" aria-controls="review-answer">Show explanation</button>
+    <button class="button primary" id="review-next" type="button">Next question →</button>
+    <button class="button primary" id="review-done" type="button" hidden>Mark review complete</button>
+  </div>
+</dialog>
+<script>
+'use strict';
+const byId = (id) => document.getElementById(id);
+const SUPPORTED_LANGS = ['en', 'de', 'fr', 'ru'];
+const logits = [2.4, 1.1, -0.5];
+const storageKey = 'airoppean.feynman.llm.v1';
+
+const I18N = {
+  en: {
+    title: 'Feynman — How an LLM Writes',
+    navAria: 'Sections',
+    navStudy: 'Lesson',
+    navReview: 'Review',
+    langAria: 'Language',
+    heroKicker: 'From prompt to answer',
+    heroTitle: ['How an LLM', 'writes an ', 'answer', ''],
+    heroLead: 'Preparing for an exam or an interview? Trace one phrase step by step through a language model, then explain it in your own words.',
+    startBtn: 'Start lesson ↓',
+    continueBtn: 'Continue lesson ↓',
+    chaptersShort: '8 short chapters',
+    masteredOf: (n, total) => 'Mastered ' + n + ' of ' + total,
+    signalIn: '“On the table…”',
+    signalOut: '“…lies a book”',
+    methodsAria: 'Three learning principles',
+    methods: [
+      ['Feynman Technique', 'Explain the idea to someone with no background. Any hesitation shows what to revisit.'],
+      ['Active Recall', 'Answer from memory first. Then open the explanation and check what you missed.'],
+      ['Spaced Repetition', 'Details fade over time. Return to the questions a few days later and recall them again.']
+    ],
+    studyTitle: 'Journey of one token',
+    routeAria: 'Lesson chapters',
+    chapterLabel: 'Chapter',
+    chapterIndex: (i, total) => 'Chapter ' + i + ' of ' + total,
+    mathAttention: 'The attention formula and what it does',
+    mathDetail: 'Technical detail',
+    recallKicker: 'Memory check',
+    draftLabel: 'Your explanation · you can also answer aloud',
+    draftPlaceholder: 'If I were explaining this to a friend…',
+    revealOpen: 'Show explanation',
+    revealClose: 'Hide explanation',
+    masteredBtn: '✓ I can explain this',
+    needsReviewBtn: 'Revisit chapter',
+    masteredSuffix: ', mastered',
+    reviewSuffix: ', needs review',
+    prevBtn: '← Previous',
+    nextBtn: 'Next →',
+    toReviewBtn: 'To review plan ↓',
+    reviewTitle: 'Lock it into memory',
+    reviewProgress: (n, total) => 'Completed ' + n + ' of ' + total,
+    curveTitle: 'Forgetting curve',
+    curveIntro: 'Without review, recall usually fades. Try retrieving the material after a pause, then check your answer.',
+    curveAria: 'Schematic illustration. Without review, memory accessibility drops; on review days it rises again.',
+    curveStart: 'Start',
+    legendWith: 'With reviews',
+    legendWithout: 'Without reviews',
+    curveFootnote: 'Lines are schematic. The exact shape depends on the material and the learner.',
+    planTitle: 'Two-week plan',
+    planIntro: 'Dates count from your first session. If you are preparing for a fixed date, adjust the intervals to match.',
+    openReviewBtn: 'Review without hints →',
+    doneBadge: 'Done',
+    allDoneNote: 'All checkpoints completed. You can run through the questions again anytime.',
+    tentativeNote: 'Dates are tentative until your first check-in.',
+    nextDateNote: (dateStr) => 'Next check-in · ' + dateStr,
+    sourcesSummary: 'Sources and lesson scope',
+    sources: [
+      'Feynman Technique — University of York study guide, The Feynman Technique.',
+      'Retrieval practice — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Spacing intervals — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Forgetting curve — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Transformer architecture — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token selection — Hugging Face, Generation Strategies.'
+    ],
+    sourcesScope: 'This lesson walks through text generation in a typical autoregressive decoder-only Transformer. Training updates the model’s weights; here the weights are already trained and used for inference. Tokens and numbers in the examples are illustrative.',
+    footerBrand: 'Feynman · Study notebook',
+    status: {
+      opening: 'Opening notebook…',
+      saving: 'Saving…',
+      saved_host: 'Saved in workspace',
+      saved_local: 'Saved in this browser',
+      ready_host: 'Progress saves in workspace',
+      ready_local: 'Progress saves in this browser',
+      save_error: 'Could not save changes. Check storage access.',
+      load_error: 'Could not open storage. The lesson works, but changes last only until this page closes.'
+    },
+    dialog: {
+      doneCounter: 'Review complete',
+      qCounter: (i, total) => 'Question ' + i + ' of ' + total,
+      doneHeading: 'You went through the questions from memory',
+      doneHint: (hits, total) => 'Explanations opened: ' + hits + ' of ' + total + '. You can mark the next checkpoint complete.',
+      activeHint: 'Answer aloud or in your head, then compare with the explanation.',
+      close: 'Close',
+      next: 'Next question →',
+      finish: 'Finish',
+      markDone: 'Mark review complete'
+    },
+    quote: (s) => '“' + s + '”',
+    promptText: 'On the table lies a',
+    tokens: ['book', 'key', 'phone'],
+    endings: [
+      [' book', ' with', ' a', ' blue', ' cover', '.'],
+      [' key', ' for', ' the', ' door', '.'],
+      [' phone', ' in', ' a', ' case', '.']
+    ],
+    diag: {
+      inputLabel: 'Input phrase',
+      splitLabel: 'Illustrative split · ␣ marks a leading space',
+      splitChips: ['On', '␣the', '␣tab', 'le', '␣lies', '␣a'],
+      idLabel: 'IDs in a toy vocabulary',
+      idChips: ['12', '47', '19', '84', '31', '9'],
+      vecLabel: 'Three coordinates as an example · real models use thousands',
+      vecFlow: ['ID 47', 'row 47 of table E', '[0.24, −0.13, 0.81]'],
+      vecNote: 'A separate positional mechanism tells the model where each token sits in the sequence.',
+      blockLabel: 'One block · the next layer receives the updated vectors',
+      blockFlow: ['Vectors', 'Attention · context', 'MLP · transform', 'Updated vectors'],
+      qkv: [
+        ['Q · Query', 'What am I looking for?'],
+        ['K · Key', 'What makes me match?'],
+        ['V · Value', 'What do I pass along?']
+      ],
+      matrixCorner: 'Attends to',
+      matrixWords: ['On', 'the', 'table', 'lies'],
+      yes: 'yes',
+      matrixNote: 'Simplified causal mask map. “Yes” means the connection is allowed; its weight is computed separately.',
+      probLabel: 'Probabilities · toy vocabulary of three tokens',
+      logitLabel: 'Raw scores for three candidates · scale from −1 to 3',
+      tempLabel: (v) => 'Temperature T = ' + v,
+      demoSelectLabel: 'First token in the experiment',
+      demoNext: 'Next token',
+      demoReset: 'Reset',
+      demoEosDone: 'Special end-of-sequence token chosen. It stops the loop and does not appear in the text.',
+      demoEosNext: 'Next step is the special end-of-sequence token.',
+      demoCount: (n) => 'Answer tokens added: ' + n,
+      fullLabel: 'The entire path at a glance',
+      fullFlow: ['Text', 'IDs', 'Vectors', 'Transformer', 'Logits', 'Token choice', 'Text'],
+      fullNote: 'The chosen token feeds back into the context, and prediction repeats until it stops.'
+    },
+    schedule: [
+      { offset: 0, name: 'Today', task: 'Finish the lesson and retell the whole path' },
+      { offset: 2, name: 'In 2 days', task: 'Recall the stages without notes' },
+      { offset: 7, name: 'In 7 days', task: 'Explain attention and token selection' },
+      { offset: 14, name: 'In 14 days', task: 'Answer as if in an interview' }
+    ],
+    examples: [
+      { title: 'Text → tokens', short: 'Tokenization', input: 'We start with the phrase “On the table lies a”. A tokenizer splits it into pieces and assigns each piece an ID from its vocabulary.', body: 'Think of a parts bin where every type of piece has a part number. A token can be a whole word, part of a word, a space attached to a word, or punctuation. Different tokenizers split text and number tokens differently.', math: ['Text → [12, 47, 19, 84, 31, 9]', 'Each number is an ID in the tokenizer’s vocabulary. Neighboring IDs can represent completely unrelated pieces of text.'], q: 'Why can five words turn into more than five tokens?', a: 'The tokenizer splits text according to its vocabulary. A single word can break into multiple pieces, and spaces or punctuation may attach to tokens or appear as separate tokens.' },
+      { title: 'Tokens → vectors', short: 'Vectors & position', input: 'Each token ID indexes a row in an embedding table. From it, the model pulls a vector — a list of numbers it can compute with.', body: 'It is like a spec card with hundreds of numeric traits learned from data. The model also needs word order: positional mechanisms help it tell “the cat chased the dog” apart from “the dog chased the cat”.', math: ['xᵢ = E[idᵢ]', 'E is a learned lookup table. Row idᵢ gives the initial vector xᵢ. Position can be encoded separately — for instance, RoPE applies position when transforming Q and K inside attention.'], q: 'What is lost if a model receives tokens with no information about their order?', a: 'It cannot distinguish different arrangements of the same tokens. Position lets the model tell who did what to whom and which words belong together.' },
+      { title: 'Transformer layers', short: 'Transformer', input: 'A Transformer refines those vectors across many layers. Attention gathers context from earlier tokens, and a small neural network (MLP) transforms each resulting vector.', body: 'Like an editor who glances back at earlier words and then updates the note on the current one. The vector at the end of the phrase accumulates clues about the table and what is lying on it.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'A schematic pre-norm block. Norm stabilizes scale, the residual addition preserves a direct path for earlier features, and the MLP runs independently at each position.'], q: 'If the MLP processes each token independently, where does a vector learn about other tokens?', a: 'In attention. Attention mixes information across positions; the MLP then transforms each already-updated vector individually.' },
+      { title: 'Attention: Q, K, and V', short: 'Q, K, and V', input: 'Query (Q) is what the current position is looking for. Key (K) is what another token advertises to be found by. Value (V) is the information that token delivers.', body: 'Like searching a library: your query matches against catalog cards, yet what you take away is the content inside the books. A causal mask restricts each position to itself and earlier tokens. Different attention heads can track different relationships.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X is the matrix of input vectors and W are learned projections. QKᵀ compares every query with every key; √dₖ scales by key size. Mask M sets future positions to −∞. Softmax turns scores into weights that blend the values V.'], q: 'Why does a strong match between Q and K not by itself tell you what information a token receives?', a: 'The Q–K match only sets the weight. The actual information blended into the output vector with that weight lives in V.' },
+      { title: 'Logits: scoring candidates', short: 'Logits', input: 'After the final layer, an output projection turns the last position’s vector into one score for every token in the vocabulary. Those raw scores are logits.', body: 'Think of candidate points before converting them to shares. A higher logit means a stronger continuation in this context. Logits can be negative, and they do not have to sum to one.', math: ['z = hₜ Wₒ', 'hₜ is the final vector at the last position. Wₒ has one column per vocabulary token, so z holds one raw score per token. Bias omitted.'], q: 'If the logit for “ book” is 2.4, can we call that a probability?', a: 'No. It is a raw score. Turning it into a probability requires the logits of the other candidates and a normalization step such as softmax.' },
+      { title: 'Softmax: scores to chances', short: 'Softmax & sampling', input: 'Softmax converts logits into a probability distribution. Greedy decoding always picks the top-scoring token. Sampling draws randomly according to those probabilities.', body: 'Slide the temperature. Low temperature sharpens the lead of the top token. High temperature flattens the differences while keeping the ranking intact.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ is a token’s logit and T is the sampling temperature. Exponentials are positive, and dividing by their sum produces probabilities that add up to 1.'], q: 'Why does raising temperature not change the winner under greedy decoding?', a: 'Dividing every logit by the same positive temperature preserves their order. Temperature only reshapes probabilities when sampling.' },
+      { title: 'One token at a time', short: 'Generation loop', input: 'The chosen token is appended to the context. The model then predicts the next token conditioned on everything so far. This is autoregressive generation.', body: 'Press “Next token” and watch how “ book” steers the possible continuations. This demo uses preset illustrative continuations so you can see each step clearly.', math: ['P(y₁, …, yₙ | x) = ∏ᵢ P(yᵢ | x, y₁, …, yᵢ₋₁)', 'The probability of a sequence factors into step-by-step probabilities. Each factor depends on the original prompt x and every token chosen so far.'], q: 'Why will the next-token probabilities differ after “ book” versus “ key”?', a: 'The model predicts each continuation from the current context. Different appended tokens create different contexts.' },
+      { title: 'Tokens → finished text', short: 'Decoding', input: 'The tokenizer’s decoder maps chosen token IDs back into text. An app can stream pieces as they arrive or wait for the complete reply.', body: 'The loop stops on a special end-of-sequence token or at a length limit. A fluent continuation can still be wrong: predicting plausible tokens does not verify facts on its own.', math: ['Output IDs → decode → string', 'Token boundaries can fall inside a word or multi-byte character. Streaming UIs may buffer bytes until they form valid text.'], q: 'In one minute, explain the whole path from “On the table lies a” to an answer. What does the model add at each step?', a: 'Text is split into tokens and mapped to IDs. IDs become vectors with position information. Transformer layers fold in context, and the output projection produces logits. A decoding strategy picks one token, appends it to the context, and repeats the loop. Finally, chosen IDs are decoded back into text.' }
+    ]
+  },
+  de: {
+    title: 'Feynman — Wie ein LLM schreibt',
+    navAria: 'Abschnitte',
+    navStudy: 'Lektion',
+    navReview: 'Wiederholung',
+    langAria: 'Sprache',
+    heroKicker: 'Von der Eingabe zur Antwort',
+    heroTitle: ['Wie ein LLM', 'Antworten ', 'schreibt', ''],
+    heroLead: 'Vorbereitung auf Prüfung oder Gespräch? Verfolge einen einzelnen Satz Schritt für Schritt durch ein Sprachmodell und erkläre ihn in eigenen Worten.',
+    startBtn: 'Lektion starten ↓',
+    continueBtn: 'Weiterlernen ↓',
+    chaptersShort: '8 kurze Kapitel',
+    masteredOf: (n, total) => n + ' von ' + total + ' gemeistert',
+    signalIn: '„Auf dem Tisch…“',
+    signalOut: '„…liegt ein Buch“',
+    methodsAria: 'Drei Lernprinzipien',
+    methods: [
+      ['Feynman-Methode', 'Erkläre die Idee jemandem ohne Vorwissen. Jedes Stocken zeigt, was du noch einmal ansehen solltest.'],
+      ['Aktives Abrufen', 'Antworte zuerst aus dem Gedächtnis. Öffne dann die Erklärung und prüfe, was noch fehlte.'],
+      ['Verteiltes Wiederholen', 'Details verblassen mit der Zeit. Kehre nach einigen Tagen zu den Fragen zurück und rufe sie erneut ab.']
+    ],
+    studyTitle: 'Weg eines Tokens',
+    routeAria: 'Kapitel der Lektion',
+    chapterLabel: 'Kapitel',
+    chapterIndex: (i, total) => 'Kapitel ' + i + ' von ' + total,
+    mathAttention: 'Die Attention-Formel und was darin passiert',
+    mathDetail: 'Technisches Detail',
+    recallKicker: 'Gedächtnis-Check',
+    draftLabel: 'Deine Erklärung · du kannst auch laut antworten',
+    draftPlaceholder: 'Wenn ich das einem Freund erklären würde…',
+    revealOpen: 'Erklärung zeigen',
+    revealClose: 'Erklärung ausblenden',
+    masteredBtn: '✓ Kann ich erklären',
+    needsReviewBtn: 'Kapitel wiederholen',
+    masteredSuffix: ', gemeistert',
+    reviewSuffix: ', wiederholen',
+    prevBtn: '← Zurück',
+    nextBtn: 'Weiter →',
+    toReviewBtn: 'Zum Wiederholungsplan ↓',
+    reviewTitle: 'Im Gedächtnis verankern',
+    reviewProgress: (n, total) => n + ' von ' + total + ' abgehakt',
+    curveTitle: 'Vergessenskurve',
+    curveIntro: 'Ohne Wiederholung lässt die Erinnerung meist nach. Rufe den Stoff nach einer Pause ab und vergleiche dann mit der Antwort.',
+    curveAria: 'Schematische Darstellung. Ohne Wiederholung sinkt die Abrufbarkeit, an Wiederholungstagen steigt sie wieder an.',
+    curveStart: 'Start',
+    legendWith: 'Mit Wiederholungen',
+    legendWithout: 'Ohne Wiederholungen',
+    curveFootnote: 'Die Linien sind schematisch. Der genaue Verlauf hängt vom Stoff und der Person ab.',
+    planTitle: 'Zwei-Wochen-Plan',
+    planIntro: 'Die Daten zählen ab der ersten Sitzung. Wenn du für einen festen Termin lernst, passe die Abstände daran an.',
+    openReviewBtn: 'Ohne Hinweise abrufen →',
+    doneBadge: 'Erledigt',
+    allDoneNote: 'Alle Termine abgehakt. Du kannst die Fragen jederzeit erneut durchgehen.',
+    tentativeNote: 'Die Daten sind vorläufig bis zum ersten Abhaken.',
+    nextDateNote: (dateStr) => 'Nächster Termin · ' + dateStr,
+    sourcesSummary: 'Quellen und Rahmen der Lektion',
+    sources: [
+      'Feynman-Methode — Studienleitfaden der University of York, The Feynman Technique.',
+      'Aktives Abrufen — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Zeitabstände — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Vergessenskurve — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Transformer-Architektur — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token-Auswahl — Hugging Face, Generation Strategies.'
+    ],
+    sourcesScope: 'Diese Lektion erklärt die Textgenerierung eines typischen autoregressiven Decoder-Transformers. Beim Training ändern sich die Gewichte; hier sind sie bereits trainiert und werden zur Generierung genutzt. Tokens und Zahlen in den Beispielen sind didaktisch gewählt.',
+    footerBrand: 'Feynman · Lernnotizbuch',
+    status: {
+      opening: 'Notizbuch wird geöffnet…',
+      saving: 'Speichern…',
+      saved_host: 'Im Workspace gespeichert',
+      saved_local: 'In diesem Browser gespeichert',
+      ready_host: 'Fortschritt wird im Workspace gespeichert',
+      ready_local: 'Fortschritt wird in diesem Browser gespeichert',
+      save_error: 'Änderungen konnten nicht gespeichert werden. Speicherzugriff prüfen.',
+      load_error: 'Speicher konnte nicht geöffnet werden. Die Lektion funktioniert, Änderungen bleiben nur bis zum Schließen erhalten.'
+    },
+    dialog: {
+      doneCounter: 'Wiederholung abgeschlossen',
+      qCounter: (i, total) => 'Frage ' + i + ' von ' + total,
+      doneHeading: 'Du hast alle Fragen aus dem Gedächtnis bearbeitet',
+      doneHint: (hits, total) => 'Geöffnete Erklärungen: ' + hits + ' von ' + total + '. Du kannst den nächsten Termin abhaken.',
+      activeHint: 'Antworte laut oder im Kopf und vergleiche dann mit der Erklärung.',
+      close: 'Schließen',
+      next: 'Nächste Frage →',
+      finish: 'Abschließen',
+      markDone: 'Wiederholung abhaken'
+    },
+    quote: (s) => '„' + s + '“',
+    promptText: 'Auf dem Tisch liegt ein',
+    tokens: ['Buch', 'Schlüssel', 'Handy'],
+    endings: [
+      [' Buch', ' mit', ' blauem', ' Einband', '.'],
+      [' Schlüssel', ' für', ' die', ' Tür', '.'],
+      [' Handy', ' in', ' einer', ' Hülle', '.']
+    ],
+    diag: {
+      inputLabel: 'Eingabesatz',
+      splitLabel: 'Beispielhafte Zerlegung · ␣ steht für ein Leerzeichen',
+      splitChips: ['Auf', '␣dem', '␣Ti', 'sch', '␣liegt', '␣ein'],
+      idLabel: 'IDs in einem Beispiel-Vokabular',
+      idChips: ['12', '47', '19', '84', '31', '9'],
+      vecLabel: 'Drei Koordinaten als Beispiel · echte Modelle nutzen Tausende',
+      vecFlow: ['ID 47', 'Zeile 47 der Tabelle E', '[0,24; −0,13; 0,81]'],
+      vecNote: 'Ein eigener Positionsmechanismus teilt dem Modell mit, wo das Token in der Folge steht.',
+      blockLabel: 'Ein Block · die nächste Schicht erhält die aktualisierten Vektoren',
+      blockFlow: ['Vektoren', 'Attention · Kontext', 'MLP · Umwandlung', 'Neue Vektoren'],
+      qkv: [
+        ['Q · Anfrage', 'Wonach suche ich?'],
+        ['K · Schlüssel', 'Woran findet man mich?'],
+        ['V · Wert', 'Was gebe ich weiter?']
+      ],
+      matrixCorner: 'Bezug zu',
+      matrixWords: ['Auf', 'dem', 'Tisch', 'liegt'],
+      yes: 'ja',
+      matrixNote: 'Vereinfachte kausale Maske. „Ja“ heißt: Die Verbindung ist erlaubt. Ihr Gewicht wird separat berechnet.',
+      probLabel: 'Wahrscheinlichkeiten · Beispiel-Vokabular aus drei Tokens',
+      logitLabel: 'Rohwerte dreier Kandidaten · Skala von −1 bis 3',
+      tempLabel: (v) => 'Temperatur T = ' + v,
+      demoSelectLabel: 'Erstes Token im Versuch',
+      demoNext: 'Nächstes Token',
+      demoReset: 'Von vorn',
+      demoEosDone: 'Spezielles Ende-Token gewählt. Es beendet die Schleife und erscheint nicht im Text.',
+      demoEosNext: 'Der nächste Schritt ist das spezielle Ende-Token.',
+      demoCount: (n) => 'Hinzugefügte Antwort-Tokens: ' + n,
+      fullLabel: 'Der gesamte Weg auf einen Blick',
+      fullFlow: ['Text', 'IDs', 'Vektoren', 'Transformer', 'Logits', 'Token-Wahl', 'Text'],
+      fullNote: 'Das gewählte Token wandert zurück in den Kontext, und die Vorhersage wiederholt sich bis zum Stopp.'
+    },
+    schedule: [
+      { offset: 0, name: 'Heute', task: 'Lektion durchgehen und den ganzen Weg nacherzählen' },
+      { offset: 2, name: 'In 2 Tagen', task: 'Schritte ohne Notizen abrufen' },
+      { offset: 7, name: 'In 7 Tagen', task: 'Attention und Token-Auswahl erklären' },
+      { offset: 14, name: 'In 14 Tagen', task: 'Wie im Vorstellungsgespräch antworten' }
+    ],
+    examples: [
+      { title: 'Text → Tokens', short: 'Tokenisierung', input: 'Am Anfang steht der Satz „Auf dem Tisch liegt ein“. Der Tokenizer zerlegt ihn in Stücke und gibt jedem eine Nummer aus dem Vokabular.', body: 'Wie ein Teilelager, in dem jede Teileart eine Artikelnummer hat. Ein Token kann ein ganzes Wort, ein Wortteil, ein Leerzeichen samt Wort oder ein Satzzeichen sein. Verschiedene Tokenizer teilen und nummerieren unterschiedlich.', math: ['Text → [12, 47, 19, 84, 31, 9]', 'Jede Zahl ist eine ID im Vokabular des Tokenizers. Benachbarte Nummern können für völlig unterschiedliche Fragmente stehen.'], q: 'Warum können fünf Wörter mehr als fünf Tokens ergeben?', a: 'Der Tokenizer zerlegt Text nach seinem Vokabular. Ein Wort kann in mehrere Teile zerfallen, und Leerzeichen oder Satzzeichen gehören zu Tokens oder stehen einzeln.' },
+      { title: 'Tokens → Vektoren', short: 'Vektoren & Position', input: 'Die Token-ID verweist auf eine Zeile der Embedding-Tabelle. Daraus holt das Modell einen Vektor, also eine Zahlenliste für Berechnungen.', body: 'Ähnlich einer Steckbriefkarte mit vielen gelernten Merkmalen. Außerdem braucht das Modell die Reihenfolge: Positionsmechanismen unterscheiden „die Katze jagte den Hund“ von „der Hund jagte die Katze“.', math: ['xᵢ = E[idᵢ]', 'E ist eine trainierte Tabelle. Zeile idᵢ liefert den Startvektor xᵢ. Die Position wird separat codiert — RoPE berücksichtigt sie etwa beim Umformen von Q und K in der Attention.'], q: 'Was geht verloren, wenn ein Modell Tokens ohne Information über ihre Reihenfolge erhält?', a: 'Der Unterschied zwischen verschiedenen Anordnungen derselben Tokens. Erst die Position zeigt, wer wen jagt und welche Wörter zusammengehören.' },
+      { title: 'Transformer-Schichten', short: 'Transformer', input: 'Ein Transformer verfeinert die Vektoren über viele Schichten. Attention sammelt Hinweise aus dem Kontext, und ein kleines neuronales Netz (MLP) verarbeitet jeden Vektor weiter.', body: 'Wie ein Redakteur, der erst auf frühere Wörter zurückblickt und dann seine Notiz zum aktuellen Wort überarbeitet. Der Vektor am Satzende bündelt Hinweise auf den Tisch und das Liegen.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'Schematisch ein Pre-Norm-Block. Norm stabilisiert die Größenordnung, die Addition erhält einen direkten Pfad für bisherige Merkmale, und das MLP arbeitet getrennt je Position.'], q: 'Wenn das MLP jedes Token für sich bearbeitet, woher erfährt ein Vektor etwas über andere Tokens?', a: 'Aus der Attention. Sie mischt Informationen zwischen Positionen; das MLP verarbeitet danach den aktualisierten Vektor an jeder einzelnen Position.' },
+      { title: 'Attention: Q, K und V', short: 'Q, K und V', input: 'Query (Q) sagt, wonach die aktuelle Position sucht. Key (K) zeigt, woran ein anderes Token gefunden wird. Value (V) trägt die Information, die dieses Token weitergibt.', body: 'Wie in einer Bibliothek: Die Anfrage wird mit Katalogkarten verglichen, mitgenommen wird aber der Inhalt der Bücher. Eine kausale Maske erlaubt nur den Blick auf sich selbst und frühere Tokens. Mehrere Attention-Köpfe erfassen unterschiedliche Bezüge.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X ist die Matrix der Eingabevektoren, W sind gelernte Projektionen. QKᵀ vergleicht jede Anfrage mit jedem Schlüssel, √dₖ skaliert nach Schlüsselgröße. Maske M setzt künftige Positionen auf −∞. Softmax liefert Gewichte, mit denen V gemischt wird.'], q: 'Warum sagt eine hohe Übereinstimmung von Q und K allein noch nicht, welche Information ankommt?', a: 'Die Übereinstimmung bestimmt nur das Gewicht. Die eigentliche Information, die mit diesem Gewicht einfließt, steckt in V.' },
+      { title: 'Logits: Kandidaten bewerten', short: 'Logits', input: 'Nach der letzten Schicht erzeugt die Ausgabeprojektion aus dem letzten Vektor einen Wert für jedes Token im Vokabular. Diese Rohwerte heißen Logits.', body: 'Wie Punktzahlen von Kandidaten vor der Prozentrechnung. Je höher der Logit, desto plausibler die Fortsetzung in diesem Kontext. Logits können negativ sein und müssen nicht 1 ergeben.', math: ['z = hₜ Wₒ', 'hₜ ist der finale Vektor der letzten Position. Wₒ hat eine Spalte pro Vokabular-Token, sodass z einen Rohwert je Token enthält. Bias weggelassen.'], q: 'Wenn der Logit für „ Buch“ 2,4 beträgt, ist das schon eine Wahrscheinlichkeit?', a: 'Nein, das ist ein Rohwert. Für eine Wahrscheinlichkeit braucht man auch die Logits der anderen Kandidaten und eine Normierung wie Softmax.' },
+      { title: 'Softmax: von Werten zu Chancen', short: 'Softmax & Auswahl', input: 'Softmax verwandelt Logits in eine Wahrscheinlichkeitsverteilung. Greedy-Decoding wählt immer den Spitzenreiter. Beim Sampling wird zufällig gemäß den Wahrscheinlichkeiten gezogen.', body: 'Bewege den Temperaturregler. Bei niedriger Temperatur dominiert der Spitzenreiter stärker. Bei hoher Temperatur nähern sich die Chancen an, die Rangfolge bleibt aber gleich.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ ist der Logit, T die Temperatur beim Sampling. Exponentialwerte sind positiv, und das Teilen durch ihre Summe ergibt Wahrscheinlichkeiten mit Summe 1.'], q: 'Warum ändert eine höhere Temperatur beim Greedy-Decoding nicht den Gewinner?', a: 'Das Teilen aller Logits durch dieselbe positive Temperatur erhält ihre Reihenfolge. Die Temperatur verschiebt nur die Chancen beim Sampling.' },
+      { title: 'Token für Token erzeugen', short: 'Generierungszyklus', input: 'Das gewählte Token wird an den Kontext angehängt. Danach bewertet das Modell das nächste Token bereits mit diesem Zusatz. Das nennt man autoregressive Generierung.', body: 'Klicke auf „Nächstes Token“ und sieh, wie „ Buch“ die weiteren Optionen lenkt. Die Demo nutzt feste Beispiel-Fortsetzungen, damit jeder Schritt klar erkennbar bleibt.', math: ['P(y₁, …, yₙ | x) = ∏ᵢ P(yᵢ | x, y₁, …, yᵢ₋₁)', 'Die Wahrscheinlichkeit einer Folge zerfällt in Schritt-Wahrscheinlichkeiten. Jeder Faktor hängt von der Eingabe x und allen bisher gewählten Tokens ab.'], q: 'Warum unterscheiden sich die Wahrscheinlichkeiten für das nächste Token nach „ Buch“ und „ Schlüssel“?', a: 'Das Modell bewertet die Fortsetzung anhand des aktuellen Kontexts. Unterschiedliche angehängte Tokens ergeben unterschiedliche Kontexte.' },
+      { title: 'Tokens → fertiger Text', short: 'Dekodierung', input: 'Der Decoder des Tokenizers übersetzt die gewählten IDs zurück in Text. Eine Anwendung kann Stücke laufend anzeigen oder auf die komplette Antwort warten.', body: 'Die Schleife endet etwa bei einem speziellen Ende-Token oder einem Limit. Eine stimmige Fortsetzung kann dennoch falsch sein: Token-Vorhersage prüft Fakten nicht automatisch.', math: ['Antwort-IDs → Dekodierung → Text', 'Token-Grenzen können mitten in einem Wort oder Zeichen liegen. Streaming-Ausgaben puffern Fragmente, bis gültiger Text entsteht.'], q: 'Erkläre in einer Minute den gesamten Weg von „Auf dem Tisch liegt ein“ bis zur Antwort. Was fügt das Modell in jedem Schritt hinzu?', a: 'Der Text wird in Tokens zerlegt und zu IDs. IDs werden zu Vektoren samt Positionsinfo. Transformer-Schichten verarbeiten den Kontext, die Ausgabeprojektion liefert Logits. Eine Dekodierstrategie wählt ein Token, hängt es an den Kontext an und wiederholt den Zyklus. Am Ende werden die IDs zurück in Text übersetzt.' }
+    ]
+  },
+  fr: {
+    title: 'Feynman — Comment écrit un LLM',
+    navAria: 'Sections',
+    navStudy: 'Leçon',
+    navReview: 'Révision',
+    langAria: 'Langue',
+    heroKicker: 'De la requête à la réponse',
+    heroTitle: ['Comment un LLM', 'écrit une ', 'réponse', ''],
+    heroLead: 'En préparation d’un examen ou d’un entretien ? Suivez le trajet d’une phrase dans un modèle de langage, puis expliquez-le avec vos propres mots.',
+    startBtn: 'Commencer la leçon ↓',
+    continueBtn: 'Continuer la leçon ↓',
+    chaptersShort: '8 courts chapitres',
+    masteredOf: (n, total) => n + ' sur ' + total + ' maîtrisés',
+    signalIn: '« Sur la table… »',
+    signalOut: '« …repose un livre »',
+    methodsAria: 'Trois principes d’apprentissage',
+    methods: [
+      ['Méthode Feynman', 'Expliquez l’idée à quelqu’un sans prérequis. Chaque hésitation révèle ce qu’il faut revoir.'],
+      ['Rappel actif', 'Répondez d’abord de mémoire. Ouvrez ensuite le corrigé pour vérifier ce qui vous a échappé.'],
+      ['Répétition espacée', 'Les détails s’estompent avec le temps. Revenez aux questions après quelques jours pour les retrouver de mémoire.']
+    ],
+    studyTitle: 'Parcours d’un token',
+    routeAria: 'Chapitres de la leçon',
+    chapterLabel: 'Chapitre',
+    chapterIndex: (i, total) => 'Chapitre ' + i + ' sur ' + total,
+    mathAttention: 'La formule d’attention et ce qu’elle fait',
+    mathDetail: 'Détail technique',
+    recallKicker: 'Vérification de mémoire',
+    draftLabel: 'Votre explication · vous pouvez aussi répondre à voix haute',
+    draftPlaceholder: 'Si je devais l’expliquer à un ami…',
+    revealOpen: 'Afficher le corrigé',
+    revealClose: 'Masquer le corrigé',
+    masteredBtn: '✓ Je peux l’expliquer',
+    needsReviewBtn: 'Revoir ce chapitre',
+    masteredSuffix: ', maîtrisé',
+    reviewSuffix: ', à revoir',
+    prevBtn: '← Précédent',
+    nextBtn: 'Suivant →',
+    toReviewBtn: 'Vers le plan de révision ↓',
+    reviewTitle: 'Ancrer dans la mémoire',
+    reviewProgress: (n, total) => n + ' sur ' + total + ' validées',
+    curveTitle: 'Courbe de l’oubli',
+    curveIntro: 'Sans révision, le souvenir s’affaiblit généralement. Essayez de retrouver le contenu après une pause, puis vérifiez.',
+    curveAria: 'Schéma illustratif. Sans révision, l’accessibilité en mémoire diminue ; les jours de révision, elle remonte.',
+    curveStart: 'Début',
+    legendWith: 'Avec révisions',
+    legendWithout: 'Sans révisions',
+    curveFootnote: 'Les courbes sont schématiques. Leur forme exacte dépend du sujet et de chacun.',
+    planTitle: 'Plan sur deux semaines',
+    planIntro: 'Les dates sont calculées à partir de votre première séance. Si vous visez une date précise, ajustez les intervalles.',
+    openReviewBtn: 'Réviser sans indices →',
+    doneBadge: 'Fait',
+    allDoneNote: 'Toutes les séances sont validées. Vous pouvez refaire les questions à tout moment.',
+    tentativeNote: 'Les dates restent provisoires jusqu’à la première validation.',
+    nextDateNote: (dateStr) => 'Prochaine séance · ' + dateStr,
+    sourcesSummary: 'Sources et cadre de la leçon',
+    sources: [
+      'Méthode Feynman — guide d’étude de l’University of York, The Feynman Technique.',
+      'Pratique du rappel — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Effet d’espacement — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Courbe de l’oubli — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Architecture Transformer — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Choix du token — Hugging Face, Generation Strategies.'
+    ],
+    sourcesScope: 'Cette leçon détaille la génération de texte par un modèle autorégressif typique à décodeur Transformer. L’entraînement modifie les poids ; ici les poids sont déjà entraînés et servent à l’inférence. Les tokens et chiffres des exemples sont pédagogiques.',
+    footerBrand: 'Feynman · Carnet d’étude',
+    status: {
+      opening: 'Ouverture du carnet…',
+      saving: 'Enregistrement…',
+      saved_host: 'Enregistré dans l’espace',
+      saved_local: 'Enregistré dans ce navigateur',
+      ready_host: 'Progression enregistrée dans l’espace',
+      ready_local: 'Progression enregistrée dans ce navigateur',
+      save_error: 'Impossible d’enregistrer. Vérifiez l’accès au stockage.',
+      load_error: 'Impossible d’ouvrir le stockage. La leçon reste utilisable jusqu’à la fermeture de la page.'
+    },
+    dialog: {
+      doneCounter: 'Révision terminée',
+      qCounter: (i, total) => 'Question ' + i + ' sur ' + total,
+      doneHeading: 'Vous avez parcouru les questions de mémoire',
+      doneHint: (hits, total) => 'Corrigés ouverts : ' + hits + ' sur ' + total + '. Vous pouvez valider la prochaine séance.',
+      activeHint: 'Répondez à voix haute ou mentalement, puis comparez avec le corrigé.',
+      close: 'Fermer',
+      next: 'Question suivante →',
+      finish: 'Terminer',
+      markDone: 'Valider la révision'
+    },
+    quote: (s) => '« ' + s + ' »',
+    promptText: 'Sur la table repose un',
+    tokens: ['livre', 'stylo', 'portable'],
+    endings: [
+      [' livre', ' à', ' couverture', ' bleue', '.'],
+      [' stylo', ' à', ' encre', ' noire', '.'],
+      [' portable', ' dans', ' sa', ' coque', '.']
+    ],
+    diag: {
+      inputLabel: 'Phrase d’entrée',
+      splitLabel: 'Découpage illustratif · ␣ représente une espace',
+      splitChips: ['Sur', '␣la', '␣ta', 'ble', '␣repose', '␣un'],
+      idLabel: 'Identifiants dans un vocabulaire d’exemple',
+      idChips: ['12', '47', '19', '84', '31', '9'],
+      vecLabel: 'Trois coordonnées pour l’exemple · un vrai modèle en utilise des milliers',
+      vecFlow: ['ID 47', 'ligne 47 de la table E', '[0,24 ; −0,13 ; 0,81]'],
+      vecNote: 'Un mécanisme de position distinct indique où se situe chaque token dans la séquence.',
+      blockLabel: 'Un bloc · la couche suivante reçoit les vecteurs mis à jour',
+      blockFlow: ['Vecteurs', 'Attention · contexte', 'MLP · transformation', 'Nouveaux vecteurs'],
+      qkv: [
+        ['Q · Requête', 'Que cherché-je ?'],
+        ['K · Clé', 'Sur quoi me trouver ?'],
+        ['V · Valeur', 'Que vais-je transmettre ?']
+      ],
+      matrixCorner: 'Attention',
+      matrixWords: ['Sur', 'la', 'table', 'repose'],
+      yes: 'oui',
+      matrixNote: 'Carte simplifiée du masque causal. « Oui » indique une liaison autorisée ; son poids est calculé à part.',
+      probLabel: 'Probabilités · vocabulaire d’exemple de trois tokens',
+      logitLabel: 'Scores bruts de trois candidats · échelle de −1 à 3',
+      tempLabel: (v) => 'Température T = ' + v,
+      demoSelectLabel: 'Premier token de l’essai',
+      demoNext: 'Token suivant',
+      demoReset: 'Recommencer',
+      demoEosDone: 'Token spécial de fin choisi. Il arrête la boucle et n’apparaît pas dans le texte.',
+      demoEosNext: 'L’étape suivante est le token spécial de fin.',
+      demoCount: (n) => 'Tokens de réponse ajoutés : ' + n,
+      fullLabel: 'Tout le trajet en un coup d’œil',
+      fullFlow: ['Texte', 'IDs', 'Vecteurs', 'Transformer', 'Logits', 'Choix du token', 'Texte'],
+      fullNote: 'Le token choisi rejoint le contexte, et la prédiction se répète jusqu’à l’arrêt.'
+    },
+    schedule: [
+      { offset: 0, name: 'Aujourd’hui', task: 'Parcourir la leçon et résumer tout le trajet' },
+      { offset: 2, name: 'Dans 2 jours', task: 'Retrouver les étapes sans notes' },
+      { offset: 7, name: 'Dans 7 jours', task: 'Expliquer l’attention et le choix du token' },
+      { offset: 14, name: 'Dans 14 jours', task: 'Répondre comme en entretien' }
+    ],
+    examples: [
+      { title: 'Texte → tokens', short: 'Tokenisation', input: 'On part de la phrase « Sur la table repose un ». Le tokeniseur la découpe en morceaux et associe à chacun un numéro de son vocabulaire.', body: 'Comme un bac de pièces où chaque référence possède son code. Un token peut être un mot entier, un fragment de mot, une espace accolée ou un signe de ponctuation. Chaque tokeniseur découpe et numérote à sa façon.', math: ['Texte → [12, 47, 19, 84, 31, 9]', 'Chaque nombre est un identifiant dans le vocabulaire. Deux numéros voisins peuvent correspondre à des fragments sans aucun rapport.'], q: 'Pourquoi cinq mots peuvent-ils donner plus de cinq tokens ?', a: 'Le tokeniseur segmente selon son vocabulaire. Un mot peut se scinder en plusieurs morceaux, et les espaces ou ponctuations peuvent s’attacher ou former des tokens à part.' },
+      { title: 'Tokens → vecteurs', short: 'Vecteurs & position', input: 'Le numéro du token sert d’index dans une table d’embeddings. Le modèle en extrait un vecteur, c’est-à-dire une liste de nombres utilisables pour le calcul.', body: 'Comme une fiche technique riche de centaines de traits appris sur les données. L’ordre compte aussi : un mécanisme de position distingue « le chat a poursuivi le chien » de « le chien a poursuivi le chat ».', math: ['xᵢ = E[idᵢ]', 'E est une table apprise. La ligne idᵢ fournit le vecteur initial xᵢ. La position peut être codée à part : RoPE l’intègre par exemple lors de la transformation de Q et K dans l’attention.'], q: 'Que perd un modèle s’il reçoit des tokens sans information sur leur ordre ?', a: 'La distinction entre les permutations des mêmes tokens. La position permet de savoir qui fait quoi et quels mots se rapportent entre eux.' },
+      { title: 'Couches Transformer', short: 'Transformer', input: 'Le Transformer affine les vecteurs au fil de nombreuses couches. L’attention rassemble des indices du contexte, puis un petit réseau (MLP) transforme chaque vecteur obtenu.', body: 'Comme un éditeur qui relit les mots précédents avant de retoucher sa note sur le mot courant. Le vecteur en fin de phrase accumule ainsi des indices sur la table et l’objet qui y repose.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'Schéma d’un bloc pre-norm. Norm stabilise l’échelle, l’addition résiduelle conserve un chemin direct pour la représentation antérieure, et le MLP agit séparément sur chaque position.'], q: 'Si le MLP traite chaque token isolément, où un vecteur reçoit-il des informations des autres tokens ?', a: 'Dans l’attention. Elle mélange l’information entre positions, puis le MLP transforme le vecteur déjà enrichi à chaque position.' },
+      { title: 'Attention : Q, K et V', short: 'Q, K et V', input: 'Query (Q) indique ce que cherche la position courante. Key (K) indique à quel titre un autre token peut être repéré. Value (V) porte l’information transmise par ce token.', body: 'Comme en bibliothèque : votre requête se compare aux fiches du catalogue, mais vous emportez le contenu des livres. Un masque causal limite chaque position à elle-même et aux tokens précédents. Plusieurs têtes d’attention captent des liens variés.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X est la matrice des vecteurs d’entrée et W des matrices apprises. QKᵀ compare chaque requête à chaque clé ; √dₖ normalise selon la taille des clés. Le masque M met −∞ sur le futur. Softmax donne des poids qui combinent V.'], q: 'Pourquoi une forte correspondance entre Q et K ne dit-elle pas à elle seule quelle information le token va recevoir ?', a: 'La correspondance fixe uniquement le poids. L’information effectivement intégrée avec ce poids se trouve dans V.' },
+      { title: 'Logits : noter les candidats', short: 'Logits', input: 'Après la dernière couche, une projection de sortie transforme le vecteur final en un score pour chaque token du vocabulaire. Ces scores bruts sont les logits.', body: 'Comme des notes attribuées à des candidats avant de calculer des parts. Plus un logit est élevé, plus la suite paraît plausible dans ce contexte. Un logit peut être négatif et leur somme ne vaut pas forcément 1.', math: ['z = hₜ Wₒ', 'hₜ est le vecteur final de la dernière position. Wₒ compte une colonne par token du vocabulaire, donnant un score brut par token dans z. Biais omis.'], q: 'Si le logit de « livre » vaut 2,4, peut-on parler de probabilité ?', a: 'Non, c’est un score brut. Pour obtenir une probabilité, il faut aussi les logits des autres candidats et une normalisation telle que softmax.' },
+      { title: 'Softmax : des scores aux chances', short: 'Softmax & choix', input: 'Softmax convertit les logits en distribution de probabilités. Le décodage glouton choisit toujours le score maximal. L’échantillonnage tire au sort selon ces probabilités.', body: 'Déplacez la température. Basse, elle accentue l’avance du favori. Haute, elle rapproche les chances tout en conservant le même classement.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ est le logit du token et T la température d’échantillonnage. Les exponentielles sont positives et la division par leur somme donne des probabilités dont le total vaut 1.'], q: 'Pourquoi augmenter la température ne change-t-il pas le gagnant en décodage glouton ?', a: 'Diviser tous les logits par une même température positive conserve leur ordre. La température redistribue les chances uniquement lors de l’échantillonnage.' },
+      { title: 'Générer un token à la fois', short: 'Boucle de génération', input: 'Le token retenu s’ajoute au contexte. Le modèle évalue alors le token suivant en tenant compte de cet ajout. C’est la génération autorégressive.', body: 'Cliquez sur « Token suivant » et observez comment « livre » oriente les suites possibles. La démo utilise des suites pédagogiques prédéfinies pour bien voir chaque étape.', math: ['P(y₁, …, yₙ | x) = ∏ᵢ P(yᵢ | x, y₁, …, yᵢ₋₁)', 'La probabilité d’une séquence se décompose en probabilités pas à pas. Chaque facteur dépend de la requête x et des tokens déjà choisis.'], q: 'Pourquoi les probabilités du token suivant diffèrent-elles après « livre » et après « stylo » ?', a: 'Le modèle évalue la suite à partir du contexte courant. Des tokens ajoutés différents créent des contextes différents.' },
+      { title: 'Tokens → texte final', short: 'Décodage', input: 'Le décodeur du tokeniseur reconvertit les identifiants choisis en texte. L’application peut afficher les morceaux en continu ou attendre la réponse complète.', body: 'La boucle s’arrête par exemple sur un token spécial de fin ou à une limite de longueur. Une suite fluide peut rester fausse : prédire un token plausible ne vérifie pas les faits.', math: ['IDs de sortie → décodage → chaîne', 'Les frontières de tokens peuvent tomber au milieu d’un mot ou d’un caractère. Le streaming peut mettre en tampon jusqu’à reconstituer un texte valide.'], q: 'En une minute, expliquez tout le trajet de « Sur la table repose un » jusqu’à la réponse. Qu’ajoute le modèle à chaque étape ?', a: 'Le texte est découpé en tokens puis converti en IDs. Les IDs deviennent des vecteurs situés dans l’ordre. Les couches Transformer intègrent le contexte, puis la projection de sortie produit les logits. Une stratégie de décodage choisit un token, l’ajoute au contexte et répète la boucle. Les IDs retenus sont enfin décodés en texte.' }
+    ]
+  },
+  ru: {
+    title: 'Feynman — Как LLM пишет ответ',
+    navAria: 'Разделы',
+    navStudy: 'Урок',
+    navReview: 'Повторение',
+    langAria: 'Язык',
+    heroKicker: 'От запроса до ответа',
+    heroTitle: ['Как LLM', 'пишет ', 'ответ', ''],
+    heroLead: 'Готовитесь к экзамену или собеседованию? Проследите путь одной фразы через языковую модель, а потом объясните его своими словами.',
+    startBtn: 'Начать урок ↓',
+    continueBtn: 'Продолжить урок ↓',
+    chaptersShort: '8 коротких глав',
+    masteredOf: (n, total) => 'Освоено ' + n + ' из ' + total,
+    signalIn: '«На столе…»',
+    signalOut: '«…лежит книга»',
+    methodsAria: 'Три принципа обучения',
+    methods: [
+      ['Метод Фейнмана', 'Объясните идею человеку без подготовки. Запинка покажет, что стоит разобрать ещё раз.'],
+      ['Извлечение из памяти', 'Сначала ответьте по памяти. Затем откройте разбор и проверьте, что упустили.'],
+      ['Интервальное повторение', 'Со временем детали забываются. Вернитесь к вопросам через несколько дней и попробуйте вспомнить снова.']
+    ],
+    studyTitle: 'Маршрут одного токена',
+    routeAria: 'Главы урока',
+    chapterLabel: 'Глава',
+    chapterIndex: (i, total) => 'Глава ' + i + ' из ' + total,
+    mathAttention: 'Формула attention и что в ней происходит',
+    mathDetail: 'Техническая деталь',
+    recallKicker: 'Проверка по памяти',
+    draftLabel: 'Ваше объяснение · можно также ответить вслух',
+    draftPlaceholder: 'Если бы я объяснял это другу…',
+    revealOpen: 'Показать разбор',
+    revealClose: 'Скрыть разбор',
+    masteredBtn: '✓ Могу объяснить',
+    needsReviewBtn: 'Вернуться к главе',
+    masteredSuffix: ', освоено',
+    reviewSuffix: ', вернуться',
+    prevBtn: '← Назад',
+    nextBtn: 'Дальше →',
+    toReviewBtn: 'К плану повторений ↓',
+    reviewTitle: 'Закрепить в памяти',
+    reviewProgress: (n, total) => 'Отмечено ' + n + ' из ' + total,
+    curveTitle: 'Кривая забывания',
+    curveIntro: 'Без повторения воспоминание обычно слабеет. Вспомните материал через паузу, затем сверьтесь с ответом.',
+    curveAria: 'Условная схема. Без повторений доступность в памяти падает, а в дни повторений временно повышается.',
+    curveStart: 'Старт',
+    legendWith: 'С повторениями',
+    legendWithout: 'Без повторений',
+    curveFootnote: 'Линии схематичны. Форма кривой зависит от материала и человека.',
+    planTitle: 'План на две недели',
+    planIntro: 'Даты отсчитываются от первого занятия. Если готовитесь к конкретной дате, подстройте интервалы под неё.',
+    openReviewBtn: 'Повторить без подсказок →',
+    doneBadge: 'Готово',
+    allDoneNote: 'Все занятия отмечены. Вопросы можно пройти снова.',
+    tentativeNote: 'Даты предварительные до первой отметки.',
+    nextDateNote: (dateStr) => 'Следующая отметка · ' + dateStr,
+    sourcesSummary: 'Источники и рамки урока',
+    sources: [
+      'Метод Фейнмана — учебное руководство University of York, The Feynman Technique.',
+      'Практика извлечения — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Интервалы — Cepeda и соавт., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Кривая забывания — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Архитектура Transformer — Vaswani и соавт., Attention Is All You Need, 2017, arXiv:1706.03762. Выбор токена — Hugging Face, Generation Strategies.'
+    ],
+    sourcesScope: 'Урок разбирает генерацию текста типичной авторегрессионной моделью с Transformer-декодером. При обучении меняются веса модели. В этом уроке веса уже обучены, а модель использует их для генерации. Токены и числа в примерах учебные.',
+    footerBrand: 'Feynman · Учебный блокнот',
+    status: {
+      opening: 'Открываем блокнот…',
+      saving: 'Сохраняем…',
+      saved_host: 'Сохранено в рабочем пространстве',
+      saved_local: 'Сохранено в этом браузере',
+      ready_host: 'Прогресс сохраняется в рабочем пространстве',
+      ready_local: 'Прогресс сохраняется в этом браузере',
+      save_error: 'Не удалось сохранить изменения. Проверьте доступ к хранилищу.',
+      load_error: 'Не удалось открыть хранилище. Урок доступен, изменения действуют до закрытия страницы.'
+    },
+    dialog: {
+      doneCounter: 'Повторение завершено',
+      qCounter: (i, total) => 'Вопрос ' + i + ' из ' + total,
+      doneHeading: 'Вы прошли вопросы по памяти',
+      doneHint: (hits, total) => 'Открыто разборов: ' + hits + ' из ' + total + '. Можете отметить ближайшее занятие.',
+      activeHint: 'Ответьте вслух или про себя, затем сверьтесь с разбором.',
+      close: 'Закрыть',
+      next: 'Следующий вопрос →',
+      finish: 'Завершить',
+      markDone: 'Отметить повторение'
+    },
+    quote: (s) => '«' + s + '»',
+    promptText: 'На столе лежит',
+    tokens: ['книга', 'ключ', 'телефон'],
+    endings: [
+      [' книга', ' в', ' синей', ' обложке', '.'],
+      [' ключ', ' от', ' двери', '.'],
+      [' телефон', ' с', ' чехлом', '.']
+    ],
+    diag: {
+      inputLabel: 'Входная фраза',
+      splitLabel: 'Условное разбиение · знак ␣ показывает пробел',
+      splitChips: ['На', '␣сто', 'ле', '␣леж', 'ит'],
+      idLabel: 'ID в учебном словаре',
+      idChips: ['12', '47', '19', '84', '31'],
+      vecLabel: 'Три координаты для примера · в модели их намного больше',
+      vecFlow: ['ID 47', 'строка 47 таблицы E', '[0,24; −0,13; 0,81]'],
+      vecNote: 'Отдельный позиционный механизм сообщает, где токен находится в последовательности.',
+      blockLabel: 'Один блок · затем следующий блок получает обновлённые векторы',
+      blockFlow: ['Векторы', 'Attention · контекст', 'MLP · преобразование', 'Новые векторы'],
+      qkv: [
+        ['Q · запрос', 'Что ищу?'],
+        ['K · ключ', 'По чему меня найти?'],
+        ['V · значение', 'Что я передам?']
+      ],
+      matrixCorner: 'Внимание к',
+      matrixWords: ['На', 'столе', 'лежит'],
+      yes: 'да',
+      matrixNote: 'Упрощённая карта причинной маски. «Да» означает, что связь разрешена. Вес связи вычисляется отдельно.',
+      probLabel: 'Вероятности · учебный словарь из трёх токенов',
+      logitLabel: 'Сырые оценки трёх кандидатов · шкала от −1 до 3',
+      tempLabel: (v) => 'Температура T = ' + v,
+      demoSelectLabel: 'Первый токен в опыте',
+      demoNext: 'Следующий токен',
+      demoReset: 'Сначала',
+      demoEosDone: 'Выбран служебный токен конца. Он останавливает цикл и не появляется в тексте.',
+      demoEosNext: 'Следующий шаг — служебный токен конца.',
+      demoCount: (n) => 'Токенов ответа добавлено: ' + n,
+      fullLabel: 'Весь путь за один взгляд',
+      fullFlow: ['Текст', 'ID', 'Векторы', 'Трансформер', 'Логиты', 'Выбор токена', 'Текст'],
+      fullNote: 'Выбранный токен возвращается в контекст, и прогноз повторяется до остановки.'
+    },
+    schedule: [
+      { offset: 0, name: 'Сегодня', task: 'Пройти урок и пересказать весь путь' },
+      { offset: 2, name: 'Через 2 дня', task: 'Вспомнить этапы без конспекта' },
+      { offset: 7, name: 'Через 7 дней', task: 'Объяснить внимание и выбор токена' },
+      { offset: 14, name: 'Через 14 дней', task: 'Ответить как на собеседовании' }
+    ],
+    examples: [
+      { title: 'Текст → токены', short: 'Токенизация', input: 'На входе у нас фраза «На столе лежит». Токенизатор делит её на кусочки и даёт каждому номер из словаря.', body: 'Представьте ящик с деталями, где у каждого вида детали есть артикул. Токеном может быть целое слово, часть слова, пробел со словом или знак. У разных токенизаторов разбиение и номера различаются.', math: ['Текст → [12, 47, 19, 84, 31]', 'Каждое число — ID в словаре токенизатора. Соседние номера могут обозначать совершенно разные фрагменты.'], q: 'Почему в пяти словах может оказаться больше пяти токенов?', a: 'Токенизатор режет текст по своему словарю. Слово может распасться на несколько частей, а пробелы и знаки могут входить в токены или выделяться отдельно.' },
+      { title: 'Токены → векторы', short: 'Векторы и позиции', input: 'Номер токена служит ключом к строке таблицы эмбеддингов. Из неё модель берёт вектор, то есть список чисел для вычислений.', body: 'Это похоже на карточку детали с десятками характеристик. Модель учит такие карточки на данных. Ещё ей нужен порядок: позиционные механизмы помогают отличать «кот догнал пса» от «пёс догнал кота».', math: ['xᵢ = E[idᵢ]', 'E — обученная таблица. Её строка под номером idᵢ даёт начальный вектор xᵢ. Позицию можно кодировать отдельно. Например, RoPE учитывает её при преобразовании Q и K в механизме внимания.'], q: 'Что теряется, если модель получает набор токенов без информации об их порядке?', a: 'Теряется различие между перестановками одних и тех же токенов. Положение помогает модели различать, кто кого догнал и какие слова относятся друг к другу.' },
+      { title: 'Слои трансформера', short: 'Трансформер', input: 'Трансформер обновляет векторы во многих слоях. Механизм внимания (attention) собирает информацию из контекста, а небольшая нейросеть (MLP) в каждом слое преобразует получившийся вектор.', body: 'Как редактор, который сначала оглядывается на предыдущие слова, а затем правит заметку к текущему. Вектор для конца фразы накапливает информацию и о столе, и о том, что на нём что-то лежит.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'Так схематично выглядит один pre-norm блок. Norm стабилизирует масштаб, сложение оставляет путь для прежнего представления, а MLP применяется отдельно к каждой позиции.'], q: 'Если MLP работает с каждым токеном отдельно, где вектор получает сведения о других токенах?', a: 'В attention. Он смешивает информацию между позициями, а MLP обрабатывает уже обновлённый вектор на каждой позиции.' },
+      { title: 'Внимание: Q, K и V', short: 'Q, K и V', input: 'Query (Q) — что текущая позиция ищет. Key (K) — по какому признаку другой токен можно найти. Value (V) — какую информацию этот токен передаст.', body: 'Как поиск в библиотеке: запрос сравнивается с карточками каталога, но в итоге вы берёте содержимое книг. Причинная маска позволяет позиции учитывать себя и токены слева. Разные головы внимания могут замечать разные связи.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X — матрица входных векторов, W — обученные матрицы. QKᵀ сравнивает каждый запрос с каждым ключом. √dₖ учитывает размер ключа. Маска M ставит −∞ на будущих позициях. Softmax даёт веса, а умножение на V смешивает содержимое.'], q: 'Почему высокое совпадение Q и K ещё не говорит, какую информацию получит токен?', a: 'Совпадение определяет вес. Информация, которая попадёт в итоговый вектор с этим весом, хранится в V.' },
+      { title: 'Логиты: оценки вариантов', short: 'Логиты', input: 'После последнего слоя выходная проекция превращает вектор последней позиции в оценки для всех токенов словаря. Эти числа называются логитами.', body: 'Как баллы кандидатов до подсчёта долей. Чем выше логит, тем привлекательнее продолжение в данном контексте. Логит может быть отрицательным, а сумма логитов не обязана равняться единице.', math: ['z = hₜ Wₒ', 'hₜ — итоговый вектор последней позиции. У Wₒ по столбцу на каждый токен словаря, поэтому результат z содержит одну оценку на токен. Смещение опущено.'], q: 'Если логит у « книга» равен 2,4, можно ли назвать это вероятностью?', a: 'Нет. Это сырая оценка. Чтобы получить вероятность, нужны также логиты других кандидатов и нормировка, например softmax.' },
+      { title: 'Softmax: от оценок к шансам', short: 'Softmax и выбор', input: 'Softmax превращает логиты в распределение вероятностей. При жадном выборе берётся токен с наибольшей оценкой. При сэмплировании токен выбирается случайно с учётом вероятностей.', body: 'Подвигайте температуру. При низкой температуре сильнее выделяется лидер. При высокой варианты сближаются, а порядок их оценок сохраняется.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ — логит токена, T — температура при сэмплировании. Экспоненты положительны, а деление на их общую сумму даёт вероятности, которые в сумме равны 1.'], q: 'Почему повышение температуры не меняет победителя при жадном выборе?', a: 'Деление всех логитов на одну положительную температуру сохраняет их порядок. Температура перераспределяет шансы при сэмплировании.' },
+      { title: 'Генерация по одному токену', short: 'Цикл генерации', input: 'Выбранный токен добавляется к контексту. Затем модель оценивает следующий токен уже с учётом добавленного. Это называется авторегрессионной генерацией.', body: 'Нажимайте «Следующий токен» и посмотрите, как « книга» меняет варианты продолжения. Демонстрация использует заранее заданные учебные варианты, чтобы было видно, что происходит на каждом шаге.', math: ['P(y₁, …, yₙ | x) = ∏ᵢ P(yᵢ | x, y₁, …, yᵢ₋₁)', 'Вероятность последовательности раскладывается на вероятности отдельных шагов. Каждый множитель зависит от исходного запроса x и уже выбранных токенов.'], q: 'Почему после « книга» и « ключ» вероятности следующего токена будут разными?', a: 'Модель оценивает продолжение по текущему контексту. Добавленные токены различаются, значит и контексты различаются.' },
+      { title: 'Токены → готовый текст', short: 'Декодирование', input: 'Декодер токенизатора переводит выбранные ID обратно в текст. Приложение может показывать фрагменты по мере появления или дождаться целого ответа.', body: 'Цикл останавливается, например, на специальном токене конца или при достижении лимита. Правдоподобное продолжение может содержать ошибку: прогноз токена сам по себе не проверяет факты.', math: ['ID ответа → декодирование → строка', 'Границы токенов могут попадать внутрь слова или символа. Потоковый вывод может буферизовать фрагменты, пока из них нельзя собрать корректный текст.'], q: 'За минуту объясните весь путь от фразы «На столе лежит» до ответа. Что модель добавляет на каждом шаге?', a: 'Текст разбивается на токены и становится списком ID. ID превращаются в векторы с учётом порядка. Слои трансформера учитывают контекст, затем выходная проекция даёт логиты. Стратегия декодирования выбирает один токен, добавляет его к контексту и повторяет цикл. Выбранные ID превращаются обратно в текст.' }
+    ]
+  }
+};
+
+let lang = 'en';
+let hostLangLocked = false;
+let state = { chapter: 0, drafts: {}, ratings: {}, anchor: null, reviews: {} };
+let current = 0;
+let ready = false;
+let reviewOrder = [];
+let reviewIndex = 0;
+let reviewHits = 0;
+let shown = false;
+let revision = 0;
+let saveQueue = Promise.resolve();
+let draftTimer;
+let statusKey = 'opening';
+let statusFailed = false;
+let demoTemp = '1';
+let demoTokenIndex = 0;
+let demoStep = 0;
+
+const chapterList = byId('chapters');
+const chapterSelect = byId('chapter-select');
+const dialog = byId('review-dialog');
+const statusEl = byId('save-status');
+const diagram = byId('diagram');
+const langButtons = Array.from(document.querySelectorAll('#lang-switch button[data-lang]'));
+
+function t() {
+  return I18N[lang] || I18N.en;
+}
+function dateFormat() {
+  return new Intl.DateTimeFormat(lang, { day: 'numeric', month: 'short' });
+}
+function numberFormat() {
+  return new Intl.NumberFormat(lang, { maximumFractionDigits: 1 });
+}
+function normalizeLang(raw) {
+  if (typeof raw !== 'string') return null;
+  const code = raw.trim().toLowerCase().slice(0, 2);
+  return SUPPORTED_LANGS.includes(code) ? code : null;
+}
+function el(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function button(text, className = 'button') {
+  const node = el('button', text, className);
+  node.type = 'button';
+  return node;
+}
+function dayKey(date = new Date()) {
+  return [date.getFullYear(), String(date.getMonth() + 1).padStart(2, '0'), String(date.getDate()).padStart(2, '0')].join('-');
+}
+function dateAt(key, offset) {
+  const [year, month, day] = key.split('-').map(Number);
+  return new Date(year, month - 1, day + offset, 12);
+}
+function setStatus(key, failed = false) {
+  statusKey = key;
+  statusFailed = failed;
+  statusEl.textContent = t().status[key] || '';
+  statusEl.classList.toggle('error', failed);
+}
+function persist() {
+  clearTimeout(draftTimer);
+  draftTimer = undefined;
+  if (!ready) return;
+  const snapshot = { ...state, version: 1, drafts: { ...state.drafts }, ratings: { ...state.ratings }, reviews: { ...state.reviews } };
+  const id = ++revision;
+  setStatus('saving');
+  saveQueue = saveQueue.then(async () => {
+    try {
+      if (window.projectData) await window.projectData.save(snapshot);
+      else localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      if (id === revision) setStatus(window.projectData ? 'saved_host' : 'saved_local');
+    } catch {
+      if (id === revision) setStatus('save_error', true);
+    }
+  });
+}
+function applyStaticText() {
+  const copy = t();
+  document.documentElement.lang = lang;
+  document.title = copy.title;
+  byId('top-nav').setAttribute('aria-label', copy.navAria);
+  byId('nav-study').textContent = copy.navStudy;
+  byId('nav-review').textContent = copy.navReview;
+  byId('lang-switch').setAttribute('aria-label', copy.langAria);
+  langButtons.forEach((btn) => btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang)));
+  byId('hero-kicker').textContent = copy.heroKicker;
+  const [line1, beforeEm, emText, afterEm] = copy.heroTitle;
+  const h1 = byId('main-title');
+  h1.replaceChildren(
+    document.createTextNode(line1),
+    el('br'),
+    document.createTextNode(beforeEm),
+    el('em', emText),
+    document.createTextNode(afterEm)
+  );
+  byId('hero-lead').textContent = copy.heroLead;
+  byId('signal-in').textContent = copy.signalIn;
+  byId('signal-out').textContent = copy.signalOut;
+  byId('methods-section').setAttribute('aria-label', copy.methodsAria);
+  copy.methods.forEach(([title, desc], i) => {
+    byId('m' + (i + 1) + '-title').textContent = title;
+    byId('m' + (i + 1) + '-desc').textContent = desc;
+  });
+  byId('study-title').textContent = copy.studyTitle;
+  byId('route-nav').setAttribute('aria-label', copy.routeAria);
+  byId('chapter-select-label').textContent = copy.chapterLabel;
+  byId('recall-kicker').textContent = copy.recallKicker;
+  byId('draft-label').textContent = copy.draftLabel;
+  byId('draft').placeholder = copy.draftPlaceholder;
+  byId('mastered').textContent = copy.masteredBtn;
+  byId('needs-review').textContent = copy.needsReviewBtn;
+  byId('previous').textContent = copy.prevBtn;
+  byId('review-title').textContent = copy.reviewTitle;
+  byId('curve-title').textContent = copy.curveTitle;
+  byId('curve-intro').textContent = copy.curveIntro;
+  byId('curve').setAttribute('aria-label', copy.curveAria);
+  byId('legend-with').textContent = copy.legendWith;
+  byId('legend-without').textContent = copy.legendWithout;
+  byId('curve-footnote').textContent = copy.curveFootnote;
+  byId('plan-title').textContent = copy.planTitle;
+  byId('plan-intro').textContent = copy.planIntro;
+  byId('open-review').textContent = copy.openReviewBtn;
+  byId('sources-summary').textContent = copy.sourcesSummary;
+  const srcList = byId('sources-list');
+  srcList.replaceChildren(...copy.sources.map((item) => el('li', item)));
+  byId('sources-scope').textContent = copy.sourcesScope;
+  byId('footer-brand').textContent = copy.footerBrand;
+  byId('review-close').textContent = copy.dialog.close;
+  byId('review-done').textContent = copy.dialog.markDone;
+  setStatus(statusKey, statusFailed);
+}
+function flow(labels, chips = false) {
+  const row = el('div', undefined, 'flow');
+  labels.forEach((label, index) => {
+    if (index && !chips) {
+      const arrow = el('span', '→', 'arrow');
+      arrow.setAttribute('aria-hidden', 'true');
+      row.append(arrow);
+    }
+    row.append(el('span', label, chips ? 'chip' : 'flow-box'));
+  });
+  return row;
+}
+function tokenizeDiagram() {
+  const copy = t();
+  diagram.append(el('p', copy.diag.inputLabel, 'vlabel'), el('p', copy.quote(copy.promptText), 'sentence'));
+  diagram.append(el('p', copy.diag.splitLabel, 'vlabel'), flow(copy.diag.splitChips, true));
+  diagram.append(el('p', copy.diag.idLabel, 'vlabel'), flow(copy.diag.idChips, true));
+}
+function attentionDiagram() {
+  const copy = t();
+  const terms = el('div', undefined, 'cols');
+  copy.diag.qkv.forEach(([name, text]) => {
+    const term = el('div', undefined, 'term');
+    term.append(el('b', name), el('span', text));
+    terms.append(term);
+  });
+  const tableWrap = el('div', undefined, 'matrix-wrap');
+  const table = el('table', undefined, 'matrix');
+  const head = table.createTHead().insertRow();
+  [copy.diag.matrixCorner, ...copy.diag.matrixWords].forEach((word) => {
+    const header = el('th', word);
+    header.scope = 'col';
+    head.append(header);
+  });
+  const body = table.createTBody();
+  copy.diag.matrixWords.forEach((word, index) => {
+    const row = body.insertRow();
+    const header = el('th', word);
+    header.scope = 'row';
+    row.append(header);
+    for (let col = 0; col < copy.diag.matrixWords.length; col++) {
+      row.append(el('td', col <= index ? copy.diag.yes : '—', col <= index ? 'yes' : 'no'));
+    }
+  });
+  tableWrap.append(table);
+  diagram.append(terms, tableWrap, el('p', copy.diag.matrixNote, 'note'));
+}
+function scoreDiagram(probabilities) {
+  const copy = t();
+  const nf = numberFormat();
+  const bars = el('div', undefined, 'bar-list');
+  const entries = copy.tokens.map((token) => {
+    const meter = el('div', undefined, 'meter');
+    meter.setAttribute('aria-hidden', 'true');
+    const fill = el('i');
+    meter.append(fill);
+    const value = el('span', undefined, 'value');
+    const row = el('div', undefined, 'bar-row');
+    row.append(el('span', copy.quote(token)), meter, value);
+    bars.append(row);
+    return { fill, value };
+  });
+  diagram.append(el('p', probabilities ? copy.diag.probLabel : copy.diag.logitLabel, 'vlabel'), bars);
+  if (!probabilities) {
+    entries.forEach(({ fill, value }, i) => {
+      fill.style.width = ((logits[i] + 1) / 4 * 100) + '%';
+      value.textContent = nf.format(logits[i]);
+    });
+    return;
+  }
+  const label = el('label', undefined, 'slider-label');
+  label.htmlFor = 'temperature';
+  const slider = el('input');
+  slider.type = 'range';
+  slider.id = 'temperature';
+  slider.min = '.2';
+  slider.max = '3';
+  slider.step = '.1';
+  slider.value = demoTemp;
+  function paint() {
+    demoTemp = slider.value;
+    const temperature = Number(slider.value);
+    label.textContent = copy.diag.tempLabel(nf.format(temperature));
+    const weights = logits.map((logit) => Math.exp((logit - Math.max(...logits)) / temperature));
+    const sum = weights.reduce((total, weight) => total + weight, 0);
+    entries.forEach(({ fill, value }, i) => {
+      const percent = weights[i] / sum * 100;
+      fill.style.width = percent + '%';
+      value.textContent = nf.format(percent) + '%';
+    });
+  }
+  slider.addEventListener('input', paint);
+  diagram.append(label, slider);
+  paint();
+}
+function generationDiagram() {
+  const copy = t();
+  const select = el('select');
+  select.id = 'demo-token';
+  copy.tokens.forEach((token, i) => {
+    const option = el('option', token);
+    option.value = String(i);
+    select.append(option);
+  });
+  select.value = String(demoTokenIndex);
+  const label = el('label', copy.diag.demoSelectLabel, 'slider-label');
+  label.htmlFor = select.id;
+  const sentence = el('p', undefined, 'sentence');
+  sentence.setAttribute('aria-live', 'polite');
+  const hint = el('p', undefined, 'note');
+  const next = button(copy.diag.demoNext, 'button primary');
+  const reset = button(copy.diag.demoReset);
+  const controls = el('div', undefined, 'demo-actions');
+  controls.append(next, reset);
+  function paint() {
+    const continuation = copy.endings[demoTokenIndex] || copy.endings[0];
+    if (demoStep > continuation.length + 1) demoStep = continuation.length + 1;
+    sentence.replaceChildren(document.createTextNode(copy.promptText), el('strong', continuation.slice(0, demoStep).join('')));
+    hint.textContent = demoStep === continuation.length + 1 ? copy.diag.demoEosDone
+      : demoStep === continuation.length ? copy.diag.demoEosNext
+      : copy.diag.demoCount(demoStep);
+    next.disabled = demoStep > continuation.length;
+  }
+  next.addEventListener('click', () => { demoStep++; paint(); });
+  reset.addEventListener('click', () => { demoStep = 0; paint(); next.focus(); });
+  select.addEventListener('change', () => { demoTokenIndex = Number(select.value); demoStep = 0; paint(); });
+  diagram.append(sentence, label, select, controls, hint);
+  paint();
+}
+function renderDiagram(index) {
+  const copy = t();
+  diagram.replaceChildren();
+  switch (index) {
+    case 0: tokenizeDiagram(); break;
+    case 1:
+      diagram.append(el('p', copy.diag.vecLabel, 'vlabel'),
+        flow(copy.diag.vecFlow),
+        el('p', copy.diag.vecNote, 'note'));
+      break;
+    case 2:
+      diagram.append(el('p', copy.diag.blockLabel, 'vlabel'),
+        flow(copy.diag.blockFlow));
+      break;
+    case 3: attentionDiagram(); break;
+    case 4: scoreDiagram(false); break;
+    case 5: scoreDiagram(true); break;
+    case 6: generationDiagram(); break;
+    case 7:
+      diagram.append(el('p', copy.diag.fullLabel, 'vlabel'),
+        flow(copy.diag.fullFlow),
+        el('p', copy.diag.fullNote, 'note'));
+      break;
+  }
+}
+function buildRoute() {
+  const copy = t();
+  chapterList.replaceChildren();
+  chapterSelect.replaceChildren();
+  copy.examples.forEach(({ short }, index) => {
+    const item = el('li');
+    const routeButton = button(undefined, '');
+    routeButton.append(el('span', String(index + 1).padStart(2, '0'), 'num'), el('span', short), el('span', '', 'mark'));
+    routeButton.addEventListener('click', () => go(index, true));
+    item.append(routeButton);
+    chapterList.append(item);
+    const option = el('option', (index + 1) + '. ' + short);
+    option.value = String(index);
+    chapterSelect.append(option);
+  });
+  chapterSelect.value = String(current);
+}
+function renderProgress() {
+  const copy = t();
+  let total = 0;
+  copy.examples.forEach(({ short }, index) => {
+    const routeButton = chapterList.children[index]?.firstElementChild;
+    if (!routeButton) return;
+    const mark = routeButton.lastElementChild;
+    const mastered = state.ratings[index] === 'mastered';
+    const review = state.ratings[index] === 'review';
+    total += Number(mastered);
+    if (current === index) routeButton.setAttribute('aria-current', 'step');
+    else routeButton.removeAttribute('aria-current');
+    mark.textContent = mastered ? '✓' : review ? '↶' : '';
+    mark.className = mastered ? 'mastered' : review ? 'review' : 'mark';
+    mark.setAttribute('aria-hidden', 'true');
+    routeButton.setAttribute('aria-label', short + (mastered ? copy.masteredSuffix : review ? copy.reviewSuffix : ''));
+  });
+  byId('progress').textContent = copy.masteredOf(total, copy.examples.length);
+  byId('hero-status').textContent = total ? copy.masteredOf(total, copy.examples.length) : copy.chaptersShort;
+  byId('start').textContent = current > 0 || total ? copy.continueBtn : copy.startBtn;
+  byId('mastered').setAttribute('aria-pressed', String(state.ratings[current] === 'mastered'));
+  byId('needs-review').setAttribute('aria-pressed', String(state.ratings[current] === 'review'));
+}
+function setReveal(open) {
+  const copy = t();
+  byId('answer').hidden = !open;
+  byId('assess').hidden = !open;
+  byId('reveal').setAttribute('aria-expanded', String(open));
+  byId('reveal').textContent = open ? copy.revealClose : copy.revealOpen;
+}
+function showLesson(index, preserveReveal = false) {
+  const copy = t();
+  current = index;
+  const data = copy.examples[index];
+  const wasOpen = preserveReveal && !byId('answer').hidden;
+  const wasMathOpen = preserveReveal && byId('math').open;
+  byId('lesson-index').textContent = copy.chapterIndex(index + 1, copy.examples.length);
+  byId('lesson-title').textContent = data.title;
+  byId('lesson-intro').textContent = data.input;
+  byId('lesson-body').textContent = data.body;
+  renderDiagram(index);
+  byId('math').open = wasMathOpen;
+  byId('math-label').textContent = index === 3 ? copy.mathAttention : copy.mathDetail;
+  const mathBody = byId('math-body');
+  mathBody.replaceChildren(el('code', data.math[0], 'formula'), el('p', data.math[1]));
+  byId('question').textContent = data.q;
+  if (!preserveReveal) {
+    byId('draft').value = typeof state.drafts[index] === 'string' ? state.drafts[index] : '';
+  }
+  byId('answer').textContent = data.a;
+  setReveal(wasOpen);
+  chapterSelect.value = String(index);
+  byId('previous').disabled = index === 0;
+  byId('next').textContent = index === copy.examples.length - 1 ? copy.toReviewBtn : copy.nextBtn;
+  renderProgress();
+}
+function go(index, focus) {
+  if (!t().examples[index]) return;
+  state.chapter = index;
+  showLesson(index);
+  if (focus) byId('lesson-title').focus();
+  persist();
+}
+function renderSchedule() {
+  const copy = t();
+  const df = dateFormat();
+  const anchor = state.anchor ?? dayKey();
+  const host = byId('checkpoints');
+  const old = Array.from(host.querySelectorAll('input')).indexOf(document.activeElement);
+  host.replaceChildren();
+  let total = 0;
+  let upcoming = null;
+  copy.schedule.forEach(({ name, task, offset }, index) => {
+    const date = dateAt(anchor, offset);
+    const done = Boolean(state.reviews[index]);
+    total += Number(done);
+    if (!done && upcoming === null) upcoming = index;
+    const row = el('label', undefined, 'checkpoint');
+    const box = el('input');
+    box.type = 'checkbox';
+    box.checked = done;
+    box.addEventListener('change', () => {
+      if (box.checked) finishCheckpoint(index);
+      else { delete state.reviews[index]; renderSchedule(); persist(); }
+    });
+    const text = el('span');
+    text.append(el('b', name), el('small', task));
+    const time = el('time', done ? copy.doneBadge : df.format(date));
+    time.dateTime = dayKey(date);
+    row.append(box, text, time);
+    host.append(row);
+  });
+  if (old >= 0) host.children[old]?.querySelector('input').focus({ preventScroll: true });
+  byId('review-progress').textContent = copy.reviewProgress(total, copy.schedule.length);
+  byId('next-date').textContent = upcoming === null ? copy.allDoneNote
+    : !state.anchor ? copy.tentativeNote
+    : copy.nextDateNote(df.format(dateAt(anchor, copy.schedule[upcoming].offset)));
+}
+function finishCheckpoint(index) {
+  state.anchor ??= dayKey();
+  state.reviews[index] = dayKey();
+  renderSchedule();
+  persist();
+}
+function drawCurve() {
+  const copy = t();
+  const canvas = byId('curve');
+  const ctx = canvas.getContext('2d');
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!ctx || width < 50 || !height) return;
+  const ratio = Math.min(devicePixelRatio || 1, 3);
+  canvas.width = Math.round(width * ratio);
+  canvas.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const css = getComputedStyle(document.documentElement);
+  const chartLeft = 18, chartRight = width - 18, chartTop = 15, chartBottom = height - 31;
+  const x = (day) => chartLeft + day / 14 * (chartRight - chartLeft);
+  const y = (value) => chartTop + (1 - value) * (chartBottom - chartTop);
+  ctx.strokeStyle = css.getPropertyValue('--line').trim();
+  ctx.lineWidth = 1;
+  for (const value of [.1, .35, .6, .85]) {
+    ctx.beginPath(); ctx.moveTo(chartLeft, y(value)); ctx.lineTo(chartRight, y(value)); ctx.stroke();
+  }
+  ctx.font = '11px system-ui';
+  ctx.textAlign = 'center';
+  ctx.fillStyle = css.getPropertyValue('--muted').trim();
+  for (const { offset } of copy.schedule) {
+    ctx.beginPath(); ctx.moveTo(x(offset), chartTop); ctx.lineTo(x(offset), chartBottom); ctx.stroke();
+    ctx.fillText(offset === 0 ? copy.curveStart : '+' + offset, x(offset) + (offset === 0 ? 2 : 0), height - 12);
+  }
+  ctx.beginPath();
+  ctx.setLineDash([5, 5]);
+  ctx.strokeStyle = css.getPropertyValue('--muted').trim();
+  for (let step = 0; step <= 140; step++) {
+    const day = step / 10;
+    const value = .13 + .77 * Math.exp(-day / 3.2);
+    if (step === 0) ctx.moveTo(x(day), y(value)); else ctx.lineTo(x(day), y(value));
+  }
+  ctx.stroke();
+  ctx.setLineDash([]);
+  ctx.beginPath();
+  ctx.strokeStyle = css.getPropertyValue('--purple').trim();
+  ctx.lineWidth = 2.4;
+  for (let i = 0; i < copy.schedule.length; i++) {
+    const start = copy.schedule[i].offset;
+    const end = copy.schedule[i + 1]?.offset ?? start;
+    const peak = i ? .91 + .018 * i : .9;
+    if (i === 0) ctx.moveTo(x(start), y(peak)); else ctx.lineTo(x(start), y(peak));
+    for (let day = start + .1; day < end; day += .1) {
+      ctx.lineTo(x(day), y(.29 + (peak - .29) * Math.exp(-(day - start) / (3.4 + i * 4))));
+    }
+  }
+  ctx.stroke();
+  ctx.fillStyle = css.getPropertyValue('--purple').trim();
+  copy.schedule.forEach(({ offset }, i) => {
+    ctx.beginPath(); ctx.arc(x(offset), y(i ? .91 + .018 * i : .9), 3.5, 0, Math.PI * 2); ctx.fill();
+  });
+}
+function setReviewReveal(open) {
+  const copy = t();
+  shown = open;
+  byId('review-answer').hidden = !open;
+  byId('review-reveal').textContent = open ? copy.revealClose : copy.revealOpen;
+  byId('review-reveal').setAttribute('aria-expanded', String(open));
+}
+function showReviewQuestion(keepReveal = false) {
+  const copy = t();
+  const finished = reviewIndex >= reviewOrder.length;
+  const entry = copy.examples[reviewOrder[reviewIndex]];
+  byId('review-counter').textContent = finished ? copy.dialog.doneCounter : copy.dialog.qCounter(reviewIndex + 1, reviewOrder.length);
+  byId('review-question').textContent = finished ? copy.dialog.doneHeading : entry.q;
+  byId('review-hint').textContent = finished
+    ? copy.dialog.doneHint(reviewHits, reviewOrder.length)
+    : copy.dialog.activeHint;
+  byId('review-answer').textContent = finished ? '' : entry.a;
+  setReviewReveal(keepReveal && !finished ? shown : false);
+  byId('review-reveal').hidden = finished;
+  byId('review-next').hidden = finished;
+  byId('review-next').textContent = reviewIndex === reviewOrder.length - 1 ? copy.dialog.finish : copy.dialog.next;
+  byId('review-done').hidden = !finished || copy.schedule.every((_, index) => state.reviews[index]);
+  if (dialog.open && !keepReveal) byId('review-question').focus();
+}
+function setLang(nextLang, shouldPersist = false) {
+  const normalized = normalizeLang(nextLang);
+  if (!normalized) return;
+  lang = normalized;
+  applyStaticText();
+  buildRoute();
+  showLesson(current, true);
+  renderSchedule();
+  drawCurve();
+  if (dialog.open) showReviewQuestion(true);
+  if (shouldPersist) {
+    state.lang = lang;
+    persist();
+  }
+}
+function applyHostTheme(theme) {
+  if (theme !== 'light' && theme !== 'dark') return;
+  document.documentElement.dataset.theme = theme;
+  drawCurve();
+}
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return;
+  if (e.data?.channel === 'airoppean-host-theme') {
+    if (e.data.theme === 'light' || e.data.theme === 'dark') {
+      applyHostTheme(e.data.theme);
+    }
+    const hostLang = normalizeLang(e.data.lang);
+    if (hostLang) {
+      hostLangLocked = true;
+      setLang(hostLang, false);
+    }
+  }
+});
+async function load() {
+  try {
+    const saved = window.projectData ? await window.projectData.read() : JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (saved !== null) {
+      if (saved.version != null && saved.version !== 1) throw new Error('Unsupported version');
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved)) throw new Error('Invalid data');
+      state = { ...state, ...saved };
+      for (const key of ['drafts', 'ratings', 'reviews']) {
+        if (!state[key] || typeof state[key] !== 'object' || Array.isArray(state[key])) throw new Error('Invalid data');
+      }
+      if (!/^\d{4}-\d{2}-\d{2}$/.test(state.anchor ?? '')) state.anchor = null;
+      if (!hostLangLocked) {
+        const savedLang = normalizeLang(state.lang);
+        if (savedLang) lang = savedLang;
+      }
+    }
+    const savedChapter = Number.isInteger(state.chapter) && t().examples[state.chapter] ? state.chapter : 0;
+    applyStaticText();
+    buildRoute();
+    if (!ready) showLesson(savedChapter);
+    setStatus(window.projectData ? 'ready_host' : 'ready_local');
+  } catch {
+    state = { chapter: 0, drafts: {}, ratings: {}, anchor: null, reviews: {} };
+    setStatus('load_error', true);
+    applyStaticText();
+    buildRoute();
+    showLesson(0);
+    renderSchedule();
+    drawCurve();
+    return;
+  }
+  ready = true;
+  renderSchedule();
+  drawCurve();
+}
+applyStaticText();
+buildRoute();
+showLesson(0);
+renderSchedule();
+langButtons.forEach((btn) => {
+  btn.addEventListener('click', () => setLang(btn.dataset.lang, true));
+});
+byId('draft').addEventListener('input', (event) => {
+  state.drafts[current] = event.target.value;
+  clearTimeout(draftTimer);
+  draftTimer = setTimeout(persist, 300);
+});
+byId('draft').addEventListener('blur', () => {
+  if (draftTimer !== undefined) persist();
+});
+window.addEventListener('pagehide', () => {
+  if (draftTimer !== undefined && ready && !window.projectData) {
+    try { localStorage.setItem(storageKey, JSON.stringify({ ...state, version: 1 })); } catch {}
+  }
+});
+chapterSelect.addEventListener('change', (event) => go(Number(event.target.value), true));
+byId('reveal').addEventListener('click', () => setReveal(byId('answer').hidden));
+byId('previous').addEventListener('click', () => go(current - 1, true));
+byId('next').addEventListener('click', () => {
+  if (current + 1 < t().examples.length) go(current + 1, true);
+  else byId('review-title').focus();
+});
+byId('mastered').addEventListener('click', () => { state.ratings[current] = 'mastered'; renderProgress(); persist(); });
+byId('needs-review').addEventListener('click', () => { state.ratings[current] = 'review'; renderProgress(); persist(); });
+byId('open-review').addEventListener('click', () => {
+  reviewOrder = t().examples.map((_, index) => index).sort((a, b) => Number(state.ratings[b] === 'review') - Number(state.ratings[a] === 'review'));
+  reviewIndex = 0;
+  reviewHits = 0;
+  showReviewQuestion();
+  dialog.showModal();
+  byId('review-question').focus();
+});
+byId('review-close').addEventListener('click', () => dialog.close());
+const revealedQuestions = new Set();
+dialog.addEventListener('close', () => revealedQuestions.clear());
+byId('review-reveal').addEventListener('click', () => {
+  if (!shown && !revealedQuestions.has(reviewIndex)) {
+    revealedQuestions.add(reviewIndex);
+    reviewHits++;
+  }
+  setReviewReveal(!shown);
+});
+byId('review-next').addEventListener('click', () => { reviewIndex++; showReviewQuestion(); });
+byId('review-done').addEventListener('click', () => {
+  const index = t().schedule.findIndex((_, next) => !state.reviews[next]);
+  if (index >= 0) finishCheckpoint(index);
+  dialog.close();
+});
+new ResizeObserver(drawCurve).observe(byId('curve'));
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawCurve);
+load().finally(() => {
+  byId('study').inert = false;
+  byId('review').inert = false;
+});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "longer-and-better",
+  "name": "Longer & Better",
+  "icon": "heart",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

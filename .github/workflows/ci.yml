@@ -90,7 +90,7 @@ jobs:
           cmp index.html "$response_file"
 
           curl --fail --silent --show-error http://127.0.0.1:8081/api/health | grep -Fq '"status":"ok"'
-          curl --fail --silent --show-error http://127.0.0.1:8081/api/examples | grep -Fq '"slug":"week"'
+          curl --fail --silent --show-error http://127.0.0.1:8081/api/examples | grep -Fq '"slug":"atlas-of-small-wins"'
           curl --fail --silent --show-error \
             -H 'Accept: application/json, text/event-stream' \
             -H 'Content-Type: application/json' \

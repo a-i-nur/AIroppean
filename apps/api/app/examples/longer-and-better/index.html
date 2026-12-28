@@ -1,0 +1,1434 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Longer &amp; Better — Habits &amp; Life Satisfaction</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f7f5ea;
+  --paper: #fffdf6;
+  --ink: #232b1d;
+  --muted: #565e49;
+  --line: #dedfd0;
+  --olive: #475b36;
+  --olive-wash: #e8edda;
+  --rose: #984838;
+  --rose-wash: #f7e5d7;
+  --dark: #252f22;
+  --dark-ink: #fbf8e9;
+  --dark-muted: #e2e4ce;
+  --accent: #ddea9a;
+  --warning: #8c4a26;
+  --serif: Georgia, 'Times New Roman', serif;
+  font: 16px/1.49 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #161c15;
+    --paper: #212a1f;
+    --ink: #f6f2e3;
+    --muted: #c4cbb6;
+    --line: #414b38;
+    --olive: #d6e996;
+    --olive-wash: #35412c;
+    --rose: #f4bcaa;
+    --rose-wash: #493328;
+    --dark: #252f22;
+    --warning: #ffcd99;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #161c15;
+  --paper: #212a1f;
+  --ink: #f6f2e3;
+  --muted: #c4cbb6;
+  --line: #414b38;
+  --olive: #d6e996;
+  --olive-wash: #35412c;
+  --rose: #f4bcaa;
+  --rose-wash: #493328;
+  --dark: #252f22;
+  --warning: #ffcd99;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink) }
+a, button { color: inherit }
+button, textarea, select { font: inherit }
+button, select { cursor: pointer }
+button:disabled, select:disabled { cursor: default; opacity: .53 }
+:focus-visible { outline: 3px solid var(--rose); outline-offset: 3px }
+[hidden] { display: none !important }
+h1, h2, h3, p { margin: 0 }
+.shell { width: min(1240px, 100%); margin: auto; padding: 0 clamp(14px, 4vw, 48px) 30px }
+.top { min-height: 65px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 14px; padding-block: 8px }
+.brand { align-items: center; display: flex; gap: 8px; font-size: .79rem; letter-spacing: .08em; font-weight: 850; text-transform: uppercase; min-width: 0 }
+.brand-icon { display: grid; place-items: center; flex-shrink: 0; width: 30px; height: 30px; background: var(--olive-wash); border: 1px solid var(--line); color: var(--olive); border-radius: 50%; font-size: 1.05rem }
+.top nav { display: flex; flex-wrap: wrap; justify-content: flex-end; column-gap: clamp(8px, 2.5vw, 22px); row-gap: 0; align-items: center; font-weight: 750; font-size: .77rem; margin-left: auto }
+.top nav a { display: flex; align-items: center; min-height: 44px; text-decoration: none; color: var(--muted) }
+.top nav a:hover { color: var(--olive) }
+.lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 3px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper); flex-shrink: 0 }
+.lang-switch button { min-width: 28px; min-height: 28px; padding: 3px 6px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: .7rem; font-weight: 780; letter-spacing: .04em; line-height: 1 }
+.lang-switch button:hover { color: var(--olive); background: var(--olive-wash) }
+.lang-switch button[aria-pressed="true"] { background: var(--olive-wash); color: var(--olive) }
+.hero { position: relative; overflow: hidden; isolation: isolate; display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); align-items: center; border-radius: 23px; border: 1px solid #596447; background: var(--dark); color: var(--dark-ink) }
+.hero-copy { z-index: 1; padding: clamp(25px, 4.7vw, 54px); padding-right: 12px; min-width: 0 }
+.kicker { font: 800 .7rem/1.3 system-ui; letter-spacing: .1em; text-transform: uppercase; color: var(--olive) }
+.hero .kicker { color: #dce8a6 }
+h1 { margin-top: 9px; font: normal clamp(2.45rem, 7.2vw, 6.05rem)/.88 var(--serif); letter-spacing: -.065em; overflow-wrap: break-word }
+h1 em { font-weight: 400; color: #ddea9a }
+.hero p { max-width: 46ch; color: var(--dark-muted); margin: 17px 0 18px; font-size: clamp(.88rem, 1.6vw, 1.03rem) }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; gap: 6px; border: 1px solid var(--line); border-radius: 9px; background: var(--paper); color: var(--ink); padding: 8px 13px; font-size: .82rem; font-weight: 780; text-decoration: none; text-align: center }
+.button:hover:not(:disabled) { border-color: var(--olive); background: var(--olive-wash) }
+.hero .button, .button.primary { border-color: transparent; background: var(--accent); color: #263217 }
+.hero .button:hover, .button.primary:hover:not(:disabled) { background: #e9f4b6 }
+.art { align-self: stretch; position: relative; min-height: 260px; margin: 9px 9px 9px 0; overflow: hidden; isolation: isolate; border-radius: 16px; background: linear-gradient(150deg,#2c3b28,#35442b 65%,#243122) }
+.art::after { content: ''; position: absolute; z-index: 2; inset: 0; pointer-events: none; background: radial-gradient(circle,#f9f9e740 .7px, transparent .85px) 0 0/5px 5px; mask-image: radial-gradient(ellipse at 60% 65%, black 2%, transparent 76%); opacity: .45 }
+.sun-ring { position: absolute; inset: 50% auto auto 56%; width: 59%; aspect-ratio: 1; transform: translate(-50%, -50%); border: 1px solid #e8eb9e70; border-radius: 50% }
+.sun-ring:nth-child(2) { width: 68%; border-style: dashed; opacity: .65 }
+.sun-ring:nth-child(3) { width: 79%; opacity: .33 }
+.sun { position: absolute; top: 50%; left: 56%; width: 50%; aspect-ratio: 1; transform: translate(-50%, -52%); border: 1px solid #deefa655; border-radius: 50%; background: radial-gradient(at 34% 25%, #f5f4b3, #d6e77e 67%, #8ba455); box-shadow: 0 0 60px #d6e98b45 }
+.hill { position: absolute; width: 115%; height: 59%; border-radius: 50% 50% 0 0; border-top: 1px solid #e4ecab8a; transform: rotate(-17deg); left: -9%; top: 56%; background: repeating-radial-gradient(ellipse at 50% 100%, #d2e99934 0 1px, transparent 2px 19px),linear-gradient(135deg,#799b5e,#344c36 65%) }
+.hill.front { left: 22%; top: 70%; transform: rotate(-11deg); border-color: #fae5cead; background: repeating-radial-gradient(ellipse at 54% 130%, #ffe1c844 0 1px, transparent 2px 15px),linear-gradient(145deg,#c7795f,#7b5140 73%) }
+.art-cross { position: absolute; top: 23%; left: 16%; color: #ebf4cc; font-size: 2rem; line-height: 1 }
+.art-cross + .art-cross { top: 20%; left: 84%; font-size: 1.15rem; color: #ffd2b8 }
+.card { background: var(--paper); border: 1px solid var(--line); border-radius: 15px; min-width: 0 }
+.check-section, .lower { margin-top: 24px }
+.section-head { display: flex; justify-content: space-between; align-items: end; gap: 12px; margin-bottom: 11px }
+h2 { font: normal clamp(1.7rem, 3.5vw, 2.6rem)/1.02 var(--serif); letter-spacing: -.048em }
+.section-head p, .sub { margin-top: 5px; color: var(--muted); font-size: .82rem }
+#total { flex-shrink: 0; font-size: .78rem; color: var(--muted); font-weight: 700 }
+.check-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; align-items: start }
+.track { --track-color: var(--olive); --track-wash: var(--olive-wash) }
+.track.well { --track-color: var(--rose); --track-wash: var(--rose-wash) }
+.track-head { padding: clamp(13px, 2vw, 18px); background: var(--track-wash); border-radius: 14px 14px 0 0; border-bottom: 1px solid var(--line) }
+.track-head h3 { font: normal clamp(1.38rem, 2.5vw, 1.85rem)/1 var(--serif); letter-spacing: -.032em }
+.track-headline { display: flex; justify-content: space-between; gap: 8px; align-items: center }
+.track-count { color: var(--track-color); font-size: .87rem; font-weight: 850; font-variant-numeric: tabular-nums }
+.progress-segments { display: flex; gap: 4px; margin-top: 10px }
+.progress-segments i { flex: 1; height: 5px; background: var(--paper); border-radius: 6px; border: 1px solid var(--line) }
+.progress-segments .filled { background: var(--track-color); border-color: var(--track-color) }
+.checklist { list-style: none; margin: 0; padding: 3px 11px 8px }
+.item + .item { border-top: 1px solid var(--line) }
+.item { display: grid; grid-template-columns: minmax(0,1fr) 44px; align-items: center; column-gap: 3px; padding: 3px 0 }
+.item label { display: flex; align-items: center; gap: 9px; min-height: 46px; padding: 6px 5px; border-radius: 8px; font-weight: 760; font-size: .85rem; cursor: pointer; min-width: 0 }
+.item label:hover, .item button:hover { background: var(--track-wash) }
+.item label:has(input:checked) { color: var(--track-color) }
+.item input { flex: 0 0 19px; width: 19px; height: 19px; margin: 0 1px; accent-color: var(--track-color); cursor: pointer }
+.item button { width: 44px; height: 44px; border: 0; border-radius: 8px; padding: 0; background: none; color: var(--track-color); font: bold .85rem var(--serif) }
+.item button span { display: inline-grid; place-items: center; width: 19px; height: 19px; border: 1px solid var(--line); border-radius: 50% }
+.item .explanation { grid-column: 1/-1; margin: 1px 5px 6px 31px; border-left: 2px solid var(--track-color); padding: 3px 8px; color: var(--muted); font-size: .79rem }
+.item .explanation p + p { margin-top: 5px }
+.item .source-label { font-weight: 760; color: var(--track-color) }
+.check-note { font-size: .77rem; color: var(--muted); margin-top: 8px }
+.well-stack { display: grid; gap: 12px; min-width: 0 }
+.lower .card, #wellbeing { padding: clamp(13px, 2.6vw, 22px) }
+.lower .card h2, #wellbeing h2 { font-size: clamp(1.65rem, 3vw, 2.25rem) }
+.rating { border: 0; padding: 0; margin: 11px 0 0; min-width: 0 }
+.rating legend { font-weight: 750; font-size: .86rem; padding: 0 }
+.scale { display: grid; grid-template-columns: repeat(11, minmax(0,1fr)); gap: 3px; margin: 8px 0 3px }
+.scale label { position: relative; display: grid; place-items: center; min-height: 44px; cursor: pointer; line-height: 1; font-variant-numeric: tabular-nums; min-width: 0 }
+.scale input { position: absolute; opacity: 0; inset: 0; width: 100%; margin: 0; cursor: pointer }
+.scale span { width: 100%; min-height: 42px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 8px; font-size: .75rem; font-weight: 780 }
+.scale input:focus-visible + span { outline: 3px solid var(--rose); outline-offset: 1px }
+.scale input:hover + span { background: var(--rose-wash) }
+.scale input:checked + span { background: var(--rose-wash); color: var(--rose); border-color: var(--rose) }
+.anchors { display: flex; justify-content: space-between; gap: 6px; color: var(--muted); font-size: .68rem }
+.actions { display: flex; flex-wrap: wrap; align-items: center; gap: 7px 10px; margin-top: 10px }
+.chart { margin-top: 12px; border-top: 1px solid var(--line); padding-top: 10px }
+.chart h3 { font-size: .88rem }
+#chart { display: block; width: 100%; height: 142px; margin-top: 4px }
+#rating-empty { color: var(--muted); font-size: .77rem; margin-top: 6px }
+#rating-history summary, .sources summary, .extra summary { cursor: pointer; display: list-item; min-height: 44px; padding-block: 10px; font-weight: 750; font-size: .83rem }
+#rating-history ul, .sources ul { margin: 0; padding-left: 19px; color: var(--muted); font-size: .78rem; overflow-wrap: break-word }
+#rating-history li + li, .sources li + li { margin-top: 3px }
+.agent { background: var(--dark); color: var(--dark-ink); border-color: #596447 }
+.agent .sub, .agent .privacy { color: var(--dark-muted) }
+.agent .kicker { color: #dce8a6; margin-bottom: 5px }
+.agent form { margin-top: 12px; min-width: 0 }
+@media (min-width: 760px) { .agent { display: grid; grid-template-columns: minmax(0, .75fr) minmax(0, 1.25fr); gap: 12px 24px; align-items: start } .agent form { margin-top: 0 } }
+.agent label { display: block; font-size: .78rem; font-weight: 780; margin: 7px 0 5px }
+.agent select, textarea { width: 100%; max-width: 100%; min-height: 44px; padding: 7px 9px; border-radius: 8px; color: var(--dark-ink); border: 1px solid #80906b; background: #303e2b }
+.agent select:focus-visible, .agent textarea:focus-visible, .agent button:focus-visible { outline-color: #dce8a6 }
+.agent textarea { min-height: 141px; resize: vertical; font-size: .8rem; line-height: 1.45 }
+.agent .toggle { display: flex; gap: 7px; align-items: center; min-height: 44px; cursor: pointer; margin: 0 }
+.toggle input { flex-shrink: 0; width: 17px; height: 17px; accent-color: var(--accent); margin: 0 }
+.privacy { color: var(--muted); font-size: .73rem }
+.sources { margin-top: 15px; border-top: 1px solid var(--line) }
+.sources p { margin-top: 8px; font-size: .78rem; color: var(--muted) }
+.foot { display: flex; justify-content: space-between; gap: 7px; flex-wrap: wrap; margin-top: 10px; color: var(--muted); font-size: .75rem }
+.error { color: var(--warning) }
+@media (max-width: 650px) {
+  .top nav { order: 3; width: 100%; margin-left: 0; justify-content: flex-start; column-gap: 14px }
+  .top nav a { min-height: 36px }
+  .hero { grid-template-columns: 1fr }
+  .hero-copy { padding: 23px 20px 15px }
+  .hero .kicker { font-size: .63rem }
+  .hero p { margin: 13px 0 13px }
+  .art { min-height: 0; height: 142px; margin: 0 8px 8px }
+  .sun { width: 32%; top: 58% }
+  .sun-ring { width: 40%; top: 58% }
+  .sun-ring:nth-child(2) { width: 47% }
+  .sun-ring:nth-child(3) { width: 55% }
+  .check-grid, .lower { grid-template-columns: minmax(0,1fr) }
+  .section-head { align-items: start }
+  .section-head #total { padding-top: 4px }
+}
+@media (max-width: 380px) {
+  .brand { letter-spacing: .02em; font-size: .7rem; gap: 6px }
+  .brand-icon { width: 26px; height: 26px; font-size: .95rem }
+  .lang-switch button { min-width: 24px; padding: 3px 5px; font-size: .67rem }
+  .top nav { gap: 10px; font-size: .73rem }
+}
+
+.theory { margin-top: 25px }
+.theory .section-head { margin-bottom: 12px }
+.concepts, .orientations { display: grid; gap: 12px }
+.concepts { grid-template-columns: repeat(2, minmax(0, 1fr)) }
+.concept, .orientation { padding: clamp(13px, 2.4vw, 21px) }
+.concept { background: var(--olive-wash) }
+.concept + .concept { background: var(--rose-wash) }
+.concept h3, .orientations-title { font: normal clamp(1.35rem, 3vw, 1.8rem)/1.07 var(--serif); letter-spacing: -.025em }
+.concept p, .orientation p { margin-top: 7px; color: var(--muted); font-size: .85rem }
+.concept .kicker { margin: 0 0 7px; font-size: .67rem; color: var(--olive) }
+.concept + .concept .kicker { color: var(--rose) }
+.theory .evidence { margin: 10px 0 19px; padding: 9px 13px; border-left: 2px solid var(--olive); color: var(--muted); font-size: .82rem }
+.orientations-title { margin-bottom: 9px }
+.orientations { grid-template-columns: repeat(3, minmax(0, 1fr)) }
+.orientation { display: flex; flex-direction: column; align-items: start; border-top: 3px solid var(--olive) }
+.orientation:nth-child(even) { border-top-color: var(--rose) }
+.orientation h4 { display: flex; align-items: center; gap: 7px; color: var(--ink); margin: 0 0 8px; font-size: .85rem }
+.fact-icon { display: inline-grid; place-items: center; flex-shrink: 0; width: 28px; height: 28px; background: var(--olive-wash); color: var(--olive); border-radius: 8px; font-size: .95rem }
+.orientation:nth-child(even) .fact-icon { background: var(--rose-wash); color: var(--rose) }
+.fact { color: var(--olive); font: normal clamp(1.35rem, 2.8vw, 2.1rem)/1.03 var(--serif); letter-spacing: -.035em }
+.orientation:nth-child(even) .fact { color: var(--rose) }
+.orientation .study-ref { margin-top: auto; padding-top: 12px; color: var(--olive); font-size: .72rem; font-weight: 720 }
+.study-ref a { text-underline-offset: 3px }
+.step-bars { width: 100%; margin-top: 9px; display: grid; gap: 4px }
+.step-bar { display: grid; grid-template-columns: 88px minmax(10px,1fr) 34px; align-items: center; gap: 5px; font-size: .68rem; color: var(--muted); font-variant-numeric: tabular-nums }
+.step-bar b { text-align: right }
+.step-bar .rail { height: 6px; border-radius: 6px; background: var(--olive-wash); overflow: hidden }
+.step-bar i { display: block; height: 100%; background: var(--olive); border-radius: inherit }
+.step-bar:first-child i { opacity: .63 }
+section[id], .sources li[id] { scroll-margin-top: 12px }
+@media (max-width: 900px) { .orientations { grid-template-columns: repeat(2, minmax(0, 1fr)) } }
+@media (max-width: 620px) { .concepts, .orientations { grid-template-columns: minmax(0, 1fr) } .theory { margin-top: 19px } }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="top">
+    <div class="brand"><span class="brand-icon" aria-hidden="true">✷</span> <span id="brand-name">Longer &amp; Better</span></div>
+    <nav id="top-nav" aria-label="Sections">
+      <a href="#science" id="nav-science">Science</a>
+      <a href="#checklist" id="nav-checklist">Checklist</a>
+      <a href="#agent" id="nav-agent">Ask an agent</a>
+    </nav>
+    <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+      <button type="button" data-lang="en" aria-pressed="true">EN</button>
+      <button type="button" data-lang="de" aria-pressed="false">DE</button>
+      <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+      <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="main-title">
+    <div class="hero-copy">
+      <div class="kicker" id="hero-kicker">Habits for health and well-being</div>
+      <h1 id="main-title"><span id="hero-title-main">Longer</span><br><em id="hero-title-em">&amp; better</em></h1>
+      <p id="hero-lead">Which habits already support your health and make life more fulfilling? Check off what is already in place, and pick one manageable next step.</p>
+      <a class="button" href="#science" id="hero-cta">What the science says ↓</a>
+    </div>
+    <div class="art" aria-hidden="true">
+      <i class="sun-ring"></i><i class="sun-ring"></i><i class="sun-ring"></i>
+      <i class="sun"></i><i class="art-cross">✧</i><i class="art-cross">✦</i>
+      <i class="hill"></i><i class="hill front"></i>
+    </div>
+  </section>
+  <section class="theory" id="science" aria-labelledby="science-title">
+    <header class="section-head"><div><h2 id="science-title">What the science says</h2><p id="science-sub">A longer life and a satisfying life are two distinct goals. Each has its own measures and its own evidence.</p></div></header>
+    <div class="concepts">
+      <article class="card concept">
+        <p class="kicker" id="c1-kicker">Live longer</p>
+        <h3 id="c1-title">Life expectancy</h3>
+        <p id="c1-p1">This is the average number of years a person of a given age can expect to live if mortality rates in every age group remain the same as in a chosen year. At birth, the count starts at zero. It describes a population—individual risk depends on many factors.</p>
+        <p><span id="c1-p2">Habit research more often tracks mortality, disease incidence, or intermediate markers such as blood pressure. Each answers its own question. </span><a href="#src-life" id="c1-link">WHO &amp; OECD methodology</a>.</p>
+      </article>
+      <article class="card concept">
+        <p class="kicker" id="c2-kicker">Feel better</p>
+        <h3 id="c2-title">Life satisfaction</h3>
+        <p id="c2-p1">This is an evaluation of your life as a whole. The OECD recommends a scale from 0 to 10. You can still have a difficult day while remaining generally satisfied with how your life is going.</p>
+        <p><span id="c2-p2">In the decades-long Harvard Study of Adult Development, the quality of close relationships was closely linked to well-being. Support, trust, and having someone to talk openly with are tangible parts of that bond. </span><a href="#src-relationships" id="c2-link">Harvard study &amp; evidence overview</a>.</p>
+      </article>
+    </div>
+    <p class="evidence"><strong id="ev-lead">Correlation or cause?</strong><span id="ev-body"> Observational studies show lower mortality among people who walk more steps, yet baseline health and other differences between participants may also play a role. Randomized trials compare groups to isolate an intervention's effect more clearly. For example, in the Lung Health Study, a smoking-cessation program reduced mortality over up to 14.5 years of follow-up among smokers with mild lung-function impairment. </span><a href="#src-smoking" id="ev-link">Lung Health Study</a>.</p>
+
+    <h3 class="orientations-title" id="orientations-title">Practical benchmarks</h3>
+    <div class="orientations">
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">↗</span> <span id="o1-title">Steps</span></h4>
+        <strong class="fact" id="o1-fact">Around 7,000 a day</strong>
+        <p id="o1-p1">In a 2025 meta-analysis, the 7,000-step group had roughly 47% lower mortality than the 2,000-step group. This is an observational association.</p>
+        <div class="step-bars" id="step-bars" aria-label="Mortality hazard ratio: 1.00 at 2,000 steps and 0.53 at 7,000 steps">
+          <div class="step-bar"><span id="bar-low-label">2,000 steps</span><span class="rail" aria-hidden="true"><i style="width:100%"></i></span><b id="bar-low-val">1.00</b></div>
+          <div class="step-bar"><span id="bar-high-label">7,000 steps</span><span class="rail" aria-hidden="true"><i style="width:53%"></i></span><b id="bar-high-val">0.53</b></div>
+        </div>
+        <p id="o1-p2">Beyond that point, the mortality curve flattens on average. In a 2022 analysis, it leveled off around 6,000–8,000 steps for adults aged 60+ and 8,000–10,000 for those under 60. Curve shapes vary across studies. If you currently walk very little, start with a short walk and build up gradually.</p>
+        <p class="study-ref"><a href="#src-steps" id="o1-ref">Ding &amp; Paluch meta-analyses</a></p>
+      </article>
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">↔</span> <span id="o2-title">Strength</span></h4>
+        <strong class="fact" id="o2-fact">2+ days a week</strong>
+        <p id="o2-p1">Train all major muscle groups. Simple home exercises are a great start: chair stands, wall push-ups, or resistance-band rows.</p>
+        <p id="o2-p2">You do not need to push every set to failure. Pick a load where you can keep solid form and progress gradually.</p>
+        <p class="study-ref"><a href="#src-strength" id="o2-ref">WHO &amp; ACSM, 2026</a></p>
+      </article>
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">☾</span> <span id="o3-title">Sleep</span></h4>
+        <strong class="fact" id="o3-fact">7+ hours for ages 18–60</strong>
+        <p id="o3-p1">The CDC lists 7–9 hours for ages 61–64 and 7–8 hours from age 65 onward. Both sleep duration and sleep quality matter.</p>
+        <p id="o3-p2">Start with a consistent wake-up time and protect enough time in bed to feel rested.</p>
+        <p class="study-ref"><a href="#src-sleep" id="o3-ref">CDC · About Sleep</a></p>
+      </article>
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">✳</span> <span id="o4-title">Nutrition</span></h4>
+        <strong class="fact" id="o4-fact">400 g of vegetables &amp; fruit</strong>
+        <p id="o4-p1">That is the WHO daily benchmark. Include legumes and whole grains as well. One simple step is adding a serving of vegetables to your usual lunch.</p>
+        <p id="o4-p2">Match your energy intake to your own needs. In the two-year CALERIE trial, calorie restriction improved several risk markers, though the study did not measure lifespan.</p>
+        <p class="study-ref"><a href="#src-food" id="o4-ref">WHO &amp; CALERIE trial</a></p>
+      </article>
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">⏱</span> <span id="o5-title">Aerobic activity</span></h4>
+        <strong class="fact" id="o5-fact">150–300 minutes a week</strong>
+        <p id="o5-p1">The WHO benchmark for moderate activity—such as brisk walking or cycling. Alternatively, 75–150 minutes of vigorous activity, or a mix of both.</p>
+        <p id="o5-p2">You can accumulate minutes in shorter blocks. Five 30-minute walks is one straightforward option.</p>
+        <p class="study-ref"><a href="#src-strength" id="o5-ref">WHO · Physical activity guidelines</a></p>
+      </article>
+      <article class="card orientation">
+        <h4><span class="fact-icon" aria-hidden="true">♡</span> <span id="o6-title">Relationships</span></h4>
+        <strong class="fact" id="o6-fact">Quality of connection</strong>
+        <p id="o6-p1">The Harvard study followed participants across decades. The quality of their relationships was linked to how well they felt and aged.</p>
+        <p id="o6-p2">This week, consider scheduling one walk or conversation with someone you feel at ease with. Treat that as a starting point and choose your own rhythm.</p>
+        <p class="study-ref"><a href="#src-relationships" id="o6-ref">Harvard Study of Adult Development</a></p>
+      </article>
+    </div>
+  </section>
+  <section class="check-section" id="checklist" aria-labelledby="check-title">
+    <header class="section-head"><div><h2 id="check-title">What's already in place</h2><p id="check-sub">Check off what is already part of your life. Tap ⓘ to view the note and source.</p></div><p id="total" aria-live="polite">0 of 11</p></header>
+    <div class="check-grid">
+      <article class="card track">
+        <header class="track-head">
+          <div class="track-headline"><h3 id="health-heading">Health</h3><span class="track-count" id="health-count"></span></div>
+          <div class="progress-segments" id="health-segments" aria-hidden="true"></div>
+        </header>
+        <ul class="checklist" id="health-list"></ul>
+      </article>
+      <div class="well-stack"><article class="card track well">
+        <header class="track-head">
+          <div class="track-headline"><h3 id="well-heading">Well-being</h3><span class="track-count" id="well-count"></span></div>
+          <div class="progress-segments" id="well-segments" aria-hidden="true"></div>
+        </header>
+        <ul class="checklist" id="well-list"></ul>
+      </article>
+    <section class="card" id="wellbeing" aria-labelledby="rating-title">
+      <h2 id="rating-title">How is life feeling?</h2>
+      <p class="sub" id="rating-sub">Check in occasionally to spot shifts over time. One rating is saved per day.</p>
+      <form id="rating-form">
+        <fieldset class="rating">
+          <legend id="rating-legend">Overall, how satisfied are you with your life right now?</legend>
+          <div class="scale" id="scale"></div>
+          <div class="anchors"><span id="anchor-low">0 · not at all</span><span id="anchor-high">10 · completely</span></div>
+        </fieldset>
+        <div class="actions"><button type="button" class="button" id="save-rating" disabled>Save rating</button><span class="privacy" id="rating-status" role="status"></span></div>
+      </form>
+      <div class="chart">
+        <h3 id="chart-title">Rating history</h3>
+        <p id="rating-empty">Your chart will appear here after your first rating.</p>
+        <canvas id="chart" role="img" aria-label="Chart of recent life satisfaction ratings" hidden></canvas>
+        <details id="rating-history" hidden><summary id="history-summary">View entries</summary><ul id="ratings-list"></ul></details>
+      </div>
+    </section>
+    </div>
+    </div>
+    <p class="check-note" id="check-note">The counter reflects checked habits. If you filled out this checklist earlier, review your checkmarks against the refined benchmarks.</p>
+  </section>
+  <div class="lower">
+    <section class="card agent" id="agent" aria-labelledby="agent-title">
+      <div><p class="kicker" id="agent-kicker">Next step</p>
+      <h2 id="agent-title">Ask your agent</h2>
+      <p class="sub" id="agent-sub">Choose a topic, copy the ready-made prompt, and paste it into a chat with your agent. It will help design a small 7-day experiment.</p></div>
+      <form id="prompt-form">
+        <label for="focus" id="focus-label">What would you like to ask about?</label>
+        <select id="focus"><option value="" id="focus-default">Help me pick the next step</option></select>
+        <label class="toggle"><input type="checkbox" id="include"> <span id="include-label">Include the titles of habits I already checked</span></label>
+        <label for="prompt" id="prompt-label">Prompt for your agent</label>
+        <textarea id="prompt" readonly spellcheck="false"></textarea>
+        <div class="actions"><button class="button primary" id="copy" type="button">Copy prompt</button><span id="copy-status" class="privacy" role="status"></span></div>
+        <p class="privacy" id="agent-privacy">Your life-satisfaction ratings stay in this notebook. You can review the full prompt text before sending.</p>
+      </form>
+    </section>
+  </div>
+  <details class="sources" id="sources">
+    <summary id="sources-summary">Scientific sources</summary>
+    <ul>
+      <li id="src-life">WHO, Global Health Observatory, Life expectancy. OECD, Life expectancy at birth and Guidelines on Measuring Subjective Well-being (2025).</li>
+      <li id="src-steps">Ding et al. Daily steps and health outcomes in adults. Lancet Public Health, 2025. DOI 10.1016/S2468-2667(25)00164-1. Paluch et al. Daily steps and all-cause mortality. Lancet Public Health, 2022. PMID 35247352.</li>
+      <li id="src-strength">WHO. Guidelines on Physical Activity and Sedentary Behaviour, 2020, ISBN 9789240015128. ACSM. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults, 2026. PMID 41843416.</li>
+      <li id="src-sleep">CDC. About Sleep. Age-based recommendations for sleep duration.</li>
+      <li id="src-food">WHO. Healthy diet. Kraus et al. 2 years of calorie restriction and cardiometabolic risk (CALERIE), 2019. PMID 31303390.</li>
+      <li id="src-smoking">WHO. Effects of tobacco on health and Alcohol. Anthonisen et al. The effects of a smoking cessation intervention on 14.5-year mortality, 2005. PMID 15710956.</li>
+      <li id="src-uspstf">USPSTF. Hypertension in Adults: Screening, 2021. DOI 10.1001/jama.2021.4987. Preventive screening recommendations depend on country and individual factors.</li>
+      <li id="src-relationships">Harvard Gazette. Relationships make us happy — and healthy, 2023, on the Harvard Study of Adult Development. WHO. Social connection. Holt-Lunstad et al. Social Relationships and Mortality Risk, 2010. DOI 10.1371/journal.pmed.1000316.</li>
+      <li id="src-gratitude">Being Thankful for What You Have: A Systematic Review of Evidence for the Effect of Gratitude on Life Satisfaction. PMCID PMC10693196.</li>
+      <li id="src-oecd">OECD. Guidelines on Measuring Subjective Well-being, 2025 update. Basis for the 0–10 life-satisfaction question and scale.</li>
+    </ul>
+    <p id="sources-disclaimer">This adult checklist is a guide for choosing habits. Life expectancy is a population-level metric. This app does not provide a personal lifespan forecast.</p>
+  </details>
+  <footer class="foot"><span id="foot-brand">Longer &amp; Better</span><span id="save-status" role="status">Opening entries…</span></footer>
+</main>
+<script>
+'use strict';
+const byId = (id) => document.getElementById(id);
+const SUPPORTED_LANGS = ['en', 'de', 'fr', 'ru'];
+const GROUP_IDS = {
+  health: ['move', 'aerobic', 'strength', 'sleep', 'food', 'tobacco', 'alcohol', 'prevention'],
+  well: ['connection', 'values', 'gratitude']
+};
+const ALL_IDS = [...GROUP_IDS.health, ...GROUP_IDS.well];
+
+const I18N = {
+  en: {
+    pageTitle: 'Longer & Better — Habits & Life Satisfaction',
+    brand: 'Longer & Better',
+    navAria: 'Sections',
+    langAria: 'Language',
+    navScience: 'Science',
+    navChecklist: 'Checklist',
+    navAgent: 'Ask an agent',
+    heroKicker: 'Habits for health and well-being',
+    heroTitleMain: 'Longer',
+    heroTitleEm: '& better',
+    heroLead: 'Which habits already support your health and make life more fulfilling? Check off what is already in place, and pick one manageable next step.',
+    heroCta: 'What the science says ↓',
+    scienceTitle: 'What the science says',
+    scienceSub: 'A longer life and a satisfying life are two distinct goals. Each has its own measures and its own evidence.',
+    c1Kicker: 'Live longer',
+    c1Title: 'Life expectancy',
+    c1P1: 'This is the average number of years a person of a given age can expect to live if mortality rates in every age group remain the same as in a chosen year. At birth, the count starts at zero. It describes a population—individual risk depends on many factors.',
+    c1P2: 'Habit research more often tracks mortality, disease incidence, or intermediate markers such as blood pressure. Each answers its own question. ',
+    c1Link: 'WHO & OECD methodology',
+    c2Kicker: 'Feel better',
+    c2Title: 'Life satisfaction',
+    c2P1: 'This is an evaluation of your life as a whole. The OECD recommends a scale from 0 to 10. You can still have a difficult day while remaining generally satisfied with how your life is going.',
+    c2P2: 'In the decades-long Harvard Study of Adult Development, the quality of close relationships was closely linked to well-being. Support, trust, and having someone to talk openly with are tangible parts of that bond. ',
+    c2Link: 'Harvard study & evidence overview',
+    evLead: 'Correlation or cause?',
+    evBody: ' Observational studies show lower mortality among people who walk more steps, yet baseline health and other differences between participants may also play a role. Randomized trials compare groups to isolate an intervention\u2019s effect more clearly. For example, in the Lung Health Study, a smoking-cessation program reduced mortality over up to 14.5 years of follow-up among smokers with mild lung-function impairment. ',
+    evLink: 'Lung Health Study',
+    orientationsTitle: 'Practical benchmarks',
+    o1Title: 'Steps',
+    o1Fact: 'Around 7,000 a day',
+    o1P1: 'In a 2025 meta-analysis, the 7,000-step group had roughly 47% lower mortality than the 2,000-step group. This is an observational association.',
+    stepBarsAria: 'Mortality hazard ratio: 1.00 at 2,000 steps and 0.53 at 7,000 steps',
+    barLowLabel: '2,000 steps',
+    barLowVal: '1.00',
+    barHighLabel: '7,000 steps',
+    barHighVal: '0.53',
+    o1P2: 'Beyond that point, the mortality curve flattens on average. In a 2022 analysis, it leveled off around 6,000–8,000 steps for adults aged 60+ and 8,000–10,000 for those under 60. Curve shapes vary across studies. If you currently walk very little, start with a short walk and build up gradually.',
+    o1Ref: 'Ding & Paluch meta-analyses',
+    o2Title: 'Strength',
+    o2Fact: '2+ days a week',
+    o2P1: 'Train all major muscle groups. Simple home exercises are a great start: chair stands, wall push-ups, or resistance-band rows.',
+    o2P2: 'You do not need to push every set to failure. Pick a load where you can keep solid form and progress gradually.',
+    o2Ref: 'WHO & ACSM, 2026',
+    o3Title: 'Sleep',
+    o3Fact: '7+ hours for ages 18–60',
+    o3P1: 'The CDC lists 7–9 hours for ages 61–64 and 7–8 hours from age 65 onward. Both sleep duration and sleep quality matter.',
+    o3P2: 'Start with a consistent wake-up time and protect enough time in bed to feel rested.',
+    o3Ref: 'CDC · About Sleep',
+    o4Title: 'Nutrition',
+    o4Fact: '400 g of vegetables & fruit',
+    o4P1: 'That is the WHO daily benchmark. Include legumes and whole grains as well. One simple step is adding a serving of vegetables to your usual lunch.',
+    o4P2: 'Match your energy intake to your own needs. In the two-year CALERIE trial, calorie restriction improved several risk markers, though the study did not measure lifespan.',
+    o4Ref: 'WHO & CALERIE trial',
+    o5Title: 'Aerobic activity',
+    o5Fact: '150–300 minutes a week',
+    o5P1: 'The WHO benchmark for moderate activity—such as brisk walking or cycling. Alternatively, 75–150 minutes of vigorous activity, or a mix of both.',
+    o5P2: 'You can accumulate minutes in shorter blocks. Five 30-minute walks is one straightforward option.',
+    o5Ref: 'WHO · Physical activity guidelines',
+    o6Title: 'Relationships',
+    o6Fact: 'Quality of connection',
+    o6P1: 'The Harvard study followed participants across decades. The quality of their relationships was linked to how well they felt and aged.',
+    o6P2: 'This week, consider scheduling one walk or conversation with someone you feel at ease with. Treat that as a starting point and choose your own rhythm.',
+    o6Ref: 'Harvard Study of Adult Development',
+    checkTitle: 'What\u2019s already in place',
+    checkSub: 'Check off what is already part of your life. Tap ⓘ to view the note and source.',
+    healthHeading: 'Health',
+    wellHeading: 'Well-being',
+    checkNote: 'The counter reflects checked habits. If you filled out this checklist earlier, review your checkmarks against the refined benchmarks.',
+    infoAriaPrefix: 'Why this is on the list: ',
+    ratingTitle: 'How is life feeling?',
+    ratingSub: 'Check in occasionally to spot shifts over time. One rating is saved per day.',
+    ratingLegend: 'Overall, how satisfied are you with your life right now?',
+    anchorLow: '0 · not at all',
+    anchorHigh: '10 · completely',
+    saveRating: 'Save rating',
+    updateRating: 'Update rating',
+    chartTitle: 'Rating history',
+    ratingEmpty: 'Your chart will appear here after your first rating.',
+    chartAria: 'Chart of recent life satisfaction ratings',
+    historySummary: 'View entries',
+    agentKicker: 'Next step',
+    agentTitle: 'Ask your agent',
+    agentSub: 'Choose a topic, copy the ready-made prompt, and paste it into a chat with your agent. It will help design a small 7-day experiment.',
+    focusLabel: 'What would you like to ask about?',
+    focusDefault: 'Help me pick the next step',
+    includeLabel: 'Include the titles of habits I already checked',
+    promptLabel: 'Prompt for your agent',
+    copyBtn: 'Copy prompt',
+    agentPrivacy: 'Your life-satisfaction ratings stay in this notebook. You can review the full prompt text before sending.',
+    sourcesSummary: 'Scientific sources',
+    sources: {
+      'src-life': 'WHO, Global Health Observatory, Life expectancy. OECD, Life expectancy at birth and Guidelines on Measuring Subjective Well-being (2025).',
+      'src-steps': 'Ding et al. Daily steps and health outcomes in adults. Lancet Public Health, 2025. DOI 10.1016/S2468-2667(25)00164-1. Paluch et al. Daily steps and all-cause mortality. Lancet Public Health, 2022. PMID 35247352.',
+      'src-strength': 'WHO. Guidelines on Physical Activity and Sedentary Behaviour, 2020, ISBN 9789240015128. ACSM. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults, 2026. PMID 41843416.',
+      'src-sleep': 'CDC. About Sleep. Age-based recommendations for sleep duration.',
+      'src-food': 'WHO. Healthy diet. Kraus et al. 2 years of calorie restriction and cardiometabolic risk (CALERIE), 2019. PMID 31303390.',
+      'src-smoking': 'WHO. Effects of tobacco on health and Alcohol. Anthonisen et al. The effects of a smoking cessation intervention on 14.5-year mortality, 2005. PMID 15710956.',
+      'src-uspstf': 'USPSTF. Hypertension in Adults: Screening, 2021. DOI 10.1001/jama.2021.4987. Preventive screening recommendations depend on country and individual factors.',
+      'src-relationships': 'Harvard Gazette. Relationships make us happy — and healthy, 2023, on the Harvard Study of Adult Development. WHO. Social connection. Holt-Lunstad et al. Social Relationships and Mortality Risk, 2010. DOI 10.1371/journal.pmed.1000316.',
+      'src-gratitude': 'Being Thankful for What You Have: A Systematic Review of Evidence for the Effect of Gratitude on Life Satisfaction. PMCID PMC10693196.',
+      'src-oecd': 'OECD. Guidelines on Measuring Subjective Well-being, 2025 update. Basis for the 0–10 life-satisfaction question and scale.'
+    },
+    sourcesDisclaimer: 'This adult checklist is a guide for choosing habits. Life expectancy is a population-level metric. This app does not provide a personal lifespan forecast.',
+    status: {
+      loading: 'Opening entries…',
+      readyWorkspace: 'Entries are saved in your workspace',
+      readyBrowser: 'Entries are saved in this browser',
+      storageUnavailable: 'Storage unavailable. Changes remain while this page stays open.',
+      saving: 'Saving changes…',
+      savedWorkspace: 'Saved to your workspace',
+      savedBrowser: 'Saved in this browser',
+      saveFailed: 'Could not save. Check storage access and try again.'
+    },
+    copyCopied: 'Copied. Paste it into your agent chat.',
+    copySelected: 'Text selected. Copy it with your system shortcut.',
+    formatTotal: (done, total) => done + ' of ' + total,
+    formatRecordedToday: (score) => 'Recorded today: ' + score + ' of 10',
+    formatHistoryScore: (score) => ' · ' + score + ' of 10',
+    buildPrompt: (selectedTopic, checkedTitles) => [
+      'I want to support my long-term health and improve my life satisfaction.',
+      selectedTopic ? 'Topic I want to explore: ' + selectedTopic + '.' : 'Help me choose one suitable topic by first clarifying my routine and constraints.',
+      checkedTitles.length ? 'What I already have in place by my own assessment: ' + checkedTitles.join('; ') + '.' : '',
+      'Ask up to three brief questions if needed before suggesting a manageable action.',
+      'Suggest one concrete 7-day experiment: what to do, when to start, and how to tell whether it fits me.',
+      'Briefly explain the strength of the evidence, name the source, and separate general guidance from questions worth discussing with a doctor. Do not estimate my lifespan and do not suggest changing medical treatment.'
+    ],
+    habits: {
+      move: { title: 'I average around 7,000 steps a day', topic: 'Walking and daily steps', note: '7,000 steps a day is an observational benchmark, not a universal minimum. The steepest drop in risk appears when moving from very low step counts to moderate ones. Choose an increase that feels achievable for you.', source: 'Ding et al., 2025 · Paluch et al., 2022' },
+      aerobic: { title: 'I get at least 150 minutes of moderate activity a week', topic: 'Aerobic activity', note: 'The WHO recommends 150–300 minutes of moderate activity or 75–150 minutes of vigorous activity per week. If your activity is vigorous or mixed, check this item using the equivalent benchmark.', source: 'WHO · Physical activity guidelines' },
+      strength: { title: 'I do strength training at least twice a week', topic: 'Strength training', note: 'The WHO benchmark is working major muscle groups on two or more days a week. Bodyweight exercises at home and resistance bands count. For general health goals, training to failure is not required.', source: 'WHO · ACSM, 2026' },
+      sleep: { title: 'I sleep at least 7 hours and wake up rested', topic: 'Sleep', note: 'The CDC benchmark is 7 or more hours for adults 18–60, 7–9 hours for ages 61–64, and 7–8 hours for 65+. Pay attention to sleep quality as well.', source: 'CDC · About Sleep' },
+      food: { title: 'I eat around 400 g of vegetables and fruit a day', topic: 'Nutrition', note: 'The WHO recommends at least 400 g of vegetables and fruit per day, alongside legumes and whole grains. Total energy intake should match individual needs, which vary widely from person to person.', source: 'WHO · Healthy diet' },
+      tobacco: { title: 'I live tobacco-free', topic: 'Quitting tobacco', note: 'Quitting tobacco lowers the risk of many diseases. If you smoke and want to stop, talk through support options with a doctor or a local cessation service.', source: 'WHO · Effects of tobacco on health' },
+      alcohol: { title: 'I avoid alcohol or consciously cut back', topic: 'Reducing alcohol intake', note: 'Risk depends in part on quantity and frequency, and even low intake carries some risk. If dependence is a concern, discuss a safe reduction plan with a doctor.', source: 'WHO · Alcohol' },
+      prevention: { title: 'I know which preventive checks apply to me', topic: 'Routine preventive care', note: 'Check when to measure blood pressure and which preventive screenings fit local guidelines for you. The right plan depends on your age, country, and risk factors.', source: 'USPSTF · Hypertension in Adults: Screening' },
+      connection: { title: 'I stay in regular touch with people I trust', topic: 'Supportive relationships', note: 'In the Harvard study, the quality of close relationships was tied to well-being. If you want more meaningful contact, try setting aside time in advance for one conversation or get-together.', source: 'Harvard Study of Adult Development · WHO' },
+      values: { title: 'I make time for what genuinely matters to me', topic: 'Meaningful activities', note: 'Several structured psychological programs, including Acceptance and Commitment Therapy, improve well-being outcomes. As a small test, pick one thing that matters to you and carve out time for it this week.', source: 'van Agteren et al. · Meta-analysis, 2021' },
+      gratitude: { title: 'I notice and write down good moments', topic: 'Gratitude practice', note: 'In studies, noting what you are grateful for sometimes brings a modest lift in life satisfaction, depending on the comparison group. Try jotting down one concrete good moment and see if the practice suits you.', source: 'Being Thankful for What You Have · Systematic review' }
+    }
+  },
+  de: {
+    pageTitle: 'Länger & besser — Gewohnheiten und Lebenszufriedenheit',
+    brand: 'Länger & besser',
+    navAria: 'Abschnitte',
+    langAria: 'Sprache',
+    navScience: 'Wissenschaft',
+    navChecklist: 'Checkliste',
+    navAgent: 'Agent fragen',
+    heroKicker: 'Gewohnheiten für Gesundheit und Wohlbefinden',
+    heroTitleMain: 'Länger',
+    heroTitleEm: '& besser',
+    heroLead: 'Welche Gewohnheiten stärken schon heute Ihre Gesundheit und machen das Leben lebenswerter? Haken Sie ab, was bereits sitzt, und wählen Sie einen machbaren nächsten Schritt.',
+    heroCta: 'Was die Forschung sagt ↓',
+    scienceTitle: 'Was die Forschung sagt',
+    scienceSub: 'Ein langes Leben und ein zufriedenes Leben sind zwei eigene Ziele. Jedes hat seine eigenen Messgrößen und seine eigene Datenlage.',
+    c1Kicker: 'Länger leben',
+    c1Title: 'Lebenserwartung',
+    c1P1: 'Das ist die durchschnittliche Zahl an Jahren, die ein Mensch eines bestimmten Alters noch vor sich hat, wenn die Sterblichkeit in allen Altersgruppen auf dem Stand eines bestimmten Jahres bleibt. Bei der Geburt beginnt die Zählung bei null. Der Wert beschreibt eine Bevölkerung – das persönliche Risiko hängt von vielen Faktoren ab.',
+    c1P2: 'In Studien zu Lebensgewohnheiten werden meist Sterblichkeit, Erkrankungen oder Zwischenwerte wie der Blutdruck gemessen. Jeder Messwert beantwortet eine eigene Frage. ',
+    c1Link: 'Methodik von WHO und OECD',
+    c2Kicker: 'Sich besser fühlen',
+    c2Title: 'Lebenszufriedenheit',
+    c2P1: 'Sie beschreibt die Bewertung des eigenen Lebens insgesamt. Die OECD empfiehlt dafür eine Skala von 0 bis 10. Man kann durchaus einen schwierigen Tag haben und mit seinem Leben im Ganzen dennoch zufrieden sein.',
+    c2P2: 'In der über Jahrzehnte laufenden Harvard Study of Adult Development hing die Qualität enger Beziehungen deutlich mit dem Wohlbefinden zusammen. Rückhalt, Vertrauen und offene Gespräche sind konkrete Bestandteile dieser Verbindung. ',
+    c2Link: 'Harvard-Studie und Datenüberblick',
+    evLead: 'Zusammenhang oder Ursache?',
+    evBody: ' Beobachtungsstudien zeigen bei Menschen mit höherer Schrittzahl eine geringere Sterblichkeit. Dabei können jedoch der Ausgangsgesundheitszustand und andere Unterschiede zwischen den Teilnehmenden mitwirken. In randomisierten Studien werden Gruppen verglichen, um die Wirkung einer Maßnahme sauberer abzugrenzen. In der Lung Health Study senkte ein Programm zur Rauchentwöhnung die Sterblichkeit über bis zu 14,5 Jahre Nachbeobachtung bei Rauchenden mit leicht eingeschränkter Lungenfunktion. ',
+    evLink: 'Lung Health Study',
+    orientationsTitle: 'Orientierung für den Alltag',
+    o1Title: 'Schritte',
+    o1Fact: 'Etwa 7.000 pro Tag',
+    o1P1: 'In einer Metaanalyse von 2025 lag die Sterblichkeit in der Gruppe mit 7.000 Schritten rund 47 % niedriger als bei 2.000 Schritten. Es handelt sich um einen beobachteten Zusammenhang.',
+    stepBarsAria: 'Sterblichkeits-Risikoverhältnis: 1,00 bei 2.000 Schritten und 0,53 bei 7.000 Schritten',
+    barLowLabel: '2.000 Schritte',
+    barLowVal: '1,00',
+    barHighLabel: '7.000 Schritte',
+    barHighVal: '0,53',
+    o1P2: 'Darüber hinaus flacht die Sterblichkeitskurve im Mittel ab. In einer Analyse von 2022 pendelte sie sich bei Menschen ab 60 Jahren bei etwa 6.000–8.000 Schritten ein und bei jüngeren Erwachsenen bei 8.000–10.000. Der Kurvenverlauf variiert zwischen Studien. Wenn Sie derzeit wenig gehen, beginnen Sie mit einem kurzen Spaziergang und steigern Sie langsam.',
+    o1Ref: 'Metaanalysen von Ding und Paluch',
+    o2Title: 'Krafttraining',
+    o2Fact: 'Ab 2 Tagen pro Woche',
+    o2P1: 'Trainieren Sie alle großen Muskelgruppen. Für den Einstieg reichen Übungen zu Hause: Aufstehen vom Stuhl, Wand-Liegestütze oder Rudern mit dem Widerstandsband.',
+    o2P2: 'Sie müssen nicht jeden Satz bis zum Muskelversagen ausführen. Wählen Sie eine Belastung mit sauberer Technik und steigern Sie schrittweise.',
+    o2Ref: 'WHO & ACSM, 2026',
+    o3Title: 'Schlaf',
+    o3Fact: '7+ Stunden (18–60 Jahre)',
+    o3P1: 'Die CDC nennt 7–9 Stunden für 61–64 Jahre und 7–8 Stunden ab 65 Jahren. Sowohl die Dauer als auch die Qualität des Schlafs zählen.',
+    o3P2: 'Beginnen Sie mit einer festen Aufstehzeit und planen Sie genug Zeit ein, um wirklich ausgeschlafen zu sein.',
+    o3Ref: 'CDC · About Sleep',
+    o4Title: 'Ernährung',
+    o4Fact: '400 g Gemüse & Obst',
+    o4P1: 'Das ist der tägliche Richtwert der WHO. Ergänzen Sie Hülsenfrüchte und Vollkornprodukte. Ein einfacher Einstieg ist eine Portion Gemüse zu Ihrem gewohnten Mittagessen.',
+    o4P2: 'Richten Sie die Energiezufuhr an Ihrem eigenen Bedarf aus. In der zweijährigen CALERIE-Studie verbesserte eine Kalorienreduktion mehrere Risikomarker; die Lebensdauer wurde darin nicht gemessen.',
+    o4Ref: 'WHO und CALERIE-Studie',
+    o5Title: 'Ausdauerbewegung',
+    o5Fact: '150–300 Minuten pro Woche',
+    o5P1: 'Der WHO-Richtwert für moderate Bewegung, etwa zügiges Gehen oder Radfahren. Alternativ 75–150 Minuten intensive Aktivität oder eine Kombination aus beidem.',
+    o5P2: 'Die Minuten lassen sich auf kleinere Einheiten aufteilen. Fünf Spaziergänge à 30 Minuten sind ein praktikabler Weg.',
+    o5Ref: 'WHO · Leitlinien zur körperlichen Aktivität',
+    o6Title: 'Beziehungen',
+    o6Fact: 'Qualität der Verbundenheit',
+    o6P1: 'Die Harvard-Studie begleitete Teilnehmende über Jahrzehnte hinweg. Die Qualität ihrer Beziehungen hing damit zusammen, wie sie sich fühlten und wie sie alterten.',
+    o6P2: 'Vereinbaren Sie diese Woche vielleicht einen Spaziergang oder ein Gespräch mit einem Menschen, bei dem Sie sich wohlfühlen. Sehen Sie das als Startpunkt – den Rhythmus bestimmen Sie selbst.',
+    o6Ref: 'Harvard Study of Adult Development',
+    checkTitle: 'Was schon da ist',
+    checkSub: 'Haken Sie ab, was bereits zu Ihrem Leben gehört. Über ⓘ öffnen Sie Erklärung und Quelle.',
+    healthHeading: 'Gesundheit',
+    wellHeading: 'Wohlbefinden',
+    checkNote: 'Der Zähler zeigt die abgehakten Punkte. Falls Sie die Checkliste schon früher genutzt haben, gleichen Sie Ihre Häkchen mit den präzisierten Richtwerten ab.',
+    infoAriaPrefix: 'Warum dieser Punkt auf der Liste steht: ',
+    ratingTitle: 'Wie geht es mir im Leben?',
+    ratingSub: 'Halten Sie Ihren Eindruck ab und zu fest, um Veränderungen zu erkennen. Pro Tag wird eine Bewertung gespeichert.',
+    ratingLegend: 'Wie zufrieden sind Sie derzeit insgesamt mit Ihrem Leben?',
+    anchorLow: '0 · überhaupt nicht',
+    anchorHigh: '10 · vollkommen',
+    saveRating: 'Bewertung speichern',
+    updateRating: 'Bewertung aktualisieren',
+    chartTitle: 'Verlauf der Bewertungen',
+    ratingEmpty: 'Hier erscheint das Diagramm nach Ihrer ersten Bewertung.',
+    chartAria: 'Diagramm der letzten Bewertungen der Lebenszufriedenheit',
+    historySummary: 'Werte anzeigen',
+    agentKicker: 'Nächster Schritt',
+    agentTitle: 'Ihren Agenten fragen',
+    agentSub: 'Wählen Sie ein Thema, kopieren Sie die fertige Anfrage und fügen Sie sie im Chat mit Ihrem Agenten ein. Er hilft Ihnen, ein kleines 7-Tage-Experiment zusammenzustellen.',
+    focusLabel: 'Wozu möchten Sie fragen?',
+    focusDefault: 'Hilf mir, den nächsten Schritt zu wählen',
+    includeLabel: 'Bereits abgehakte Gewohnheiten mit einfügen',
+    promptLabel: 'Anfrage für den Agenten',
+    copyBtn: 'Anfrage kopieren',
+    agentPrivacy: 'Ihre Zufriedenheitsbewertungen bleiben in diesem Notizbuch. Sie können den gesamten Text vor dem Absenden prüfen.',
+    sourcesSummary: 'Wissenschaftliche Quellen',
+    sources: {
+      'src-life': 'WHO, Global Health Observatory, Life expectancy. OECD, Life expectancy at birth und Guidelines on Measuring Subjective Well-being (2025).',
+      'src-steps': 'Ding et al. Daily steps and health outcomes in adults. Lancet Public Health, 2025. DOI 10.1016/S2468-2667(25)00164-1. Paluch et al. Daily steps and all-cause mortality. Lancet Public Health, 2022. PMID 35247352.',
+      'src-strength': 'WHO. Guidelines on Physical Activity and Sedentary Behaviour, 2020, ISBN 9789240015128. ACSM. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults, 2026. PMID 41843416.',
+      'src-sleep': 'CDC. About Sleep. Altersabhängige Empfehlungen zur Schlafdauer.',
+      'src-food': 'WHO. Healthy diet. Kraus et al. 2 years of calorie restriction and cardiometabolic risk (CALERIE), 2019. PMID 31303390.',
+      'src-smoking': 'WHO. Effects of tobacco on health und Alcohol. Anthonisen et al. The effects of a smoking cessation intervention on 14.5-year mortality, 2005. PMID 15710956.',
+      'src-uspstf': 'USPSTF. Hypertension in Adults: Screening, 2021. DOI 10.1001/jama.2021.4987. Vorsorgeempfehlungen hängen von Land und persönlichen Faktoren ab.',
+      'src-relationships': 'Harvard Gazette. Relationships make us happy — and healthy, 2023, zur Harvard Study of Adult Development. WHO. Social connection. Holt-Lunstad et al. Social Relationships and Mortality Risk, 2010. DOI 10.1371/journal.pmed.1000316.',
+      'src-gratitude': 'Being Thankful for What You Have: A Systematic Review of Evidence for the Effect of Gratitude on Life Satisfaction. PMCID PMC10693196.',
+      'src-oecd': 'OECD. Guidelines on Measuring Subjective Well-being, Aktualisierung 2025. Grundlage für Frage und Skala von 0 bis 10.'
+    },
+    sourcesDisclaimer: 'Diese Checkliste für Erwachsene hilft bei der Auswahl von Gewohnheiten. Die Lebenserwartung ist eine bevölkerungsbezogene Kennzahl. Die App erstellt keine persönliche Lebensdauerprognose.',
+    status: {
+      loading: 'Einträge werden geöffnet…',
+      readyWorkspace: 'Einträge werden im Arbeitsbereich gespeichert',
+      readyBrowser: 'Einträge werden in diesem Browser gespeichert',
+      storageUnavailable: 'Speicher nicht verfügbar. Änderungen bleiben bestehen, solange diese Seite geöffnet ist.',
+      saving: 'Änderungen werden gespeichert…',
+      savedWorkspace: 'Im Arbeitsbereich gespeichert',
+      savedBrowser: 'In diesem Browser gespeichert',
+      saveFailed: 'Speichern fehlgeschlagen. Prüfen Sie den Speicherzugriff und versuchen Sie es erneut.'
+    },
+    copyCopied: 'Kopiert. Fügen Sie die Anfrage im Chat mit Ihrem Agenten ein.',
+    copySelected: 'Text markiert. Kopieren Sie ihn mit dem Systembefehl.',
+    formatTotal: (done, total) => done + ' von ' + total,
+    formatRecordedToday: (score) => 'Heute gespeichert: ' + score + ' von 10',
+    formatHistoryScore: (score) => ' · ' + score + ' von 10',
+    buildPrompt: (selectedTopic, checkedTitles) => [
+      'Ich möchte meine Gesundheit langfristig stärken und meine Lebenszufriedenheit verbessern.',
+      selectedTopic ? 'Thema, das ich angehen möchte: ' + selectedTopic + '.' : 'Hilf mir, ein passendes Thema zu wählen, indem du zuerst meinen Alltag und meine Rahmenbedingungen klärst.',
+      checkedTitles.length ? 'Was nach meiner eigenen Einschätzung schon vorhanden ist: ' + checkedTitles.join('; ') + '.' : '',
+      'Stelle bis zu drei kurze Fragen, falls ohne sie kein machbarer Vorschlag möglich ist.',
+      'Schlage ein konkretes 7-Tage-Experiment vor: was ich tue, wann ich anfange und woran ich merke, ob es zu mir passt.',
+      'Erläutere kurz die Aussagekraft der Evidenz, nenne die Quelle und trenne allgemeine Empfehlungen von Fragen, die ärztlich geklärt werden sollten. Schätze nicht meine Lebenserwartung und schlage keine Änderungen an einer medizinischen Behandlung vor.'
+    ],
+    habits: {
+      move: { title: 'Ich gehe im Schnitt etwa 7.000 Schritte am Tag', topic: 'Gehen und Schrittzahl', note: '7.000 Schritte pro Tag sind ein Richtwert aus Beobachtungsdaten, kein starres Minimum. Die Kurve ändert sich am stärksten beim Übergang von sehr wenigen zu moderaten Schritten. Wählen Sie eine für Sie machbare Steigerung.', source: 'Ding et al., 2025 · Paluch et al., 2022' },
+      aerobic: { title: 'Ich komme auf mindestens 150 Minuten moderate Bewegung pro Woche', topic: 'Ausdauerbewegung', note: 'Die WHO empfiehlt 150–300 Minuten moderate oder 75–150 Minuten intensive Aktivität pro Woche. Wenn Sie intensiver oder gemischt trainieren, bewerten Sie den Punkt nach dem entsprechenden Gegenwert.', source: 'WHO · Leitlinien zur körperlichen Aktivität' },
+      strength: { title: 'Ich mache mindestens zweimal pro Woche Krafttraining', topic: 'Krafttraining', note: 'Der WHO-Richtwert liegt bei Training der großen Muskelgruppen an mindestens zwei Tagen pro Woche. Übungen zu Hause und mit Widerstandsband eignen sich gut. Training bis zum Muskelversagen ist für allgemeine Ziele nicht nötig.', source: 'WHO · ACSM, 2026' },
+      sleep: { title: 'Ich schlafe mindestens 7 Stunden und fühle mich ausgeruht', topic: 'Schlaf', note: 'Die CDC nennt für Erwachsene von 18–60 Jahren mindestens 7 Stunden, für 61–64 Jahre 7–9 Stunden und ab 65 Jahren 7–8 Stunden. Achten Sie auch auf die Schlafqualität.', source: 'CDC · About Sleep' },
+      food: { title: 'Ich esse rund 400 g Gemüse und Obst am Tag', topic: 'Ernährung', note: 'Die WHO empfiehlt mindestens 400 g Gemüse und Obst täglich sowie Hülsenfrüchte und Vollkornprodukte. Die Energiemenge sollte zum eigenen Bedarf passen, der individuell sehr verschieden ist.', source: 'WHO · Healthy diet' },
+      tobacco: { title: 'Ich lebe tabakfrei', topic: 'Rauchstopp', note: 'Der Verzicht auf Tabak senkt das Risiko vieler Erkrankungen. Wenn Sie rauchen und aufhören möchten, besprechen Sie passende Unterstützung mit Ihrer Ärztin, Ihrem Arzt oder einer lokalen Beratungsstelle.', source: 'WHO · Effects of tobacco on health' },
+      alcohol: { title: 'Ich trinke keinen Alkohol oder reduziere ihn bewusst', topic: 'Alkoholkonsum verringern', note: 'Das Risiko hängt unter anderem von Menge und Häufigkeit ab; schon geringe Mengen bergen ein gewisses Risiko. Bei einer Abhängigkeit sollte ein sicherer Plan zur Reduktion ärztlich begleitet werden.', source: 'WHO · Alcohol' },
+      prevention: { title: 'Ich weiß, welche Vorsorge für mich sinnvoll ist', topic: 'Vorsorgeuntersuchungen', note: 'Klären Sie, wann der Blutdruck geprüft werden sollte und welche Vorsorgemaßnahmen nach lokalen Leitlinien zu Ihnen passen. Der Plan richtet sich nach Alter, Land und Risikofaktoren.', source: 'USPSTF · Hypertension in Adults: Screening' },
+      connection: { title: 'Ich pflege regelmäßigen Kontakt zu Menschen, denen ich vertraue', topic: 'Unterstützende Beziehungen', note: 'In der Harvard-Studie hing die Qualität enger Beziehungen mit dem Wohlbefinden zusammen. Wenn Sie sich mehr nahen Austausch wünschen, reservieren Sie vorab Zeit für ein Gespräch oder Treffen.', source: 'Harvard Study of Adult Development · WHO' },
+      values: { title: 'Ich nehme mir Zeit für Dinge, die mir wirklich wichtig sind', topic: 'Sinnstiftende Aktivitäten', note: 'Einige strukturierte psychologische Programme, darunter Ansätze aus der Akzeptanz- und Commitment-Therapie, verbessern das Wohlbefinden. Wählen Sie als kleinen Versuch eine Ihnen wichtige Sache und planen Sie diese Woche Zeit dafür ein.', source: 'van Agteren et al. · Metaanalyse, 2021' },
+      gratitude: { title: 'Ich bemerke und notiere gute Momente', topic: 'Dankbarkeitspraxis', note: 'In Studien bringt das Aufschreiben von Dingen, für die man dankbar ist, teils einen leichten Zuwachs an Lebenszufriedenheit – abhängig von der Vergleichsübung. Probieren Sie einen konkreten schönen Moment aus und prüfen Sie, ob das Format zu Ihnen passt.', source: 'Being Thankful for What You Have · Systematischer Review' }
+    }
+  },
+  fr: {
+    pageTitle: 'Plus longtemps et mieux — Habitudes et satisfaction de vie',
+    brand: 'Plus longtemps et mieux',
+    navAria: 'Sections',
+    langAria: 'Langue',
+    navScience: 'Science',
+    navChecklist: 'Check-list',
+    navAgent: 'Conseil IA',
+    heroKicker: 'Habitudes pour la santé et le bien-être',
+    heroTitleMain: 'Plus longtemps',
+    heroTitleEm: 'et mieux',
+    heroLead: 'Quelles habitudes soutiennent déjà votre santé et rendent la vie plus agréable ? Cochez ce qui fait déjà partie de votre quotidien et choisissez une prochaine étape réaliste.',
+    heroCta: 'Ce que dit la science ↓',
+    scienceTitle: 'Ce que dit la science',
+    scienceSub: 'Vivre plus longtemps et être satisfait de sa vie sont deux objectifs distincts. Chacun possède ses propres mesures et ses propres données.',
+    c1Kicker: 'Vivre plus longtemps',
+    c1Title: 'Espérance de vie',
+    c1P1: 'C\u2019est le nombre moyen d\u2019années qu\u2019il reste à vivre à une personne d\u2019un âge donné si la mortalité dans chaque tranche d\u2019âge restait identique à celle d\u2019une année de référence. À la naissance, le décompte part de zéro. Cet indicateur décrit une population ; le risque individuel dépend de nombreux facteurs.',
+    c1P2: 'Les études sur les habitudes mesurent plus souvent la mortalité, les maladies ou des indicateurs intermédiaires comme la tension artérielle. Chacun répond à une question précise. ',
+    c1Link: 'Méthodologie OMS et OCDE',
+    c2Kicker: 'Se sentir mieux',
+    c2Title: 'Satisfaction de vie',
+    c2P1: 'C\u2019est l\u2019évaluation globale de sa vie. L\u2019OCDE propose une échelle de 0 à 10. On peut traverser une journée difficile tout en étant globalement satisfait de la vie que l\u2019on mène.',
+    c2P2: 'Dans la longue Harvard Study of Adult Development, la qualité des relations proches était associée au bien-être. Le soutien, la confiance et la possibilité de parler à cœur ouvert en sont des aspects concrets. ',
+    c2Link: 'Étude de Harvard et synthèse des données',
+    evLead: 'Corrélation ou causalité ?',
+    evBody: ' Les études observationnelles montrent une mortalité plus faible chez les personnes qui font davantage de pas, mais l\u2019état de santé initial et d\u2019autres différences entre participants peuvent aussi jouer. Dans un essai randomisé, on compare des groupes pour mieux isoler l\u2019effet d\u2019une intervention. Par exemple, dans la Lung Health Study, un programme d\u2019aide à l\u2019arrêt du tabac a réduit la mortalité sur un suivi allant jusqu\u2019à 14,5 ans chez des fumeurs présentant une légère baisse de la fonction pulmonaire. ',
+    evLink: 'Lung Health Study',
+    orientationsTitle: 'Repères pratiques',
+    o1Title: 'Pas',
+    o1Fact: 'Environ 7 000 par jour',
+    o1P1: 'Dans une méta-analyse de 2025, le groupe à 7 000 pas présentait une mortalité d\u2019environ 47 % inférieure à celui à 2 000 pas. Il s\u2019agit d\u2019une association observationnelle.',
+    stepBarsAria: 'Rapport de risque de mortalité : 1,00 à 2 000 pas et 0,53 à 7 000 pas',
+    barLowLabel: '2 000 pas',
+    barLowVal: '1,00',
+    barHighLabel: '7 000 pas',
+    barHighVal: '0,53',
+    o1P2: 'Au-delà, la courbe de mortalité s\u2019aplatit en moyenne. Dans une analyse de 2022, elle se stabilisait vers 6 000–8 000 pas à partir de 60 ans et 8 000–10 000 pas avant 60 ans. La forme exacte varie selon les études. Si vous marchez peu aujourd\u2019hui, commencez par une courte promenade et augmentez progressivement.',
+    o1Ref: 'Méta-analyses de Ding et Paluch',
+    o2Title: 'Renforcement',
+    o2Fact: 'Au moins 2 jours/sem.',
+    o2P1: 'Travaillez les principaux groupes musculaires. Pour débuter à la maison, des exercices simples suffisent : levers de chaise, pompes au mur ou tirages avec élastique.',
+    o2P2: 'Il n\u2019est pas nécessaire d\u2019aller jusqu\u2019à l\u2019échec musculaire à chaque série. Choisissez une charge permettant de garder une bonne technique et progressez graduellement.',
+    o2Ref: 'OMS et ACSM, 2026',
+    o3Title: 'Sommeil',
+    o3Fact: '7 h et plus (18–60 ans)',
+    o3P1: 'Le CDC indique 7 à 9 heures pour les 61–64 ans et 7 à 8 heures à partir de 65 ans. La durée comme la qualité du sommeil comptent.',
+    o3P2: 'Commencez par une heure de lever régulière et ménagez-vous suffisamment de temps pour bien récupérer.',
+    o3Ref: 'CDC · About Sleep',
+    o4Title: 'Alimentation',
+    o4Fact: '400 g de fruits et légumes',
+    o4P1: 'C\u2019est le repère quotidien de l\u2019OMS. Ajoutez des légumineuses et des céréales complètes. Un geste simple consiste à ajouter des légumes à votre déjeuner habituel.',
+    o4P2: 'Adaptez vos apports énergétiques à vos besoins. Dans l\u2019essai CALERIE sur deux ans, la restriction calorique a amélioré certains marqueurs de risque, sans mesurer la longévité.',
+    o4Ref: 'OMS et essai CALERIE',
+    o5Title: 'Activité aérobie',
+    o5Fact: '150–300 minutes par semaine',
+    o5P1: 'Le repère de l\u2019OMS pour une activité modérée, comme la marche rapide ou le vélo. Autre option : 75 à 150 minutes d\u2019activité soutenue, ou un mélange des deux.',
+    o5P2: 'Les minutes peuvent se cumuler en plusieurs fois. Cinq marches de 30 minutes en sont un exemple simple.',
+    o5Ref: 'OMS · Recommandations d\u2019activité physique',
+    o6Title: 'Relations',
+    o6Fact: 'Qualité des liens',
+    o6P1: 'L\u2019étude de Harvard a suivi ses participants pendant des décennies. La qualité de leurs relations était liée à leur bien-être et à leur façon de vieillir.',
+    o6P2: 'Cette semaine, proposez par exemple une marche ou un appel à une personne avec qui vous vous sentez à l\u2019aise. C\u2019est un point de départ ; choisissez votre propre rythme.',
+    o6Ref: 'Harvard Study of Adult Development',
+    checkTitle: 'Ce qui est déjà en place',
+    checkSub: 'Cochez ce qui fait déjà partie de votre quotidien. Le bouton ⓘ ouvre l\u2019explication et la source.',
+    healthHeading: 'Santé',
+    wellHeading: 'Bien-être',
+    checkNote: 'Le compteur indique le nombre de points cochés. Si vous avez déjà rempli cette liste auparavant, vérifiez vos choix par rapport aux repères précisés.',
+    infoAriaPrefix: 'Pourquoi ce point figure dans la liste : ',
+    ratingTitle: 'Comment je vis en ce moment ?',
+    ratingSub: 'Faites le point de temps en temps pour observer l\u2019évolution. Une seule note est enregistrée par jour.',
+    ratingLegend: 'Dans l\u2019ensemble, dans quelle mesure êtes-vous satisfait de votre vie actuellement ?',
+    anchorLow: '0 · pas du tout',
+    anchorHigh: '10 · tout à fait',
+    saveRating: 'Enregistrer la note',
+    updateRating: 'Mettre à jour la note',
+    chartTitle: 'Historique des notes',
+    ratingEmpty: 'Le graphique apparaîtra ici après votre première note.',
+    chartAria: 'Graphique des dernières notes de satisfaction de vie',
+    historySummary: 'Voir les valeurs',
+    agentKicker: 'Prochaine étape',
+    agentTitle: 'Demander à votre agent',
+    agentSub: 'Choisissez un thème, copiez la requête prête à l\u2019emploi et collez-la dans le chat avec votre agent. Il vous aidera à concevoir une petite expérience sur 7 jours.',
+    focusLabel: 'Sur quel sujet poser une question ?',
+    focusDefault: 'Aide-moi à choisir la prochaine étape',
+    includeLabel: 'Inclure les habitudes déjà cochées',
+    promptLabel: 'Requête pour l\u2019agent',
+    copyBtn: 'Copier la requête',
+    agentPrivacy: 'Vos notes de satisfaction restent dans ce carnet. Vous pouvez relire tout le texte avant de l\u2019envoyer.',
+    sourcesSummary: 'Sources scientifiques',
+    sources: {
+      'src-life': 'OMS, Global Health Observatory, Life expectancy. OCDE, Life expectancy at birth et Guidelines on Measuring Subjective Well-being (2025).',
+      'src-steps': 'Ding et al. Daily steps and health outcomes in adults. Lancet Public Health, 2025. DOI 10.1016/S2468-2667(25)00164-1. Paluch et al. Daily steps and all-cause mortality. Lancet Public Health, 2022. PMID 35247352.',
+      'src-strength': 'OMS. Guidelines on Physical Activity and Sedentary Behaviour, 2020, ISBN 9789240015128. ACSM. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults, 2026. PMID 41843416.',
+      'src-sleep': 'CDC. About Sleep. Recommandations sur la durée du sommeil selon l\u2019âge.',
+      'src-food': 'OMS. Healthy diet. Kraus et al. 2 years of calorie restriction and cardiometabolic risk (CALERIE), 2019. PMID 31303390.',
+      'src-smoking': 'OMS. Effects of tobacco on health et Alcohol. Anthonisen et al. The effects of a smoking cessation intervention on 14.5-year mortality, 2005. PMID 15710956.',
+      'src-uspstf': 'USPSTF. Hypertension in Adults: Screening, 2021. DOI 10.1001/jama.2021.4987. Les recommandations de dépistage dépendent du pays et des facteurs individuels.',
+      'src-relationships': 'Harvard Gazette. Relationships make us happy — and healthy, 2023, sur la Harvard Study of Adult Development. OMS. Social connection. Holt-Lunstad et al. Social Relationships and Mortality Risk, 2010. DOI 10.1371/journal.pmed.1000316.',
+      'src-gratitude': 'Being Thankful for What You Have: A Systematic Review of Evidence for the Effect of Gratitude on Life Satisfaction. PMCID PMC10693196.',
+      'src-oecd': 'OCDE. Guidelines on Measuring Subjective Well-being, mise à jour 2025. Base de la question et de l\u2019échelle de 0 à 10.'
+    },
+    sourcesDisclaimer: 'Cette check-list pour adultes aide à choisir des habitudes. L\u2019espérance de vie est un indicateur de population. Cette application ne fournit pas de prévision personnelle en années.',
+    status: {
+      loading: 'Ouverture des notes…',
+      readyWorkspace: 'Notes enregistrées dans votre espace de travail',
+      readyBrowser: 'Notes enregistrées dans ce navigateur',
+      storageUnavailable: 'Stockage indisponible. Les modifications restent actives tant que la page reste ouverte.',
+      saving: 'Enregistrement…',
+      savedWorkspace: 'Enregistré dans l\u2019espace de travail',
+      savedBrowser: 'Enregistré dans ce navigateur',
+      saveFailed: 'Échec de l\u2019enregistrement. Vérifiez l\u2019accès au stockage et réessayez.'
+    },
+    copyCopied: 'Copié. Collez la requête dans le chat avec votre agent.',
+    copySelected: 'Texte sélectionné. Copiez-le avec votre raccourci système.',
+    formatTotal: (done, total) => done + ' sur ' + total,
+    formatRecordedToday: (score) => 'Enregistré aujourd\u2019hui : ' + score + ' sur 10',
+    formatHistoryScore: (score) => ' · ' + score + ' sur 10',
+    buildPrompt: (selectedTopic, checkedTitles) => [
+      'Je souhaite préserver ma santé sur le long terme et améliorer ma satisfaction de vie.',
+      selectedTopic ? 'Sujet que je souhaite explorer : ' + selectedTopic + '.' : 'Aide-moi à choisir un sujet adapté en clarifiant d\u2019abord mon rythme de vie et mes contraintes.',
+      checkedTitles.length ? 'Ce que j\u2019ai déjà mis en place selon mon évaluation : ' + checkedTitles.join('; ') + '.' : '',
+      'Pose jusqu\u2019à trois questions courtes si nécessaire pour proposer une action réaliste.',
+      'Propose une expérience concrète sur 7 jours : quoi faire, quand commencer et comment savoir si elle me convient.',
+      'Explique brièvement le niveau de preuve, cite la source et distingue les recommandations générales des questions à aborder avec un médecin. N\u2019estime pas mon espérance de vie et ne propose pas de modifier un traitement.'
+    ],
+    habits: {
+      move: { title: 'Je fais en moyenne environ 7 000 pas par jour', topic: 'Marche et nombre de pas', note: '7 000 pas par jour est un repère issu de données observationnelles, pas un minimum universel. La courbe évolue le plus fortement lorsqu\u2019on passe d\u2019un nombre très faible à un niveau modéré. Choisissez une progression réaliste pour vous.', source: 'Ding et al., 2025 · Paluch et al., 2022' },
+      aerobic: { title: 'Je cumule au moins 150 minutes d\u2019activité modérée par semaine', topic: 'Activité aérobie', note: 'L\u2019OMS recommande 150 à 300 minutes d\u2019activité modérée ou 75 à 150 minutes d\u2019activité soutenue par semaine. Si votre pratique est intense ou mixte, cochez selon l\u2019équivalent.', source: 'OMS · Recommandations d\u2019activité physique' },
+      strength: { title: 'Je fais du renforcement musculaire au moins deux jours par semaine', topic: 'Renforcement musculaire', note: 'Le repère de l\u2019OMS consiste à solliciter les principaux groupes musculaires au moins deux jours par semaine. Les exercices à la maison et les élastiques conviennent. Aller jusqu\u2019à l\u2019échec n\u2019est pas indispensable pour des objectifs de santé généraux.', source: 'OMS · ACSM, 2026' },
+      sleep: { title: 'Je dors au moins 7 heures et je me sens reposé', topic: 'Sommeil', note: 'Selon le CDC, le repère est de 7 heures ou plus pour les 18–60 ans, 7 à 9 heures pour les 61–64 ans et 7 à 8 heures dès 65 ans. Tenez aussi compte de la qualité du sommeil.', source: 'CDC · About Sleep' },
+      food: { title: 'Je consomme environ 400 g de légumes et fruits par jour', topic: 'Alimentation', note: 'L\u2019OMS recommande au moins 400 g de fruits et légumes par jour, ainsi que des légumineuses et des céréales complètes. L\u2019apport énergétique doit correspondre à vos besoins propres, très variables d\u2019une personne à l\u2019autre.', source: 'OMS · Healthy diet' },
+      tobacco: { title: 'Je vis sans tabac', topic: 'Arrêt du tabac', note: 'L\u2019arrêt du tabac réduit le risque de nombreuses maladies. Si vous fumez et souhaitez arrêter, discutez des solutions d\u2019accompagnement avec un médecin ou un service local d\u2019aide au sevrage.', source: 'OMS · Effects of tobacco on health' },
+      alcohol: { title: 'Je ne bois pas d\u2019alcool ou je réduis consciemment', topic: 'Réduction de l\u2019alcool', note: 'Le risque dépend notamment de la quantité et de la fréquence ; même une faible consommation comporte un risque. En cas de dépendance, parlez d\u2019un plan de réduction sûr avec un médecin.', source: 'OMS · Alcohol' },
+      prevention: { title: 'Je connais les dépistages et bilans adaptés à mon profil', topic: 'Prévention et dépistage', note: 'Vérifiez quand contrôler votre tension artérielle et quels examens préventifs vous concernent selon les recommandations locales. Le suivi dépend de l\u2019âge, du pays et des facteurs de risque.', source: 'USPSTF · Hypertension in Adults: Screening' },
+      connection: { title: 'J\u2019échange régulièrement avec des personnes de confiance', topic: 'Relations soutenantes', note: 'Dans l\u2019étude de Harvard, la qualité des liens proches était associée au bien-être. Si vous souhaitez davantage d\u2019échanges profonds, essayez de bloquer à l\u2019avance un moment pour un appel ou une rencontre.', source: 'Harvard Study of Adult Development · OMS' },
+      values: { title: 'Je consacre du temps à ce qui compte vraiment pour moi', topic: 'Activités qui ont du sens', note: 'Plusieurs programmes psychologiques structurés, notamment inspirés de la thérapie d\u2019acceptation et d\u2019engagement, améliorent le bien-être. Pour essayer, choisissez une activité importante à vos yeux et réservez-lui un créneau cette semaine.', source: 'van Agteren et al. · Méta-analyse, 2021' },
+      gratitude: { title: 'Je remarque et note les bons moments', topic: 'Pratique de la gratitude', note: 'Dans les études, noter ce pour quoi l\u2019on ressent de la gratitude apporte parfois un léger gain de satisfaction de vie, selon le groupe de comparaison. Essayez de noter un moment agréable précis pour voir si cet exercice vous convient.', source: 'Being Thankful for What You Have · Revue systématique' }
+    }
+  },
+  ru: {
+    pageTitle: 'Дольше и лучше — привычки и удовлетворённость жизнью',
+    brand: 'Дольше и лучше',
+    navAria: 'Разделы',
+    langAria: 'Язык',
+    navScience: 'Наука',
+    navChecklist: 'Чек-лист',
+    navAgent: 'Совет агента',
+    heroKicker: 'Привычки для здоровья и благополучия',
+    heroTitleMain: 'Дольше',
+    heroTitleEm: 'и лучше',
+    heroLead: 'Какие привычки уже поддерживают ваше здоровье и делают жизнь приятнее? Отметьте то, что у вас есть, и выберите один посильный следующий шаг.',
+    heroCta: 'Что говорит наука ↓',
+    scienceTitle: 'Что говорит наука',
+    scienceSub: 'Долгая жизнь и удовлетворённость жизнью — две цели. Для каждой есть свои измерения и свои данные.',
+    c1Kicker: 'Прожить дольше',
+    c1Title: 'Ожидаемая продолжительность жизни',
+    c1P1: 'Это среднее число лет, которое человеку данного возраста ещё предстоит прожить, если смертность в каждой возрастной группе останется такой, как в выбранном году. При рождении отсчёт начинается с нуля. Показатель описывает население, а личный риск зависит от многих факторов.',
+    c1P2: 'В исследованиях привычек чаще измеряют смертность, болезни или промежуточные показатели, например давление. Каждый из них отвечает на свой вопрос. ',
+    c1Link: 'Методика ВОЗ и ОЭСР',
+    c2Kicker: 'Чувствовать себя лучше',
+    c2Title: 'Удовлетворённость жизнью',
+    c2P1: 'Это оценка жизни в целом. ОЭСР предлагает шкалу от 0 до 10. У человека может быть трудный день, даже если в целом он доволен тем, как живёт.',
+    c2P2: 'В многолетнем Harvard Study of Adult Development качество близких отношений было связано с благополучием. Поддержка, доверие и возможность поговорить по душам — конкретные стороны этой связи. ',
+    c2Link: 'Исследование Гарварда и обзор данных',
+    evLead: 'Связь или причина?',
+    evBody: ' Наблюдения показывают, что у людей с большим числом шагов смертность ниже. На это могут влиять исходное здоровье и другие различия между участниками. В случайном эксперименте исследователи сравнивают группы, чтобы лучше отделить эффект вмешательства. Например, в Lung Health Study программа помощи в отказе от курения снизила смертность при наблюдении до 14,5 года среди куривших участников с лёгким нарушением функции лёгких. ',
+    evLink: 'Lung Health Study',
+    orientationsTitle: 'Ориентиры на практике',
+    o1Title: 'Шаги',
+    o1Fact: 'Около 7\u202f000 в день',
+    o1P1: 'В метаанализе 2025 года у группы с 7\u202f000 шагов показатель смертности был примерно на 47% ниже относительно группы с 2\u202f000. Это наблюдаемая связь.',
+    stepBarsAria: 'Отношение рисков смерти: 1 при 2000 шагах и 0,53 при 7000 шагах',
+    barLowLabel: '2\u202f000 шагов',
+    barLowVal: '1,00',
+    barHighLabel: '7\u202f000 шагов',
+    barHighVal: '0,53',
+    o1P2: 'После этого кривая для смертности в среднем становится положе. В анализе 2022 года она выравнивалась около 6–8 тыс. шагов у людей от 60 лет и 8–10 тыс. у людей младше 60. В разных исследованиях форма кривой различается. Если сейчас ходите мало, начните с короткой прогулки и прибавляйте постепенно.',
+    o1Ref: 'Метаанализы Ding и Paluch',
+    o2Title: 'Силовые',
+    o2Fact: 'От 2 дней в неделю',
+    o2P1: 'Работайте с основными группами мышц. Для начала подойдут упражнения дома: вставания со стула, отжимания от стены, тяга эспандера.',
+    o2P2: 'Делать каждый подход до отказа необязательно. Выберите нагрузку, при которой можете сохранять технику, и повышайте её постепенно.',
+    o2Ref: 'ВОЗ и ACSM, 2026',
+    o3Title: 'Сон',
+    o3Fact: '7+ часов для 18–60 лет',
+    o3P1: 'CDC указывает 7–9 часов для 61–64 лет и 7–8 часов с 65 лет. Важны и длительность, и качество сна.',
+    o3P2: 'Начните с постоянного времени подъёма и оставьте достаточно времени, чтобы выспаться.',
+    o3Ref: 'CDC · About Sleep',
+    o4Title: 'Питание',
+    o4Fact: '400 г овощей и фруктов',
+    o4P1: 'Это дневной ориентир ВОЗ. Добавьте бобовые и цельнозерновые продукты. Один простой шаг — положить овощи к привычному обеду.',
+    o4P2: 'Количество энергии соотносите со своими потребностями. В двухлетнем CALERIE ограничение калорий улучшило некоторые показатели риска. Продолжительность жизни в испытании не измеряли.',
+    o4Ref: 'ВОЗ и испытание CALERIE',
+    o5Title: 'Аэробная нагрузка',
+    o5Fact: '150–300 минут в неделю',
+    o5P1: 'Ориентир ВОЗ для умеренной нагрузки — например, быстрой ходьбы или езды на велосипеде. Альтернатива — 75–150 минут интенсивной активности или сочетание двух видов нагрузки.',
+    o5P2: 'Минуты можно набирать частями. Пять прогулок по 30 минут — один из вариантов.',
+    o5Ref: 'ВОЗ · рекомендации по активности',
+    o6Title: 'Отношения',
+    o6Fact: 'Качество контакта',
+    o6P1: 'Гарвардское исследование прослеживало жизнь участников десятилетиями. Качество отношений было связано с тем, как люди чувствовали себя и старели.',
+    o6P2: 'На этой неделе можно договориться об одной прогулке или разговоре с человеком, с которым вам легко. Это пример для начала, частоту выбирайте сами.',
+    o6Ref: 'Harvard Study of Adult Development',
+    checkTitle: 'Что уже есть',
+    checkSub: 'Отметьте то, что уже стало частью вашей жизни. Кнопка ⓘ открывает пояснение и источник.',
+    healthHeading: 'Здоровье',
+    wellHeading: 'Благополучие',
+    checkNote: 'Счётчик показывает число отмеченных пунктов. Если вы заполняли чек-лист раньше, сверьте свои отметки с уточнёнными ориентирами.',
+    infoAriaPrefix: 'Почему это в списке: ',
+    ratingTitle: 'Как мне живётся?',
+    ratingSub: 'Отмечайте время от времени, чтобы замечать изменения. За один день сохраняется одна оценка.',
+    ratingLegend: 'Насколько вы в целом удовлетворены своей жизнью сейчас?',
+    anchorLow: '0 · совсем нет',
+    anchorHigh: '10 · полностью',
+    saveRating: 'Сохранить оценку',
+    updateRating: 'Обновить оценку',
+    chartTitle: 'История оценок',
+    ratingEmpty: 'Здесь появится график после первой оценки.',
+    chartAria: 'График последних оценок удовлетворённости жизнью',
+    historySummary: 'Посмотреть значения',
+    agentKicker: 'Следующий шаг',
+    agentTitle: 'Спросить своего агента',
+    agentSub: 'Выберите тему, скопируйте готовый запрос и вставьте его в чат с агентом. Он поможет подобрать небольшой эксперимент на неделю.',
+    focusLabel: 'О чём спросить?',
+    focusDefault: 'Помоги выбрать следующий шаг',
+    includeLabel: 'Добавить названия уже отмеченных привычек',
+    promptLabel: 'Запрос для агента',
+    copyBtn: 'Скопировать запрос',
+    agentPrivacy: 'Оценки удовлетворённости остаются в блокноте. Перед отправкой можно проверить весь текст запроса.',
+    sourcesSummary: 'Научные источники',
+    sources: {
+      'src-life': 'ВОЗ, Global Health Observatory, Life expectancy. ОЭСР, Life expectancy at birth и Guidelines on Measuring Subjective Well-being (2025).',
+      'src-steps': 'Ding и соавт. Daily steps and health outcomes in adults. Lancet Public Health, 2025. DOI 10.1016/S2468-2667(25)00164-1. Paluch и соавт. Daily steps and all-cause mortality. Lancet Public Health, 2022. PMID 35247352.',
+      'src-strength': 'ВОЗ. Guidelines on Physical Activity and Sedentary Behaviour, 2020, ISBN 9789240015128. ACSM. Resistance Training Prescription for Muscle Function, Hypertrophy, and Physical Performance in Healthy Adults, 2026. PMID 41843416.',
+      'src-sleep': 'CDC. About Sleep. Возрастные рекомендации по длительности сна.',
+      'src-food': 'ВОЗ. Healthy diet. Kraus и соавт. 2 years of calorie restriction and cardiometabolic risk (CALERIE), 2019. PMID 31303390.',
+      'src-smoking': 'ВОЗ. Effects of tobacco on health и Alcohol. Anthonisen и соавт. The effects of a smoking cessation intervention on 14.5-year mortality, 2005. PMID 15710956.',
+      'src-uspstf': 'USPSTF. Hypertension in Adults: Screening, 2021. DOI 10.1001/jama.2021.4987. Рекомендации по профилактике зависят от страны и индивидуальных факторов.',
+      'src-relationships': 'Harvard Gazette. Relationships make us happy — and healthy, 2023, о Harvard Study of Adult Development. ВОЗ. Social connection. Holt-Lunstad и соавт. Social Relationships and Mortality Risk, 2010. DOI 10.1371/journal.pmed.1000316.',
+      'src-gratitude': 'Being Thankful for What You Have: A Systematic Review of Evidence for the Effect of Gratitude on Life Satisfaction. PMCID PMC10693196.',
+      'src-oecd': 'ОЭСР. Guidelines on Measuring Subjective Well-being, обновление 2025. Основа вопроса и шкалы 0–10.'
+    },
+    sourcesDisclaimer: 'Чек-лист для взрослых помогает выбрать привычки. Ожидаемая продолжительность жизни — популяционный показатель. У приложения нет персонального прогноза в годах.',
+    status: {
+      loading: 'Открываем записи…',
+      readyWorkspace: 'Записи сохраняются в рабочем пространстве',
+      readyBrowser: 'Записи сохраняются в этом браузере',
+      storageUnavailable: 'Хранилище недоступно. Записи можно изменить, пока открыта страница.',
+      saving: 'Сохраняем изменения…',
+      savedWorkspace: 'Сохранено в рабочем пространстве',
+      savedBrowser: 'Сохранено в этом браузере',
+      saveFailed: 'Сохранить не удалось. Проверьте доступ к хранилищу и повторите изменение.'
+    },
+    copyCopied: 'Скопировано. Вставьте в чат с агентом.',
+    copySelected: 'Текст выделен. Скопируйте его системной командой.',
+    formatTotal: (done, total) => done + ' из ' + total,
+    formatRecordedToday: (score) => 'Отмечено сегодня: ' + score + ' из 10',
+    formatHistoryScore: (score) => ' · ' + score + ' из 10',
+    buildPrompt: (selectedTopic, checkedTitles) => [
+      'Я хочу поддерживать здоровье на долгом горизонте и улучшать удовлетворённость жизнью.',
+      selectedTopic ? 'Тема, которую хочу разобрать: ' + selectedTopic + '.' : 'Помоги найти одну подходящую тему, сначала уточнив мой распорядок и ограничения.',
+      checkedTitles.length ? 'Что у меня уже есть по моей оценке: ' + checkedTitles.join('; ') + '.' : '',
+      'Задай до трёх коротких вопросов, если без них трудно подобрать посильное действие.',
+      'Предложи один конкретный эксперимент на 7 дней: что делать, когда начать и по чему понять, что он мне подходит.',
+      'Кратко поясни силу доказательств, назови источник и отдели общие рекомендации от вопросов, которые стоит обсудить с врачом. Не оценивай мою продолжительность жизни и не предлагай менять лечение.'
+    ],
+    habits: {
+      move: { title: 'В среднем прохожу около 7\u202f000 шагов в день', topic: 'Ходьба и число шагов', note: '7\u202f000 шагов в день — ориентир по наблюдательным данным, а не универсальный минимум. Больше всего кривая меняется при переходе от низкого числа шагов к умеренному. Выберите достижимый для вас прирост.', source: 'Ding и соавт., 2025 · Paluch и соавт., 2022' },
+      aerobic: { title: 'Набираю от 150 минут умеренной нагрузки в неделю', topic: 'Аэробная нагрузка', note: 'ВОЗ рекомендует 150–300 минут умеренной или 75–150 минут интенсивной активности в неделю. Если активность интенсивная или смешанная, отметьте пункт по эквивалентному ориентиру.', source: 'ВОЗ · рекомендации по физической активности' },
+      strength: { title: 'Делаю силовые упражнения от двух дней в неделю', topic: 'Силовые упражнения', note: 'Ориентир ВОЗ — нагрузка на основные группы мышц от двух дней в неделю. Домашние упражнения и эспандер подходят. Для обычных целей подход до отказа не обязателен.', source: 'ВОЗ · ACSM, 2026' },
+      sleep: { title: 'Сплю не меньше 7 часов и высыпаюсь', topic: 'Сон', note: 'По CDC для взрослых 18–60 лет ориентир — 7 часов или больше, для 61–64 лет — 7–9 часов, для 65+ — 7–8 часов. Оцените и качество сна.', source: 'CDC · About Sleep' },
+      food: { title: 'Набираю около 400 г овощей и фруктов в день', topic: 'Питание', note: 'ВОЗ рекомендует не менее 400 г овощей и фруктов в день, а также бобовые и цельнозерновые продукты. Количество энергии должно соответствовать потребностям, которые различаются у разных людей.', source: 'ВОЗ · Healthy diet' },
+      tobacco: { title: 'Живу без табака', topic: 'Отказ от табака', note: 'Отказ от табака снижает риск многих заболеваний. Если курите и хотите отказаться, обсудите варианты поддержки с врачом или местной службой помощи.', source: 'ВОЗ · Effects of tobacco on health' },
+      alcohol: { title: 'Не пью алкоголь или осознанно сокращаю его', topic: 'Снижение употребления алкоголя', note: 'Риск зависит в том числе от количества и частоты. Даже низкое употребление несёт некоторый риск. При зависимости безопасный план сокращения стоит обсудить с врачом.', source: 'ВОЗ · Alcohol' },
+      prevention: { title: 'Знаю, какая профилактика нужна именно мне', topic: 'Плановая профилактика', note: 'Уточните, когда проверять давление и какие профилактические меры вам подходят по местным рекомендациям. План зависит от возраста, страны и факторов риска.', source: 'USPSTF · Hypertension in Adults: Screening' },
+      connection: { title: 'Регулярно общаюсь с людьми, которым доверяю', topic: 'Поддерживающие отношения', note: 'Качество близких связей в гарвардском исследовании было связано с благополучием. Попробуйте заранее выделить время на один разговор или встречу, если хочется больше близкого общения.', source: 'Harvard Study of Adult Development · ВОЗ' },
+      values: { title: 'Выделяю время на то, что для меня важно', topic: 'Дела, которые имеют для меня смысл', note: 'Некоторые структурированные психологические программы, в том числе основанные на терапии принятия и ответственности, улучшают показатели благополучия. Как пробу выберите одно важное вам дело и найдите для него время на неделе.', source: 'van Agteren и соавт. · метаанализ, 2021' },
+      gratitude: { title: 'Замечаю и записываю хорошее', topic: 'Практика благодарности', note: 'В исследованиях записи о том, за что человек благодарен, иногда дают небольшой прирост удовлетворённости. Результаты зависят от того, с чем сравнивают упражнение. Можно попробовать записывать один конкретный приятный момент и посмотреть, подходит ли вам такой формат.', source: 'Being Thankful for What You Have · систематический обзор' }
+    }
+  }
+};
+
+const TEXT_MAP = [
+  ['brand-name', 'brand'],
+  ['foot-brand', 'brand'],
+  ['nav-science', 'navScience'],
+  ['nav-checklist', 'navChecklist'],
+  ['nav-agent', 'navAgent'],
+  ['hero-kicker', 'heroKicker'],
+  ['hero-title-main', 'heroTitleMain'],
+  ['hero-title-em', 'heroTitleEm'],
+  ['hero-lead', 'heroLead'],
+  ['hero-cta', 'heroCta'],
+  ['science-title', 'scienceTitle'],
+  ['science-sub', 'scienceSub'],
+  ['c1-kicker', 'c1Kicker'],
+  ['c1-title', 'c1Title'],
+  ['c1-p1', 'c1P1'],
+  ['c1-p2', 'c1P2'],
+  ['c1-link', 'c1Link'],
+  ['c2-kicker', 'c2Kicker'],
+  ['c2-title', 'c2Title'],
+  ['c2-p1', 'c2P1'],
+  ['c2-p2', 'c2P2'],
+  ['c2-link', 'c2Link'],
+  ['ev-lead', 'evLead'],
+  ['ev-body', 'evBody'],
+  ['ev-link', 'evLink'],
+  ['orientations-title', 'orientationsTitle'],
+  ['o1-title', 'o1Title'],
+  ['o1-fact', 'o1Fact'],
+  ['o1-p1', 'o1P1'],
+  ['bar-low-label', 'barLowLabel'],
+  ['bar-low-val', 'barLowVal'],
+  ['bar-high-label', 'barHighLabel'],
+  ['bar-high-val', 'barHighVal'],
+  ['o1-p2', 'o1P2'],
+  ['o1-ref', 'o1Ref'],
+  ['o2-title', 'o2Title'],
+  ['o2-fact', 'o2Fact'],
+  ['o2-p1', 'o2P1'],
+  ['o2-p2', 'o2P2'],
+  ['o2-ref', 'o2Ref'],
+  ['o3-title', 'o3Title'],
+  ['o3-fact', 'o3Fact'],
+  ['o3-p1', 'o3P1'],
+  ['o3-p2', 'o3P2'],
+  ['o3-ref', 'o3Ref'],
+  ['o4-title', 'o4Title'],
+  ['o4-fact', 'o4Fact'],
+  ['o4-p1', 'o4P1'],
+  ['o4-p2', 'o4P2'],
+  ['o4-ref', 'o4Ref'],
+  ['o5-title', 'o5Title'],
+  ['o5-fact', 'o5Fact'],
+  ['o5-p1', 'o5P1'],
+  ['o5-p2', 'o5P2'],
+  ['o5-ref', 'o5Ref'],
+  ['o6-title', 'o6Title'],
+  ['o6-fact', 'o6Fact'],
+  ['o6-p1', 'o6P1'],
+  ['o6-p2', 'o6P2'],
+  ['o6-ref', 'o6Ref'],
+  ['check-title', 'checkTitle'],
+  ['check-sub', 'checkSub'],
+  ['health-heading', 'healthHeading'],
+  ['well-heading', 'wellHeading'],
+  ['check-note', 'checkNote'],
+  ['rating-title', 'ratingTitle'],
+  ['rating-sub', 'ratingSub'],
+  ['rating-legend', 'ratingLegend'],
+  ['anchor-low', 'anchorLow'],
+  ['anchor-high', 'anchorHigh'],
+  ['chart-title', 'chartTitle'],
+  ['rating-empty', 'ratingEmpty'],
+  ['history-summary', 'historySummary'],
+  ['agent-kicker', 'agentKicker'],
+  ['agent-title', 'agentTitle'],
+  ['agent-sub', 'agentSub'],
+  ['focus-label', 'focusLabel'],
+  ['focus-default', 'focusDefault'],
+  ['include-label', 'includeLabel'],
+  ['prompt-label', 'promptLabel'],
+  ['copy', 'copyBtn'],
+  ['agent-privacy', 'agentPrivacy'],
+  ['sources-summary', 'sourcesSummary'],
+  ['sources-disclaimer', 'sourcesDisclaimer']
+];
+
+const key = 'airoppean.longer-and-better.v1';
+const langKey = 'airoppean.longer-and-better.lang.v1';
+const chart = byId('chart');
+const statusEl = byId('save-status');
+
+let currentLang = 'en';
+let dateFormat = new Intl.DateTimeFormat('en', { day: 'numeric', month: 'short' });
+let state = { checks: {}, scores: {} };
+let ready = false;
+let revision = 0;
+let queue = Promise.resolve();
+let selectedScore = null;
+let statusState = { key: 'loading', failed: false };
+let recordedTodayScore = null;
+let copyStatusKey = '';
+
+const controls = new Map();
+const habitNodes = new Map();
+const focusOptions = new Map();
+
+function t() {
+  return I18N[currentLang] || I18N.en;
+}
+function make(tag, text, className) {
+  const node = document.createElement(tag);
+  if (text !== undefined) node.textContent = text;
+  if (className) node.className = className;
+  return node;
+}
+function today() {
+  const now = new Date();
+  return [now.getFullYear(), String(now.getMonth() + 1).padStart(2, '0'), String(now.getDate()).padStart(2, '0')].join('-');
+}
+function dateValue(k) { return new Date(k + 'T12:00:00'); }
+function renderStatus() {
+  statusEl.textContent = t().status[statusState.key] || '';
+  statusEl.classList.toggle('error', statusState.failed);
+}
+function setStatus(statusKey, failed = false) {
+  statusState = { key: statusKey, failed };
+  renderStatus();
+}
+function keepRecord(value) {
+  return value && typeof value === 'object' && !Array.isArray(value);
+}
+function applyTheme(theme) {
+  if (theme !== 'light' && theme !== 'dark') return;
+  document.documentElement.dataset.theme = theme;
+  drawChart();
+}
+function applyLang(langCode, persist = false) {
+  const normalized = typeof langCode === 'string' ? langCode.toLowerCase().slice(0, 2) : '';
+  if (!SUPPORTED_LANGS.includes(normalized)) return;
+  currentLang = normalized;
+  document.documentElement.lang = normalized;
+  dateFormat = new Intl.DateTimeFormat(normalized, { day: 'numeric', month: 'short' });
+  if (persist) {
+    try { localStorage.setItem(langKey, normalized); } catch {}
+  }
+  const dict = t();
+  document.title = dict.pageTitle;
+  byId('top-nav').setAttribute('aria-label', dict.navAria);
+  byId('lang-switch').setAttribute('aria-label', dict.langAria);
+  byId('step-bars').setAttribute('aria-label', dict.stepBarsAria);
+  chart.setAttribute('aria-label', dict.chartAria);
+
+  for (const btn of document.querySelectorAll('#lang-switch button')) {
+    btn.setAttribute('aria-pressed', btn.dataset.lang === normalized ? 'true' : 'false');
+  }
+  for (const [id, prop] of TEXT_MAP) {
+    const el = byId(id);
+    if (el) el.textContent = dict[prop];
+  }
+  for (const [srcId, srcText] of Object.entries(dict.sources)) {
+    const el = byId(srcId);
+    if (el) el.textContent = srcText;
+  }
+  for (const id of ALL_IDS) {
+    const habit = dict.habits[id];
+    const nodes = habitNodes.get(id);
+    if (nodes && habit) {
+      nodes.titleEl.textContent = habit.title;
+      nodes.infoBtn.setAttribute('aria-label', dict.infoAriaPrefix + habit.title);
+      nodes.noteEl.textContent = habit.note;
+      nodes.sourceEl.textContent = habit.source;
+    }
+    const opt = focusOptions.get(id);
+    if (opt && habit) opt.textContent = habit.topic;
+  }
+  renderStatus();
+  if (recordedTodayScore !== null) {
+    byId('rating-status').textContent = dict.formatRecordedToday(recordedTodayScore);
+  }
+  if (copyStatusKey) {
+    byId('copy-status').textContent = copyStatusKey === 'copied' ? dict.copyCopied : dict.copySelected;
+  }
+  refreshChecklist();
+  updateScoreButton();
+  refreshHistory();
+}
+
+async function load() {
+  try {
+    const saved = window.projectData ? await window.projectData.read() : JSON.parse(localStorage.getItem(key) ?? 'null');
+    if (saved !== null) {
+      if (saved.version != null && saved.version !== 1) throw new Error('Unsupported version');
+      if (!keepRecord(saved) || !keepRecord(saved.checks) || !keepRecord(saved.scores)) throw new Error('Invalid data');
+      state = { ...saved };
+    }
+    ready = true;
+    setStatus(window.projectData ? 'readyWorkspace' : 'readyBrowser');
+  } catch {
+    setStatus('storageUnavailable', true);
+  }
+  refreshChecklist();
+  const savedScore = state.scores[today()];
+  if (Number.isInteger(savedScore) && savedScore >= 0 && savedScore <= 10) {
+    selectedScore = savedScore;
+    byId('score-' + selectedScore).checked = true;
+  }
+  updateScoreButton();
+  refreshHistory();
+  byId('checklist').inert = false;
+  byId('rating-form').inert = false;
+  byId('prompt-form').inert = false;
+}
+function save() {
+  if (!ready) return;
+  const snapshot = { ...state, version: 1, checks: { ...state.checks }, scores: { ...state.scores } };
+  const id = ++revision;
+  setStatus('saving');
+  queue = queue.then(async () => {
+    try {
+      if (window.projectData) await window.projectData.save(snapshot);
+      else localStorage.setItem(key, JSON.stringify(snapshot));
+      if (id === revision) setStatus(window.projectData ? 'savedWorkspace' : 'savedBrowser');
+    } catch {
+      if (id === revision) setStatus('saveFailed', true);
+    }
+  });
+}
+function buildChecklist() {
+  const dict = t();
+  Object.entries(GROUP_IDS).forEach(([group, ids]) => {
+    ids.forEach((id) => {
+      const habit = dict.habits[id];
+      const row = make('li', undefined, 'item');
+      const label = make('label');
+      const input = make('input');
+      input.type = 'checkbox';
+      const titleEl = make('span', habit.title);
+      label.append(input, titleEl);
+      const info = make('button');
+      info.type = 'button';
+      info.setAttribute('aria-label', dict.infoAriaPrefix + habit.title);
+      info.setAttribute('aria-expanded', 'false');
+      info.setAttribute('aria-controls', 'info-' + id);
+      info.append(make('span', 'i'));
+      const explanation = make('div', undefined, 'explanation');
+      explanation.id = 'info-' + id;
+      explanation.hidden = true;
+      const noteEl = make('p', habit.note);
+      const sourceEl = make('p', habit.source, 'source-label');
+      explanation.append(noteEl, sourceEl);
+      info.addEventListener('click', () => {
+        explanation.hidden = !explanation.hidden;
+        info.setAttribute('aria-expanded', String(!explanation.hidden));
+      });
+      input.addEventListener('change', () => {
+        state.checks[id] = input.checked;
+        refreshChecklist();
+        save();
+      });
+      row.append(label, info, explanation);
+      byId(group + '-list').append(row);
+      controls.set(id, input);
+      habitNodes.set(id, { titleEl, infoBtn: info, noteEl, sourceEl });
+      byId(group + '-segments').append(make('i'));
+    });
+  });
+}
+function refreshChecklist() {
+  let total = 0;
+  Object.entries(GROUP_IDS).forEach(([name, ids]) => {
+    const count = ids.filter((id) => state.checks[id] === true).length;
+    byId(name + '-count').textContent = count + ' / ' + ids.length;
+    ids.forEach((id, index) => {
+      controls.get(id).checked = state.checks[id] === true;
+      byId(name + '-segments').children[index].classList.toggle('filled', index < count);
+    });
+    total += count;
+  });
+  byId('total').textContent = t().formatTotal(total, ALL_IDS.length);
+  updatePrompt();
+}
+function buildScale() {
+  for (let score = 0; score <= 10; score++) {
+    const label = make('label');
+    const input = make('input');
+    input.type = 'radio';
+    input.name = 'score';
+    input.value = String(score);
+    input.id = 'score-' + score;
+    input.addEventListener('change', () => {
+      selectedScore = score;
+      recordedTodayScore = null;
+      byId('rating-status').textContent = '';
+      updateScoreButton();
+    });
+    label.append(input, make('span', String(score)));
+    byId('scale').append(label);
+  }
+}
+function updateScoreButton() {
+  const exists = Object.hasOwn(state.scores, today());
+  byId('save-rating').disabled = selectedScore === null || state.scores[today()] === selectedScore;
+  byId('save-rating').textContent = exists ? t().updateRating : t().saveRating;
+}
+function entries() {
+  return Object.entries(state.scores).filter(([date, score]) =>
+    /^\d{4}-\d{2}-\d{2}$/.test(date) && Number.isFinite(dateValue(date).getTime()) &&
+    Number.isInteger(score) && score >= 0 && score <= 10
+  ).sort(([a],[b]) => a.localeCompare(b)).slice(-12);
+}
+function refreshHistory() {
+  const scores = entries();
+  byId('rating-empty').hidden = scores.length > 0;
+  byId('rating-history').hidden = !scores.length;
+  chart.hidden = !scores.length;
+  const dict = t();
+  byId('ratings-list').replaceChildren(...scores.toReversed().map(([date, score]) => {
+    const row = make('li');
+    const time = make('time', dateFormat.format(dateValue(date)));
+    time.dateTime = date;
+    row.append(time, document.createTextNode(dict.formatHistoryScore(score)));
+    return row;
+  }));
+  drawChart();
+}
+function drawChart() {
+  const ctx = chart.getContext('2d');
+  const width = chart.clientWidth;
+  const height = chart.clientHeight;
+  const scores = entries();
+  if (!ctx || !width || !height || !scores.length) return;
+  const ratio = Math.min(devicePixelRatio || 1, 3);
+  chart.width = Math.round(width * ratio);
+  chart.height = Math.round(height * ratio);
+  ctx.setTransform(ratio, 0, 0, ratio, 0, 0);
+  const css = getComputedStyle(document.documentElement);
+  const line = css.getPropertyValue('--line').trim();
+  const muted = css.getPropertyValue('--muted').trim();
+  const rose = css.getPropertyValue('--rose').trim();
+  const left = 26, right = width - 18, top = 14, bottom = height - 23;
+  const y = (score) => bottom - score / 10 * (bottom - top);
+  const start = dateValue(scores[0][0]).getTime();
+  const finish = dateValue(scores.at(-1)[0]).getTime();
+  const x = (date) => finish === start ? (left + right) / 2 : left + (dateValue(date).getTime() - start) / (finish - start) * (right - left);
+  ctx.font = '11px system-ui';
+  ctx.textAlign = 'right';
+  ctx.textBaseline = 'middle';
+  ctx.fillStyle = muted;
+  ctx.strokeStyle = line;
+  [0, 5, 10].forEach((value) => {
+    ctx.fillText(String(value), left - 7, y(value));
+    ctx.beginPath();
+    ctx.moveTo(left, y(value));
+    ctx.lineTo(right, y(value));
+    ctx.stroke();
+  });
+  ctx.strokeStyle = rose;
+  ctx.lineWidth = 2;
+  ctx.beginPath();
+  scores.forEach(([date, score], index) => {
+    if (index) ctx.lineTo(x(date), y(score));
+    else ctx.moveTo(x(date), y(score));
+  });
+  ctx.stroke();
+  ctx.fillStyle = rose;
+  scores.forEach(([date, score]) => {
+    ctx.beginPath();
+    ctx.arc(x(date), y(score), 3.3, 0, Math.PI * 2);
+    ctx.fill();
+  });
+  ctx.fillStyle = muted;
+  ctx.textAlign = scores.length === 1 ? 'center' : 'left';
+  ctx.fillText(dateFormat.format(dateValue(scores[0][0])), x(scores[0][0]), height - 7);
+  if (scores.length > 1) {
+    ctx.textAlign = 'right';
+    ctx.fillText(dateFormat.format(dateValue(scores.at(-1)[0])), right, height - 7);
+  }
+}
+function updatePrompt() {
+  const dict = t();
+  const focus = byId('focus').value;
+  const selectedTopic = focus && dict.habits[focus] ? dict.habits[focus].topic : '';
+  const include = byId('include').checked;
+  const checkedTitles = include ? ALL_IDS.filter((id) => state.checks[id] === true).map((id) => dict.habits[id].title) : [];
+  byId('prompt').value = dict.buildPrompt(selectedTopic, checkedTitles).filter(Boolean).join('\n\n');
+  copyStatusKey = '';
+  byId('copy-status').textContent = '';
+}
+
+ALL_IDS.forEach((id) => {
+  const option = make('option', t().habits[id].topic);
+  option.value = id;
+  byId('focus').append(option);
+  focusOptions.set(id, option);
+});
+buildChecklist();
+buildScale();
+for (const btn of document.querySelectorAll('#lang-switch button')) {
+  btn.addEventListener('click', () => applyLang(btn.dataset.lang, true));
+}
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return;
+  if (e.data?.channel === 'airoppean-host-theme') {
+    if (e.data.theme === 'light' || e.data.theme === 'dark') {
+      applyTheme(e.data.theme);
+    }
+    if (typeof e.data.lang === 'string') {
+      applyLang(e.data.lang, false);
+    }
+  }
+});
+
+let initialLang = 'en';
+try {
+  const savedLang = localStorage.getItem(langKey);
+  if (savedLang && SUPPORTED_LANGS.includes(savedLang)) initialLang = savedLang;
+} catch {}
+applyLang(initialLang, false);
+
+byId('checklist').inert = true;
+byId('rating-form').inert = true;
+byId('prompt-form').inert = true;
+
+byId('save-rating').addEventListener('click', () => {
+  if (selectedScore === null) return;
+  state.scores[today()] = selectedScore;
+  recordedTodayScore = selectedScore;
+  byId('rating-status').textContent = t().formatRecordedToday(selectedScore);
+  updateScoreButton();
+  refreshHistory();
+  save();
+});
+byId('focus').addEventListener('change', updatePrompt);
+byId('include').addEventListener('change', updatePrompt);
+byId('prompt-form').addEventListener('submit', (event) => event.preventDefault());
+byId('copy').addEventListener('click', async () => {
+  const prompt = byId('prompt');
+  const copyStatus = byId('copy-status');
+  try {
+    await navigator.clipboard.writeText(prompt.value);
+    copyStatusKey = 'copied';
+    copyStatus.textContent = t().copyCopied;
+  } catch {
+    prompt.focus();
+    prompt.select();
+    let copied = false;
+    try { copied = document.execCommand('copy'); } catch {}
+    copyStatusKey = copied ? 'copied' : 'selected';
+    copyStatus.textContent = copied ? t().copyCopied : t().copySelected;
+  }
+});
+function revealSources() {
+  const target = document.getElementById(location.hash.slice(1));
+  if (target?.closest('#sources')) byId('sources').open = true;
+}
+window.addEventListener('hashchange', revealSources);
+document.querySelectorAll('a[href^="#src-"]').forEach((link) => {
+  link.addEventListener('click', () => { byId('sources').open = true; });
+});
+revealSources();
+new ResizeObserver(drawChart).observe(chart);
+matchMedia('(prefers-color-scheme: dark)').addEventListener('change', drawChart);
+load();
+</script>
+</body>
+</html>

@@ -99,7 +99,7 @@ test("all published catalog examples pass MCP validate_app with zero warnings", 
   const listResp = await page.request.get(url + "/api/examples");
   assert.equal(listResp.status(), 200);
   const { examples } = await listResp.json();
-  assert.deepEqual(examples.map(item => item.slug), ["week", "shop", "habits"]);
+  assert.equal(examples.length, 7);
 
   for (const item of examples) {
     const detailResp = await page.request.get(url + "/api/examples/" + item.slug);

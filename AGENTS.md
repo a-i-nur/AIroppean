@@ -30,6 +30,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | [`apps/api/app/mcp_server.py`](apps/api/app/mcp_server.py) | Public MCP tools: `get_workspace_rules`, `list_examples`, `get_example`, `validate_app`. |
 | [`apps/api/app/validator.py`](apps/api/app/validator.py) | Shared manifest, HTML sandbox/CSP/offline/XSS, and data-size validator used by MCP and seeding. |
 | [`apps/api/app/catalog.py`](apps/api/app/catalog.py) | Catalog loading and query helpers for bundled and seeded example apps. |
+| [`apps/api/app/examples/`](apps/api/app/examples/) | Standalone multilingual catalog apps, each with a manifest and a self-contained HTML entry point. |
 | [`apps/api/app/seed.py`](apps/api/app/seed.py) | Idempotent startup seeding of published catalog examples into PostgreSQL. |
 | [`apps/api/app/models.py`](apps/api/app/models.py) & [`schemas.py`](apps/api/app/schemas.py) | SQLAlchemy ORM models and Pydantic response/request schemas. |
 | [`apps/api/app/db.py`](apps/api/app/db.py) & [`config.py`](apps/api/app/config.py) | Database engine/session setup and environment settings. |

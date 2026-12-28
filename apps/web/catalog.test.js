@@ -3,6 +3,15 @@ import { after, before, test } from "node:test";
 import { chromium } from "playwright-core";
 
 const url = process.env.SITE_URL || "http://127.0.0.1:8081";
+const slugs = [
+  "atlas-of-small-wins",
+  "dental-journal",
+  "doomsday-watchlist",
+  "feynman",
+  "frankfurt-housing",
+  "longer-and-better",
+  "software-engineer-resume"
+];
 let browser;
 
 before(async () => {
@@ -37,15 +46,15 @@ test("API catalog endpoints and public MCP are proxied through NGINX with correc
   const listData = await listResp.json();
   assert.deepEqual(
     listData.examples.map(item => item.slug),
-    ["week", "shop", "habits"],
+    slugs,
   );
 
-  const detailResp = await page.request.get(url + "/api/examples/week");
+  const detailResp = await page.request.get(url + "/api/examples/atlas-of-small-wins");
   assert.equal(detailResp.status(), 200);
   const detail = await detailResp.json();
-  assert.equal(detail.slug, "week");
-  assert.equal(detail.manifest.id, "week");
-  assert.match(detail.html, /Weekly Planner/);
+  assert.equal(detail.slug, slugs[0]);
+  assert.equal(detail.manifest.id, slugs[0]);
+  assert.match(detail.html, /Atlas of Small Wins/);
 
   assert.equal((await page.request.get(url + "/api/examples/does-not-exist")).status(), 404);
   assert.equal((await page.request.get(url + "/api/examples/Bad_Slug")).status(), 422);
@@ -77,10 +86,11 @@ test("browser showcase loads catalog metadata from /api/examples and falls back 
   const page = await open(t);
   await page.goto(url + "/#workspace");
   await page.waitForFunction(() => document.querySelector("#workspace")?.dataset.catalogSource === "api");
-  assert.equal(await page.locator('[data-catalog-app="week"]').getAttribute("data-catalog-version"), "1.0.0");
-  assert.equal(await page.locator('[data-catalog-app="shop"]').getAttribute("data-catalog-version"), "1.0.0");
-  assert.equal(await page.locator('[data-catalog-app="habits"]').getAttribute("data-catalog-version"), "1.0.0");
-  assert.equal(await page.locator('[data-catalog-app="week"] svg.app-ico').count(), 1);
+  for (const slug of slugs) {
+    const button = page.locator(`[data-catalog-app="${slug}"]`);
+    assert.equal(await button.getAttribute("data-catalog-version"), "1.0.0");
+    assert.equal(await button.locator("svg.app-ico").count(), 1);
+  }
 
   // Offline reload uses the built-in guest templates cleanly without page errors
   await page.waitForFunction(() => navigator.serviceWorker.controller);
@@ -91,7 +101,7 @@ test("browser showcase loads catalog metadata from /api/examples and falls back 
   assert.ok(await page.locator("#template").isVisible());
 });
 
-test("additional published catalog examples render in Templates and open in the isolated runner", async t => {
+test("additional published catalog examples render in Examples and open in the isolated runner", async t => {
   const page = await open(t);
   await page.route("**/api/examples", async route => {
     const response = await route.fetch();
@@ -172,4 +182,130 @@ test("additional published catalog examples render in Templates and open in the 
   await frame.getByText("3", { exact: true }).waitFor();
   const persisted = await page.evaluate(() => JSON.parse(localStorage.getItem("airoppean.guest.catalog.quick-counter.v1")));
   assert.deepEqual(persisted, { count: 3 });
+});
+
+async function openExample(page, slug) {
+  const button = page.locator(`[data-catalog-app="${slug}"]`);
+  await button.click();
+  await page.locator(`[data-catalog-app="${slug}"][aria-current="page"]`).waitFor();
+  const app = page.frameLocator("#runner-host iframe");
+  await app.locator("html[data-theme]").waitFor();
+  return app;
+}
+
+test("all seven examples follow host language and theme without reloading the iframe", async t => {
+  const page = await open(t);
+  await page.goto(url + "/#workspace");
+  for (const slug of slugs) {
+    const app = await openExample(page, slug);
+    const titles = new Set();
+    for (const lang of ["de", "fr", "ru", "en"]) {
+      await page.click(`[data-lang="${lang}"]`);
+      await page.click("#theme-btn");
+      const theme = await page.locator("html").getAttribute("data-theme");
+      await app.locator(`html[lang="${lang}"][data-theme="${theme}"]`).waitFor();
+      const title = await page.locator("#runner-title").textContent();
+      titles.add(title);
+      assert.equal(await page.locator("#runner-host iframe").getAttribute("title"), title);
+      assert.equal(await page.locator(`[data-catalog-app="${slug}"] span`).textContent(), title + ".html");
+      await page.setViewportSize({ width: 360, height: 800 });
+      const overflow = await app.locator("html").evaluate(el => el.scrollWidth - el.clientWidth);
+      assert.ok(overflow <= 1, `${slug} ${lang} overflows by ${overflow}px`);
+      await page.setViewportSize({ width: 1280, height: 800 });
+    }
+    assert.equal(titles.size, 4, slug);
+  }
+});
+
+test("editable examples save guest records inside the sandbox and restore them on reopen", async t => {
+  const page = await open(t);
+  await page.goto(url + "/#workspace");
+  const persisted = slug => page.waitForFunction(
+    id => localStorage.getItem("airoppean.guest.catalog." + id + ".v1") !== null, slug,
+  );
+
+  const atlas = await openExample(page, "atlas-of-small-wins");
+  await atlas.locator("#add").click();
+  await atlas.locator("#task-title").fill("Read a chapter");
+  await atlas.locator("#save-btn").click();
+  await persisted("atlas-of-small-wins");
+  await atlas.locator("#tasks li button").first().click();
+  await atlas.locator("#restart").click();
+  await atlas.locator("#reset-confirm").click();
+  await atlas.locator("#restart:disabled").waitFor();
+
+  const dental = await openExample(page, "dental-journal");
+  await dental.locator("#chart button[data-tooth]").first().click();
+  await dental.locator("#field-note").fill("Sample checkup");
+  await dental.locator("#save-edit").click();
+  await persisted("dental-journal");
+
+  const movies = await openExample(page, "doomsday-watchlist");
+  await movies.locator(".tick").first().check();
+  await persisted("doomsday-watchlist");
+
+  const lesson = await openExample(page, "feynman");
+  await lesson.locator("#draft").fill("A sample explanation");
+  await persisted("feynman");
+
+  const housing = await openExample(page, "frankfurt-housing");
+  await housing.locator("#nav-payments").click();
+  const rent = housing.locator("#payment-fields input").first();
+  await rent.fill("825");
+  await rent.blur();
+  await persisted("frankfurt-housing");
+
+  const habits = await openExample(page, "longer-and-better");
+  await habits.locator("#scale label").nth(7).click();
+  await habits.locator("#save-rating").click();
+  await persisted("longer-and-better");
+
+  await page.reload();
+  await (await openExample(page, "atlas-of-small-wins")).getByText("Read a chapter").first().waitFor();
+  const chart = await openExample(page, "dental-journal");
+  await chart.locator("#chart button[data-tooth]").first().click();
+  assert.equal(await chart.locator("#field-note").inputValue(), "Sample checkup");
+  await (await openExample(page, "doomsday-watchlist")).locator(".tick:checked").waitFor();
+  const restored = await openExample(page, "feynman");
+  assert.equal(await restored.locator("#draft").inputValue(), "A sample explanation");
+  const calculator = await openExample(page, "frankfurt-housing");
+  assert.equal(await calculator.locator("#payment-fields input").first().inputValue(), "825");
+  await (await openExample(page, "longer-and-better")).locator("#score-7:checked").waitFor({ state: "attached" });
+});
+
+test("HTML downloads contain the original app without guest edits", async t => {
+  const page = await open(t);
+  await page.goto(url + "/#workspace");
+  const slug = "atlas-of-small-wins";
+  const app = await openExample(page, slug);
+  await app.locator("#add").click();
+  await app.locator("#task-title").fill("Private sample text");
+  await app.locator("#save-btn").click();
+  await app.getByText("Private sample text").first().waitFor();
+  const downloading = page.waitForEvent("download");
+  await page.click("#runner-download");
+  const file = await downloading;
+  assert.equal(file.suggestedFilename(), slug + ".html");
+  const source = await (await page.request.get(url + "/api/examples/" + slug)).json();
+  const stream = await file.createReadStream();
+  const chunks = [];
+  for await (const chunk of stream) chunks.push(chunk);
+  assert.equal(Buffer.concat(chunks).toString(), source.html);
+  assert.ok(!source.html.includes("Private sample text"));
+});
+
+test("unreadable guest records cannot be replaced with sample values", async t => {
+  const page = await open(t);
+  await page.goto(url + "/#workspace");
+  const key = "airoppean.guest.catalog.frankfurt-housing.v1";
+  for (const raw of ["{bad json", '{"version":2,"values":{"future":1}}']) {
+    await page.evaluate(([key, raw]) => localStorage.setItem(key, raw), [key, raw]);
+    const housing = await openExample(page, "frankfurt-housing");
+    await housing.getByText("Could not load saved values.", { exact: false }).waitFor();
+    const rent = housing.locator("#payment-fields input").first();
+    await rent.fill("825");
+    await rent.blur();
+    await page.locator('[data-tool="learn"]').click();
+    assert.equal(await page.evaluate(key => localStorage.getItem(key), key), raw);
+  }
 });

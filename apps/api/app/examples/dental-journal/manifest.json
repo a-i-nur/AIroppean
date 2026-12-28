@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "dental-journal",
+  "name": "Dental Map & Journal",
+  "icon": "tooth",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

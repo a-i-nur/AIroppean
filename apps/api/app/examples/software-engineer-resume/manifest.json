@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "software-engineer-resume",
+  "name": "Software Engineer Resume",
+  "icon": "file",
+  "entry": "index.html"
+}

@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "frankfurt-housing",
+  "name": "Frankfurt Housing in Numbers",
+  "icon": "home",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

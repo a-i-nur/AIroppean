@@ -1,0 +1,1101 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Atlas of Small Wins</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f5f3ea;
+  --paper: #fffcf4;
+  --ink: #20352f;
+  --muted: #52665c;
+  --line: #dedfd1;
+  --green: #245c46;
+  --button-text: #fffdf5;
+  --mint: #e4eee0;
+  --gold: #d3a859;
+  --amber: #845720;
+  --serif: Georgia, 'Times New Roman', serif;
+  font: 16px/1.5 system-ui, sans-serif;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --bg: #111f1c;
+    --paper: #1a2c25;
+    --ink: #f1eee0;
+    --muted: #afc0b5;
+    --line: #3a4b41;
+    --green: #a7d6a9;
+    --button-text: #142a21;
+    --mint: #253f33;
+    --amber: #f0c781;
+  }
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #111f1c;
+  --paper: #1a2c25;
+  --ink: #f1eee0;
+  --muted: #afc0b5;
+  --line: #3a4b41;
+  --green: #a7d6a9;
+  --button-text: #142a21;
+  --mint: #253f33;
+  --amber: #f0c781;
+}
+* { box-sizing: border-box }
+body { margin: 0; background: var(--bg); color: var(--ink) }
+button, input { font: inherit }
+button { cursor: pointer; color: inherit }
+button:focus-visible, input:focus-visible { outline: 3px solid var(--gold); outline-offset: 3px }
+button:disabled { opacity: .5; cursor: default }
+[hidden] { display: none !important }
+.shell { width: min(1320px, 100%); margin: auto; padding: 18px clamp(16px, 4vw, 56px) 36px }
+.masthead { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 10px 12px; border-bottom: 1px solid var(--line); padding-bottom: 12px }
+.brand { display: flex; align-items: center; gap: 10px; color: var(--green); font-size: .73rem; font-weight: 850; letter-spacing: .14em; text-transform: uppercase }
+.seal { display: grid; place-items: center; width: 35px; aspect-ratio: 1; border: 1px solid var(--line); border-radius: 50%; font-size: 1.15rem }
+.masthead-actions { display: flex; align-items: center; flex-wrap: wrap; gap: 8px; margin-left: auto }
+.lang-switch { display: inline-flex; align-items: center; padding: 2px; border: 1px solid var(--line); border-radius: 10px; background: var(--paper) }
+.lang-switch button { min-height: 36px; min-width: 34px; padding: 4px 8px; border: 0; border-radius: 7px; background: transparent; color: var(--muted); font-size: .74rem; font-weight: 750; letter-spacing: .04em }
+.lang-switch button:hover { background: var(--mint); color: var(--ink) }
+.lang-switch button[aria-pressed="true"] { background: var(--mint); color: var(--green) }
+.quiet, .primary { min-height: 44px; padding: 8px 14px; border-radius: 10px; font-size: .85rem; font-weight: 750 }
+.quiet { background: transparent; border: 1px solid var(--line) }
+.quiet:hover:not(:disabled) { background: var(--mint) }
+.primary { border: 1px solid transparent; background: var(--green); color: var(--button-text) }
+.primary:hover { filter: brightness(1.13) }
+.intro { padding: clamp(24px, 4vw, 45px) 0 clamp(20px, 3vw, 31px) }
+h1, h2, p { margin: 0 }
+h1 { font: normal clamp(2.5rem, 6.1vw, 5.2rem)/.99 var(--serif); letter-spacing: -.059em }
+.intro p { margin-top: 15px; max-width: 62ch; font-size: clamp(.93rem, 1.6vw, 1.06rem); color: var(--muted) }
+.board { display: grid; grid-template-columns: minmax(0, 1.65fr) minmax(300px, 1fr); align-items: start; gap: 16px }
+.card { border: 1px solid var(--line); border-radius: 19px; background: var(--paper); min-width: 0 }
+.panel-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 16px 18px }
+h2 { font: normal clamp(1.52rem, 2.6vw, 1.9rem)/1.07 var(--serif); letter-spacing: -.035em }
+.panel-head p, .dialog p { color: var(--muted); font-size: .82rem; margin-top: 4px }
+.map-card { padding: 0 10px 12px }
+.map-card .panel-head { padding-inline: 8px }
+.progress { display: grid; justify-items: end; gap: 5px; flex: 0 0 min(28%, 138px); color: var(--green); font-size: .86rem; font-weight: 800; font-variant-numeric: tabular-nums }
+progress { appearance: none; width: 100%; height: 6px; border: 0; border-radius: 12px; color: var(--green); background: var(--mint); overflow: hidden }
+progress::-webkit-progress-bar { background: var(--mint) }
+progress::-webkit-progress-value { background: var(--green); border-radius: 12px; transition: width .3s ease }
+progress::-moz-progress-bar { background: var(--green); border-radius: 12px }
+.stage { position: relative; aspect-ratio: 780 / 510; border-radius: 13px; overflow: hidden; background: #102b30; isolation: isolate }
+canvas, .markers, .confetti { position: absolute; inset: 0; width: 100%; height: 100% }
+.markers { pointer-events: none }
+.pin { position: absolute; transform: translate(-50%, -50%); display: grid; place-items: center; width: 44px; height: 44px; background: transparent; border: 0; border-radius: 50%; color: #fffbeb; pointer-events: auto }
+.pin span { display: grid; place-items: center; min-width: 30px; height: 30px; padding: 0 4px; background: #233b38; border: 1px solid #e0dfbf; border-radius: 50%; font: 780 .76rem/1 system-ui; box-shadow: 0 2px 6px #14282585; transition: background .2s, transform .2s }
+.pin:hover span, .pin.active span { transform: scale(1.16); background: #fff3cc; color: #183728 }
+.pin[aria-pressed=true]:not(:hover):not(.active) span { color: #1b392d; background: #e2f2c9 }
+.pin.compact { width: 24px; height: 24px; padding: 0 }
+.pin.compact span { min-width: 20px; height: 20px; font-size: .62rem }
+.map-footer { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 5px 14px; padding: 12px 8px 0; color: var(--muted); font-size: .76rem }
+.legend { display: flex; flex-wrap: wrap; gap: 8px 14px }
+.legend span { display: inline-flex; gap: 6px; align-items: center }
+.dot { width: 9px; height: 9px; border: 1px solid #34392e59; border-radius: 50%; background: #a49b88 }
+.dot.open { background: #89b570 }
+.region { font-weight: 750 }
+.journal .panel-head { border-bottom: 1px solid var(--line); flex-wrap: wrap }
+.tasks { list-style: none; padding: 5px 10px; margin: 0; display: grid; gap: 2px }
+.task { display: grid; grid-template-columns: minmax(0, 1fr) 44px; align-items: center; border-radius: 10px }
+.task:hover, .task.active { background: var(--mint) }
+.task + .task { border-top: 1px solid var(--line) }
+.task-toggle, .edit { background: none; border: 0; min-height: 48px; border-radius: 8px }
+.task-toggle { display: flex; align-items: center; gap: 10px; padding: 6px 6px 6px 8px; text-align: left; min-width: 0 }
+.check { flex: 0 0 25px; height: 25px; display: grid; place-items: center; border: 1px solid var(--line); border-radius: 7px; color: var(--muted); font-size: .67rem; font-weight: 780 }
+.task-toggle[aria-pressed=true] .check { background: var(--green); color: var(--button-text); border-color: var(--green) }
+.task-toggle[aria-pressed=true] .title { text-decoration: line-through; color: var(--muted) }
+.task .title { display: block; font-size: .86rem; font-weight: 750; line-height: 1.3; overflow-wrap: anywhere }
+.task small { display: block; color: var(--muted); font-size: .7rem; line-height: 1.2; margin-top: 3px }
+.edit { min-height: 44px; font-size: 1.18rem; color: var(--muted) }
+.edit:hover { color: var(--green); background: var(--paper) }
+.save-status, .empty { color: var(--muted); font-size: .78rem; padding: 10px 18px 14px }
+.save-status.error { color: var(--amber) }
+.win { display: flex; align-items: center; gap: 12px; margin-top: 12px; padding: 12px 15px; border: 1px solid var(--gold); border-radius: 12px; background: var(--mint) }
+.win strong { display: block; font: bold 1.15rem var(--serif) }
+.win p { color: var(--muted); font-size: .82rem; margin-top: 3px }
+.win-star { color: var(--amber); font-size: 1.6rem }
+.confetti { pointer-events: none; z-index: 2 }
+.confetti i { position: absolute; top: -4%; width: 7px; height: 10px; border-radius: 2px; animation: fall 1.65s ease-in both }
+@keyframes fall { to { top: 108%; transform: translateX(30px) rotate(620deg); opacity: .1 } }
+.dialog { border: 1px solid var(--line); border-radius: 17px; background: var(--paper); color: var(--ink); width: min(440px, calc(100% - 32px)); padding: 20px }
+.dialog::backdrop { background: #102522aa }
+.dialog form { display: grid; gap: 15px }
+.dialog label { display: grid; gap: 5px; font-size: .82rem; font-weight: 750 }
+.dialog input { width: 100%; min-height: 44px; padding: 8px 10px; color: var(--ink); border: 1px solid var(--line); border-radius: 8px; background: var(--bg) }
+.dialog footer { display: flex; flex-wrap: wrap; gap: 8px; justify-content: end }
+.dialog .remove { margin-right: auto; color: var(--amber) }
+@media (max-width: 790px) {
+  .board { grid-template-columns: minmax(0, 1fr) }
+  .stage { aspect-ratio: 780 / 530 }
+}
+@media (max-width: 430px) {
+  .shell { padding-inline: 12px }
+  .panel-head { gap: 8px }
+  .map-card { padding-inline: 7px }
+  .map-footer { font-size: .7rem }
+  .pin span { min-width: 25px; height: 25px; font-size: .68rem }
+  .masthead-actions { width: 100%; justify-content: space-between }
+  .quiet, .primary { padding: 8px 12px; font-size: .82rem }
+}
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation: none !important; transition: none !important }
+}
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand"><span class="seal" aria-hidden="true">✦</span> <span id="brand-name">Heather Island</span></div>
+    <div class="masthead-actions">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      <button class="quiet" id="restart" type="button" disabled>Reset progress</button>
+    </div>
+  </header>
+  <section class="intro">
+    <h1 id="hero-title">Atlas of Small Wins</h1>
+    <p id="hero-subtitle">Checking off a task feels good. Bringing a whole island back to color feels even better. Every finished win restores color to one land. Check off tasks in the journal or directly on the map.</p>
+  </section>
+  <div class="board">
+    <section class="card map-card" aria-labelledby="map-title">
+      <header class="panel-head">
+        <div><h2 id="map-title">Island Map</h2><p id="map-caption">Bring color back to every land</p></div>
+        <div class="progress"><span id="score" aria-live="polite">0 / 10</span><progress id="progress" max="10" value="0" aria-label="Exploration progress"></progress></div>
+      </header>
+      <div class="stage" id="stage">
+        <canvas id="island" width="780" height="510" aria-hidden="true"></canvas>
+        <div class="markers" id="markers" aria-label="Tasks on the map"></div>
+        <div class="confetti" id="confetti" aria-hidden="true"></div>
+      </div>
+      <div class="map-footer">
+        <div class="legend"><span><i class="dot"></i> <span id="legend-pending">Still ahead</span></span><span><i class="dot open"></i> <span id="legend-done">Completed</span></span></div>
+        <span class="region" id="region">Heather Sea</span>
+      </div>
+      <div class="win" id="win" role="status" hidden>
+        <span class="win-star" aria-hidden="true">✦</span>
+        <div><strong id="win-title">The island is in full color!</strong><p id="win-desc">Every task is complete. Wonderful work — take a moment to breathe it in.</p></div>
+      </div>
+    </section>
+    <section class="card journal" aria-labelledby="journal-title">
+      <header class="panel-head">
+        <div><h2 id="journal-title">Task Journal</h2><p id="remaining">10 tasks ahead</p></div>
+        <button class="primary" id="add" type="button" disabled>+ Add</button>
+      </header>
+      <ol class="tasks" id="tasks"></ol>
+      <p class="empty" id="empty" hidden>Add your first task to reveal a new land on the map.</p>
+      <p class="save-status" id="save-status" role="status">Loading journal…</p>
+    </section>
+  </div>
+</main>
+<dialog class="dialog" id="editor" aria-labelledby="editor-title">
+  <form id="edit-form">
+    <h2 id="editor-title">New task</h2>
+    <label><span id="task-label">Task</span><input id="task-title" maxlength="120" required placeholder="e.g., Water the plants"></label>
+    <label><span id="land-label">Land name</span><input id="land-title" maxlength="44" placeholder="Leave as suggested or write your own"></label>
+    <footer>
+      <button class="quiet remove" id="remove" type="button" hidden>Delete</button>
+      <button class="quiet" id="cancel" type="button">Cancel</button>
+      <button class="primary" id="save-btn" type="button">Save</button>
+    </footer>
+  </form>
+</dialog>
+<dialog class="dialog" id="reset-dialog" aria-labelledby="reset-title">
+  <form method="dialog" id="reset-form">
+    <div><h2 id="reset-title">Reset progress?</h2><p id="reset-desc">The map will fade back to monochrome. All your tasks and land names will stay safe.</p></div>
+    <footer><button class="quiet" id="reset-cancel" type="button">Cancel</button><button class="primary" id="reset-confirm" type="button">Reset</button></footer>
+  </form>
+</dialog>
+<script>
+'use strict';
+const byId = (id) => document.getElementById(id);
+const storageKey = 'airoppean.atlas-of-small-wins.v1';
+const maxTasks = 60;
+
+const I18N = {
+  en: {
+    pageTitle: 'Atlas of Small Wins',
+    brand: 'Heather Island',
+    langLabel: 'Language',
+    restart: 'Reset progress',
+    heroTitle: 'Atlas of Small Wins',
+    heroSubtitle: 'Checking off a task feels good. Bringing a whole island back to color feels even better. Every finished win restores color to one land. Check off tasks in the journal or directly on the map.',
+    mapTitle: 'Island Map',
+    mapCaptionOpen: 'Bring color back to every land',
+    mapCaptionComplete: 'Every land is illuminated',
+    progressLabel: 'Exploration progress',
+    markersLabel: 'Tasks on the map',
+    legendPending: 'Still ahead',
+    legendDone: 'Completed',
+    seaName: 'Heather Sea',
+    compassNorth: 'N',
+    winTitle: 'The island is in full color!',
+    winDesc: 'Every task is complete. Wonderful work — take a moment to breathe it in.',
+    journalTitle: 'Task Journal',
+    addButton: '+ Add',
+    maxTasksHint: (n) => 'A single map holds up to ' + n + ' tasks',
+    remainingLoading: 'Your tasks',
+    remainingComplete: 'All tasks completed',
+    remainingEmpty: 'Your tasks will appear here',
+    remainingAhead: (n) => n === 1 ? '1 task ahead' : n + ' tasks ahead',
+    emptyText: 'Add your first task to reveal a new land on the map.',
+    editAria: (title) => 'Edit: ' + title,
+    status: {
+      loading: 'Loading journal…',
+      readyProject: 'Progress is saved in your workspace',
+      readyBrowser: 'Progress is saved in this browser',
+      saving: 'Saving changes…',
+      savedProject: 'Saved in your workspace',
+      savedBrowser: 'Saved in this browser',
+      loadError: 'Could not open the journal. Check storage access and reload the page.',
+      saveError: 'Could not save changes. Check storage access and try again.'
+    },
+    editorNew: 'New task',
+    editorEdit: 'Edit task',
+    taskLabel: 'Task',
+    taskPlaceholder: 'e.g., Water the plants',
+    taskRequired: 'Please enter a task title.',
+    landLabel: 'Land name',
+    landPlaceholder: 'Leave as suggested or write your own',
+    removeBtn: 'Delete',
+    cancelBtn: 'Cancel',
+    saveBtn: 'Save',
+    resetTitle: 'Reset progress?',
+    resetDesc: 'The map will fade back to monochrome. All your tasks and land names will stay safe.',
+    resetCancel: 'Cancel',
+    resetConfirm: 'Reset',
+    fallbackLand: (n) => 'Far Reach ' + n,
+    examples: [
+      ['Do 15 push-ups', 'Watchtower Ridge'],
+      ['Pick up groceries', 'Amber Market'],
+      ['Read for 20 minutes', 'Tower of Tales'],
+      ['Take a 30-minute walk', 'Heather Hills'],
+      ['Water the plants', 'Moonlit Grove'],
+      ['Reply to an important message', 'Fox Hollow'],
+      ['Tidy up the desk', 'Millstone Vale'],
+      ['Cook dinner', 'Sunlit Cove'],
+      ['Call someone close', 'Harbor Beacon'],
+      ['Write down plans for tomorrow', 'Starlight Keep']
+    ],
+    extraLands: ['Mossy Cape', 'Cloud Pass', 'Brook Valley', 'Quiet Pier', 'Firefly Garden', 'Silver Woods']
+  },
+  de: {
+    pageTitle: 'Atlas kleiner Erfolge',
+    brand: 'Heideinsel',
+    langLabel: 'Sprache',
+    restart: 'Fortschritt zurücksetzen',
+    heroTitle: 'Atlas kleiner Erfolge',
+    heroSubtitle: 'Einen Punkt abzuhaken tut gut. Eine ganze Insel wieder zum Leuchten zu bringen noch mehr. Jeder kleine Erfolg schenkt einer Region ihre Farbe zurück. Hake Aufgaben im Journal oder direkt auf der Karte ab.',
+    mapTitle: 'Inselkarte',
+    mapCaptionOpen: 'Bringe alle Regionen wieder zum Leuchten',
+    mapCaptionComplete: 'Alle Regionen erstrahlen wieder',
+    progressLabel: 'Fortschritt der Entdeckung',
+    markersLabel: 'Aufgaben auf der Karte',
+    legendPending: 'Noch offen',
+    legendDone: 'Erledigt',
+    seaName: 'Heidemeer',
+    compassNorth: 'N',
+    winTitle: 'Die Insel strahlt wieder in voller Farbe!',
+    winDesc: 'Alle Aufgaben sind geschafft. Starke Leistung — jetzt darfst du kurz durchatmen.',
+    journalTitle: 'Aufgabenjournal',
+    addButton: '+ Hinzufügen',
+    maxTasksHint: (n) => 'Eine Karte fasst bis zu ' + n + ' Aufgaben',
+    remainingLoading: 'Deine Aufgaben',
+    remainingComplete: 'Alle Aufgaben erledigt',
+    remainingEmpty: 'Hier erscheinen deine Aufgaben',
+    remainingAhead: (n) => n === 1 ? '1 Aufgabe offen' : n + ' Aufgaben offen',
+    emptyText: 'Füge deine erste Aufgabe hinzu, um eine neue Region auf der Karte zu entdecken.',
+    editAria: (title) => 'Bearbeiten: ' + title,
+    status: {
+      loading: 'Journal wird geladen…',
+      readyProject: 'Fortschritt wird im Arbeitsbereich gespeichert',
+      readyBrowser: 'Fortschritt wird in diesem Browser gespeichert',
+      saving: 'Änderungen werden gespeichert…',
+      savedProject: 'Im Arbeitsbereich gespeichert',
+      savedBrowser: 'In diesem Browser gespeichert',
+      loadError: 'Das Journal konnte nicht geöffnet werden. Prüfe den Speicherzugriff und lade die Seite neu.',
+      saveError: 'Änderungen konnten nicht gespeichert werden. Prüfe den Speicherzugriff und versuche es erneut.'
+    },
+    editorNew: 'Neue Aufgabe',
+    editorEdit: 'Aufgabe bearbeiten',
+    taskLabel: 'Aufgabe',
+    taskPlaceholder: 'z. B. Blumen gießen',
+    taskRequired: 'Bitte gib eine Aufgabe ein.',
+    landLabel: 'Name der Region',
+    landPlaceholder: 'Vorschlag übernehmen oder eigenen Namen wählen',
+    removeBtn: 'Löschen',
+    cancelBtn: 'Abbrechen',
+    saveBtn: 'Speichern',
+    resetTitle: 'Fortschritt zurücksetzen?',
+    resetDesc: 'Die Karte verblasst wieder. Alle Aufgaben und Namen der Regionen bleiben erhalten.',
+    resetCancel: 'Abbrechen',
+    resetConfirm: 'Zurücksetzen',
+    fallbackLand: (n) => 'Fernland ' + n,
+    examples: [
+      ['15 Liegestütze machen', 'Wachturmhöhe'],
+      ['Einkaufen gehen', 'Bernsteinmarkt'],
+      ['20 Minuten lesen', 'Turm der Geschichten'],
+      ['Eine halbe Stunde spazieren', 'Heidehügel'],
+      ['Pflanzen gießen', 'Mondlichthain'],
+      ['Auf eine wichtige Nachricht antworten', 'Fuchsweiler'],
+      ['Schreibtisch aufräumen', 'Mühlental'],
+      ['Abendessen kochen', 'Sonnenbucht'],
+      ['Einen lieben Menschen anrufen', 'Leuchtfeuerkap'],
+      ['Pläne für morgen notieren', 'Sternenburg']
+    ],
+    extraLands: ['Mooskap', 'Wolkenpass', 'Bachtal', 'Stiller Kai', 'Glühwürmchengarten', 'Silberforst']
+  },
+  fr: {
+    pageTitle: 'Atlas des petites victoires',
+    brand: 'Île de Bruyère',
+    langLabel: 'Langue',
+    restart: 'Réinitialiser les progrès',
+    heroTitle: 'Atlas des petites victoires',
+    heroSubtitle: 'Cocher une tâche fait du bien. Redonner des couleurs à toute une île, encore plus. Chaque petite victoire ravive une terre. Cochez vos tâches dans le journal ou directement sur la carte.',
+    mapTitle: "Carte de l'île",
+    mapCaptionOpen: 'Redonnez vie à toutes les terres',
+    mapCaptionComplete: 'Toutes les terres sont illuminées',
+    progressLabel: "Progression de l'exploration",
+    markersLabel: 'Tâches sur la carte',
+    legendPending: 'À venir',
+    legendDone: 'Accompli',
+    seaName: 'Mer de Bruyère',
+    compassNorth: 'N',
+    winTitle: "L'île rayonne de nouveau !",
+    winDesc: 'Toutes les tâches sont accomplies. Beau travail — vous pouvez souffler un instant.',
+    journalTitle: 'Journal du jour',
+    addButton: '+ Ajouter',
+    maxTasksHint: (n) => "Une carte peut accueillir jusqu'à " + n + ' tâches',
+    remainingLoading: 'Vos tâches',
+    remainingComplete: 'Toutes les tâches accomplies',
+    remainingEmpty: 'Vos tâches apparaîtront ici',
+    remainingAhead: (n) => n === 1 ? '1 tâche à venir' : n + ' tâches à venir',
+    emptyText: 'Ajoutez votre première tâche pour révéler une nouvelle terre sur la carte.',
+    editAria: (title) => 'Modifier : ' + title,
+    status: {
+      loading: 'Chargement du journal…',
+      readyProject: 'Progression enregistrée dans votre espace',
+      readyBrowser: 'Progression enregistrée dans ce navigateur',
+      saving: 'Enregistrement en cours…',
+      savedProject: 'Enregistré dans votre espace',
+      savedBrowser: 'Enregistré dans ce navigateur',
+      loadError: "Impossible d'ouvrir le journal. Vérifiez l'accès au stockage et rechargez la page.",
+      saveError: "Impossible d'enregistrer. Vérifiez l'accès au stockage et réessayez."
+    },
+    editorNew: 'Nouvelle tâche',
+    editorEdit: 'Modifier la tâche',
+    taskLabel: 'Tâche',
+    taskPlaceholder: 'Ex. : Arroser les plantes',
+    taskRequired: 'Veuillez saisir un titre de tâche.',
+    landLabel: 'Nom de la terre',
+    landPlaceholder: 'Garder la suggestion ou choisir un nom',
+    removeBtn: 'Supprimer',
+    cancelBtn: 'Annuler',
+    saveBtn: 'Enregistrer',
+    resetTitle: 'Réinitialiser les progrès ?',
+    resetDesc: 'La carte redeviendra monochrome. Toutes vos tâches et tous les noms de terres seront conservés.',
+    resetCancel: 'Annuler',
+    resetConfirm: 'Réinitialiser',
+    fallbackLand: (n) => 'Terre Lointaine ' + n,
+    examples: [
+      ['Faire 15 pompes', 'Tour de Guet'],
+      ['Faire les courses', "Marché d'Ambre"],
+      ['Lire pendant 20 minutes', 'Tour des Contes'],
+      ['Marcher une demi-heure', 'Collines de Bruyère'],
+      ['Arroser les plantes', 'Bosquet de Lune'],
+      ['Répondre à un message important', 'Val aux Renards'],
+      ['Ranger le bureau', 'Vallon du Moulin'],
+      ['Préparer le dîner', 'Crique du Soleil'],
+      ['Appeler un proche', 'Phare des Retrouvailles'],
+      ['Noter les plans de demain', 'Citadelle des Étoiles']
+    ],
+    extraLands: ['Cap Moussu', 'Col des Nuages', 'Vallée des Ruisseaux', 'Quai Paisible', 'Jardin des Lucioles', "Bois d'Argent"]
+  },
+  ru: {
+    pageTitle: 'Атлас малых побед',
+    brand: 'Остров Вереска',
+    langLabel: 'Язык',
+    restart: 'Сбросить прогресс',
+    heroTitle: 'Атлас малых побед',
+    heroSubtitle: 'Поставить галочку приятно. Раскрасить целый остров — ещё приятнее. Каждое выполненное дело возвращает цвет одной земле. Отмечайте задачи в журнале или прямо на карте.',
+    mapTitle: 'Карта острова',
+    mapCaptionOpen: 'Верните цвет всем землям',
+    mapCaptionComplete: 'Все земли открыты',
+    progressLabel: 'Прогресс исследования',
+    markersLabel: 'Задачи на карте',
+    legendPending: 'Ещё предстоит',
+    legendDone: 'Выполнено',
+    seaName: 'Вересковое море',
+    compassNorth: 'С',
+    winTitle: 'Остров снова в цвете!',
+    winDesc: 'Все задачи выполнены. Отличная работа — теперь можно выдохнуть.',
+    journalTitle: 'Журнал дел',
+    addButton: '+ Добавить',
+    maxTasksHint: (n) => 'На одной карте помещается до ' + n + ' задач',
+    remainingLoading: 'Ваши задачи',
+    remainingComplete: 'Все дела выполнены',
+    remainingEmpty: 'Здесь появятся ваши задачи',
+    remainingAhead: (n) => {
+      const noun = { one: 'дело', few: 'дела', other: 'дел' }[ruPluralRules.select(n)] ?? 'дел';
+      return n + ' ' + noun + ' впереди';
+    },
+    emptyText: 'Добавьте первое дело, чтобы открыть новую землю на карте.',
+    editAria: (title) => 'Редактировать: ' + title,
+    status: {
+      loading: 'Загружаем журнал…',
+      readyProject: 'Прогресс сохраняется в рабочем пространстве',
+      readyBrowser: 'Прогресс сохраняется в этом браузере',
+      saving: 'Сохраняем изменения…',
+      savedProject: 'Сохранено в рабочем пространстве',
+      savedBrowser: 'Сохранено в этом браузере',
+      loadError: 'Не удалось открыть журнал. Проверьте доступ к хранилищу и перезагрузите страницу.',
+      saveError: 'Сохранить не удалось. Проверьте доступ к хранилищу и повторите изменение.'
+    },
+    editorNew: 'Новое дело',
+    editorEdit: 'Редактировать дело',
+    taskLabel: 'Задача',
+    taskPlaceholder: 'Например, полить цветы',
+    taskRequired: 'Напишите название задачи.',
+    landLabel: 'Название земли',
+    landPlaceholder: 'Можно оставить предложенное',
+    removeBtn: 'Удалить',
+    cancelBtn: 'Отмена',
+    saveBtn: 'Сохранить',
+    resetTitle: 'Сбросить прогресс?',
+    resetDesc: 'Карта снова поблекнет. Все задачи и названия земель сохранятся.',
+    resetCancel: 'Отмена',
+    resetConfirm: 'Сбросить',
+    fallbackLand: (n) => 'Дальний край ' + n,
+    examples: [
+      ['Сделать 15 отжиманий', 'Дозорная башня'],
+      ['Сходить за продуктами', 'Янтарный рынок'],
+      ['Почитать 20 минут', 'Башня сказаний'],
+      ['Прогуляться полчаса', 'Вересковые холмы'],
+      ['Полить растения', 'Лунная роща'],
+      ['Ответить на важное письмо', 'Лисья слобода'],
+      ['Разобрать рабочий стол', 'Мельничный дол'],
+      ['Приготовить ужин', 'Солнечная бухта'],
+      ['Позвонить близкому человеку', 'Маяк встреч'],
+      ['Записать планы на завтра', 'Звёздный замок']
+    ],
+    extraLands: ['Мшистый мыс', 'Облачный перевал', 'Долина ручьёв', 'Тихая пристань', 'Сад светляков', 'Серебряный бор']
+  }
+};
+
+const ruPluralRules = new Intl.PluralRules('ru');
+const supportedLangs = Object.keys(I18N);
+let currentLang = 'en';
+let statusKey = 'loading';
+let statusFailed = false;
+
+const t = () => I18N[currentLang];
+
+function normalizeLang(raw) {
+  if (typeof raw !== 'string') return 'en';
+  const code = raw.trim().toLowerCase().slice(0, 2);
+  return Object.prototype.hasOwnProperty.call(I18N, code) ? code : 'en';
+}
+
+function isBuiltInExampleField(index, fieldIndex, value) {
+  return supportedLangs.some((code) => {
+    const entry = I18N[code].examples[index];
+    return entry && entry[fieldIndex] === value;
+  });
+}
+
+function localizeSampleTasks(targetLang) {
+  const nextExamples = I18N[targetLang].examples;
+  tasks.forEach((task) => {
+    if (!task.id.startsWith('example-')) return;
+    const idx = Number(task.id.slice(8));
+    if (!Number.isInteger(idx) || idx < 0 || idx >= nextExamples.length) return;
+    if (isBuiltInExampleField(idx, 0, task.title)) task.title = nextExamples[idx][0];
+    if (isBuiltInExampleField(idx, 1, task.land)) task.land = nextExamples[idx][1];
+  });
+}
+
+function applyTranslations() {
+  const dict = t();
+  document.documentElement.lang = currentLang;
+  document.title = dict.pageTitle;
+  byId('brand-name').textContent = dict.brand;
+  byId('lang-switch').setAttribute('aria-label', dict.langLabel);
+  byId('restart').textContent = dict.restart;
+  byId('hero-title').textContent = dict.heroTitle;
+  byId('hero-subtitle').textContent = dict.heroSubtitle;
+  byId('map-title').textContent = dict.mapTitle;
+  byId('progress').setAttribute('aria-label', dict.progressLabel);
+  byId('markers').setAttribute('aria-label', dict.markersLabel);
+  byId('legend-pending').textContent = dict.legendPending;
+  byId('legend-done').textContent = dict.legendDone;
+  byId('win-title').textContent = dict.winTitle;
+  byId('win-desc').textContent = dict.winDesc;
+  byId('journal-title').textContent = dict.journalTitle;
+  byId('add').textContent = dict.addButton;
+  byId('empty').textContent = dict.emptyText;
+  byId('task-label').textContent = dict.taskLabel;
+  titleInput.placeholder = dict.taskPlaceholder;
+  byId('land-label').textContent = dict.landLabel;
+  landInput.placeholder = dict.landPlaceholder;
+  byId('remove').textContent = dict.removeBtn;
+  byId('cancel').textContent = dict.cancelBtn;
+  byId('save-btn').textContent = dict.saveBtn;
+  byId('editor-title').textContent = editing ? dict.editorEdit : dict.editorNew;
+  byId('reset-title').textContent = dict.resetTitle;
+  byId('reset-desc').textContent = dict.resetDesc;
+  byId('reset-cancel').textContent = dict.resetCancel;
+  byId('reset-confirm').textContent = dict.resetConfirm;
+  byId('lang-switch').querySelectorAll('button[data-lang]').forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+  });
+  setStatusKey(statusKey, statusFailed);
+}
+
+function setLang(rawLang) {
+  const next = normalizeLang(rawLang);
+  const changed = next !== currentLang;
+  currentLang = next;
+  if (changed) localizeSampleTasks(currentLang);
+  applyTranslations();
+  if (tasks.length || loaded) rebuild();
+  else drawMap();
+}
+
+const canvas = byId('island');
+const ctx = canvas.getContext('2d');
+const stage = byId('stage');
+const markers = byId('markers');
+const list = byId('tasks');
+const editor = byId('editor');
+const titleInput = byId('task-title');
+const landInput = byId('land-title');
+const resetDialog = byId('reset-dialog');
+const statusEl = byId('save-status');
+let tasks = [];
+let editing = null;
+let active = null;
+let loaded = false;
+let saveQueue = Promise.resolve();
+let saveRevision = 0;
+let stateFields = {};
+let sites = [];
+let cells = [];
+let lastFocus = null;
+let confettiTimer;
+const W = 780;
+const H = 510;
+const fixedSites = [
+  [286, 132], [425, 124], [567, 169], [190, 218], [350, 223],
+  [491, 231], [602, 281], [238, 336], [382, 365], [517, 359]
+];
+const palette = [
+  ['#acbd7f', '#72975d'], ['#edc893', '#bd8b54'], ['#b2b7d6', '#827baa'],
+  ['#b7cf8b', '#84a568'], ['#8bc2a5', '#579481'], ['#e1a98e', '#b97a67'],
+  ['#d4c689', '#a69a5e'], ['#9bc7a2', '#66a686'], ['#8fc5c3', '#5a9da4'],
+  ['#c3aacc', '#957aa7']
+];
+const coast = new Path2D('M107 239 C99 214 125 202 142 184 C153 173 156 145 179 143 C200 141 212 120 232 107 C252 96 272 103 287 86 C304 69 317 74 342 83 C366 90 375 68 403 75 C425 78 435 95 465 90 C485 83 500 98 517 108 C549 119 569 110 587 130 C599 145 630 145 641 173 C648 192 669 197 665 218 C661 239 690 251 683 273 C679 294 661 306 659 325 C656 345 636 358 614 362 C585 364 595 387 560 394 C534 395 520 414 492 413 C464 411 454 430 426 426 C403 420 385 427 360 422 C335 420 329 399 303 408 C281 416 273 391 250 394 C226 397 223 371 198 372 C176 367 174 347 154 341 C134 333 138 312 123 295 C103 275 120 255 107 239 Z');
+const house = new Path2D('M-10 2 L0 -7 L10 2 M-7 0 V9 H7 V0 M-2 9 V4 H2 V9');
+const pine = new Path2D('M0 -12 L-5 -3 H-2 L-7 4 H-1 V9 H1 V4 H7 L2 -3 H5 Z');
+const mountain = new Path2D('M-13 8 L-4 -9 L4 8 M0 3 L6 -5 L13 8 M-8 -1 L-4 1 L0 -1');
+const castle = new Path2D('M-11 9 V-6 H-8 V-3 H-4 V-7 H0 V-4 H4 V-7 H8 V-3 H11 V9 Z M-2 9 V3 Q0 -1 2 3 V9');
+const mill = new Path2D('M-5 9 L-3 -3 H3 L5 9 Z M0 -5 L-7 -12 M0 -5 L7 -12 M0 -5 L7 2 M0 -5 L-7 2');
+const beacon = new Path2D('M-6 10 H6 L3 -5 H-3 Z M-5 -5 H5 V-9 L0 -12 L-5 -9 Z M-9 -10 L-13 -13 M9 -10 L13 -13');
+const landmarks = [castle, house, beacon, mountain, pine, house, mill, house, beacon, castle];
+
+function safeTasks(value) {
+  if (!Array.isArray(value) || value.length > maxTasks) throw new Error('Invalid task list');
+  const ids = new Set();
+  return value.map((task) => {
+    if (!task || typeof task.id !== 'string' || ids.has(task.id) ||
+        typeof task.title !== 'string' || !task.title.trim() ||
+        typeof task.land !== 'string' || !task.land.trim()) throw new Error('Invalid task');
+    ids.add(task.id);
+    return { ...task, done: task.done === true };
+  });
+}
+
+function setStatusKey(key, failed = false) {
+  statusKey = key;
+  statusFailed = failed;
+  statusEl.textContent = t().status[key];
+  statusEl.classList.toggle('error', failed);
+}
+
+async function load() {
+  try {
+    const saved = window.projectData
+      ? await window.projectData.read()
+      : JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (saved === null) {
+      tasks = t().examples.map(([title, land], index) => ({ id: 'example-' + index, title, land, done: false }));
+    } else {
+      if (saved.version != null && saved.version !== 1) throw new Error('Unsupported version');
+      tasks = safeTasks(saved.tasks);
+      stateFields = saved;
+      localizeSampleTasks(currentLang);
+    }
+    loaded = true;
+    setStatusKey(window.projectData ? 'readyProject' : 'readyBrowser');
+  } catch {
+    setStatusKey('loadError', true);
+  }
+  rebuild();
+}
+
+function save() {
+  const snapshot = { ...stateFields, version: 1, tasks: tasks.map((task) => ({ ...task })) };
+  const revision = ++saveRevision;
+  setStatusKey('saving');
+  saveQueue = saveQueue.then(async () => {
+    try {
+      if (window.projectData) await window.projectData.save(snapshot);
+      else localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      if (revision === saveRevision) setStatusKey(window.projectData ? 'savedProject' : 'savedBrowser');
+    } catch {
+      if (revision === saveRevision) setStatusKey('saveError', true);
+    }
+  });
+}
+
+function keepHalf(polygon, site, other) {
+  const nx = other[0] - site[0];
+  const ny = other[1] - site[1];
+  const middle = ((other[0] + site[0]) * nx + (other[1] + site[1]) * ny) / 2;
+  const result = [];
+  let previous = polygon.at(-1);
+  if (!previous) return result;
+  for (const point of polygon) {
+    const from = previous[0] * nx + previous[1] * ny - middle;
+    const to = point[0] * nx + point[1] * ny - middle;
+    if ((from <= 0) !== (to <= 0)) {
+      const ratio = from / (from - to);
+      result.push([previous[0] + ratio * (point[0] - previous[0]), previous[1] + ratio * (point[1] - previous[1])]);
+    }
+    if (to <= 0) result.push(point);
+    previous = point;
+  }
+  return result;
+}
+
+function makeMap() {
+  const count = tasks.length;
+  if (count === 10) sites = fixedSites;
+  else {
+    sites = tasks.map((_, index) => {
+      const radius = Math.sqrt((index + .5) / count);
+      const angle = index * Math.PI * (3 - Math.sqrt(5)) - 1.2;
+      return [393 + Math.cos(angle) * radius * 245, 251 + Math.sin(angle) * radius * 147];
+    });
+  }
+  cells = sites.map((site, index) => {
+    let points = [[0, 0], [W, 0], [W, H], [0, H]];
+    sites.forEach((other, next) => {
+      if (next !== index) points = keepHalf(points, site, other);
+    });
+    const path = new Path2D();
+    points.forEach(([x, y], i) => i ? path.lineTo(x, y) : path.moveTo(x, y));
+    path.closePath();
+    return path;
+  });
+}
+
+function random(seed) {
+  let value = seed;
+  return () => {
+    value = (value * 1664525 + 1013904223) >>> 0;
+    return value / 4294967296;
+  };
+}
+
+function drawMap() {
+  const bounds = stage.getBoundingClientRect();
+  if (!bounds.width || !bounds.height) return;
+  const ratio = Math.min(window.devicePixelRatio || 1, 3);
+  canvas.width = Math.round(bounds.width * ratio);
+  canvas.height = Math.round(bounds.height * ratio);
+  ctx.setTransform(canvas.width / W, 0, 0, canvas.height / H, 0, 0);
+  const sea = ctx.createLinearGradient(0, 0, W, H);
+  sea.addColorStop(0, '#25484a');
+  sea.addColorStop(1, '#112a30');
+  ctx.fillStyle = sea;
+  ctx.fillRect(0, 0, W, H);
+  ctx.lineWidth = 1;
+  ctx.strokeStyle = '#b3d2c217';
+  for (let x = 26; x < W; x += 35) {
+    for (let y = 18; y < H; y += 35) {
+      ctx.beginPath();
+      ctx.moveTo(x - 2, y); ctx.lineTo(x + 2, y);
+      ctx.moveTo(x, y - 2); ctx.lineTo(x, y + 2);
+      ctx.stroke();
+    }
+  }
+  ctx.strokeStyle = '#b3d2c239';
+  ctx.setLineDash([2, 6]);
+  ctx.lineWidth = 1.2;
+  ctx.strokeRect(13, 13, W - 26, H - 26);
+  ctx.setLineDash([]);
+  const waves = random(31);
+  ctx.strokeStyle = '#a1beb74f';
+  for (let i = 0; i < 145; i++) {
+    const x = 24 + waves() * (W - 48);
+    const y = 24 + waves() * (H - 48);
+    const length = 4 + waves() * 14;
+    ctx.beginPath();
+    ctx.moveTo(x, y);
+    ctx.quadraticCurveTo(x + length * .5, y + 3.2, x + length, y);
+    ctx.stroke();
+  }
+  for (const [width, color] of [[37, '#7aaea119'], [25, '#7aaea137'], [17, '#172f35'], [10, '#d6c499']]) {
+    ctx.strokeStyle = color;
+    ctx.lineWidth = width;
+    ctx.stroke(coast);
+  }
+  ctx.save();
+  ctx.clip(coast);
+  ctx.fillStyle = '#8a8b7b';
+  if (tasks.length) ctx.fill(coast);
+  cells.forEach((cell, index) => {
+    const [x, y] = sites[index];
+    const task = tasks[index];
+    const tone = index % 4;
+    const [light, dark] = task.done ? palette[index % palette.length]
+      : [['#b4b1a2', '#858b75'], ['#c0b5a3', '#998975'], ['#aeb4b1', '#838b8d'], ['#a4afa0', '#798b7d']][tone];
+    const tint = ctx.createLinearGradient(x - 45, y - 70, x + 70, y + 77);
+    tint.addColorStop(0, light);
+    tint.addColorStop(1, dark);
+    ctx.fillStyle = tint;
+    ctx.fill(cell);
+    ctx.save();
+    ctx.clip(cell);
+    const grain = random(index + 67);
+    for (let i = 0; i < 400; i++) {
+      const px = x + (grain() - .5) * 370;
+      const py = y + (grain() - .5) * 270;
+      ctx.fillStyle = i % 2 ? '#f9f0cf51' : '#354c3c37';
+      ctx.fillRect(px, py, i % 3 + .8, i % 2 + .75);
+    }
+    if (tasks.length <= 20) {
+      const direction = index % 2 ? 1 : -1;
+      for (let i = 0; i < 5; i++) {
+        const mx = x + (grain() - .5) * 105;
+        const my = y + direction * (38 + grain() * 37);
+        ctx.save();
+        ctx.translate(mx, my);
+        ctx.scale(.42, .42);
+        ctx.fillStyle = '#2c514a69';
+        ctx.fill(pine);
+        ctx.restore();
+      }
+    }
+    ctx.restore();
+  });
+  if (tasks.length) {
+    ctx.lineWidth = 1.1;
+    ctx.strokeStyle = '#313f39a0';
+    cells.forEach((cell) => ctx.stroke(cell));
+    ctx.lineWidth = 3.5;
+    ctx.strokeStyle = '#f0d7a260';
+    ctx.beginPath();
+    ctx.moveTo(326, 77);
+    ctx.bezierCurveTo(322, 131, 373, 140, 379, 195);
+    ctx.bezierCurveTo(385, 240, 455, 235, 447, 288);
+    ctx.bezierCurveTo(441, 332, 465, 383, 446, 431);
+    ctx.stroke();
+    ctx.lineWidth = 1.8;
+    ctx.strokeStyle = '#47777bbf';
+    ctx.stroke();
+  } else {
+    ctx.fillStyle = '#66898440';
+    ctx.fill(coast);
+  }
+  if (tasks.length <= 20) {
+    sites.forEach(([x, y], index) => {
+      ctx.save();
+      ctx.translate(x, y - 31);
+      ctx.strokeStyle = tasks[index].done ? '#234438' : '#424e47';
+      ctx.lineWidth = 1.6;
+      ctx.lineJoin = 'round';
+      ctx.lineCap = 'round';
+      ctx.stroke(landmarks[index % landmarks.length]);
+      ctx.restore();
+    });
+  }
+  ctx.restore();
+  ctx.lineWidth = 1.4;
+  ctx.strokeStyle = '#ecdab0';
+  ctx.stroke(coast);
+  drawCompass();
+}
+
+function drawCompass() {
+  const dict = t();
+  ctx.save();
+  ctx.translate(74, 406);
+  ctx.strokeStyle = '#e5cc98';
+  ctx.fillStyle = '#e5cc98';
+  ctx.lineWidth = 1;
+  ctx.beginPath(); ctx.arc(0, 0, 17, 0, Math.PI * 2); ctx.stroke();
+  ctx.beginPath();
+  ctx.moveTo(0, -26); ctx.lineTo(5, -5); ctx.lineTo(25, 0);
+  ctx.lineTo(5, 5); ctx.lineTo(0, 26); ctx.lineTo(-5, 5);
+  ctx.lineTo(-25, 0); ctx.lineTo(-5, -5); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#1f3b3d';
+  ctx.beginPath(); ctx.moveTo(0, -26); ctx.lineTo(5, -5); ctx.lineTo(0, 0); ctx.closePath(); ctx.fill();
+  ctx.fillStyle = '#e5cc98';
+  ctx.font = '12px Georgia';
+  ctx.textAlign = 'center';
+  ctx.fillText(dict.compassNorth, 0, -33);
+  ctx.restore();
+  ctx.save();
+  ctx.fillStyle = '#e5cc98cc';
+  ctx.textAlign = 'right';
+  ctx.font = 'italic 16px Georgia';
+  ctx.fillText(dict.seaName, 744, 474);
+  ctx.restore();
+}
+
+function makeButton(className, label) {
+  const button = document.createElement('button');
+  button.type = 'button';
+  button.className = className;
+  button.setAttribute('aria-label', label);
+  return button;
+}
+
+function makeText(tag, className, value) {
+  const element = document.createElement(tag);
+  element.className = className;
+  element.textContent = value;
+  return element;
+}
+
+function focusRegion(index) {
+  active = index;
+  byId('region').textContent = tasks[index]?.land ?? t().seaName;
+  Array.from(markers.children).forEach((pin, i) => pin.classList.toggle('active', index === i));
+  Array.from(list.children).forEach((row, i) => row.classList.toggle('active', index === i));
+}
+
+function attachInteraction(element, index) {
+  element.addEventListener('focusin', () => focusRegion(index));
+  element.addEventListener('focusout', (event) => {
+    if (!element.contains(event.relatedTarget) && active === index) focusRegion(null);
+  });
+  element.addEventListener('pointerenter', () => focusRegion(index));
+  element.addEventListener('pointerleave', () => {
+    if (!element.contains(document.activeElement) && active === index) focusRegion(null);
+  });
+}
+
+function rebuild() {
+  const dict = t();
+  makeMap();
+  markers.replaceChildren();
+  list.replaceChildren();
+  tasks.forEach((task, index) => {
+    const number = index + 1;
+    const pin = makeButton(tasks.length > 16 ? 'pin compact' : 'pin', task.land + ' — ' + task.title);
+    const [x, y] = sites[index];
+    pin.style.left = (x / W * 100) + '%';
+    pin.style.top = (y / H * 100) + '%';
+    pin.title = task.land + ' — ' + task.title;
+    pin.append(makeText('span', '', number));
+    pin.addEventListener('click', () => toggle(index));
+    attachInteraction(pin, index);
+    markers.append(pin);
+    const row = document.createElement('li');
+    row.className = 'task';
+    const button = makeButton('task-toggle', task.title);
+    const text = document.createElement('span');
+    text.append(makeText('span', 'title', task.title), makeText('small', '', task.land));
+    const check = makeText('span', 'check', number);
+    check.setAttribute('aria-hidden', 'true');
+    button.append(check, text);
+    button.addEventListener('click', () => toggle(index));
+    const edit = makeButton('edit', dict.editAria(task.title));
+    edit.textContent = '⋯';
+    edit.addEventListener('click', () => openEditor(task));
+    row.append(button, edit);
+    attachInteraction(row, index);
+    list.append(row);
+  });
+  focusRegion(null);
+  update();
+}
+
+function update() {
+  const dict = t();
+  const count = tasks.length;
+  const done = tasks.filter((task) => task.done).length;
+  const complete = count > 0 && done === count;
+  tasks.forEach((task, index) => {
+    const toggleButton = list.children[index].firstElementChild;
+    const pin = markers.children[index];
+    toggleButton.setAttribute('aria-pressed', task.done);
+    pin.setAttribute('aria-pressed', task.done);
+    toggleButton.firstElementChild.textContent = task.done ? '✓' : index + 1;
+    pin.firstElementChild.textContent = task.done ? '✓' : index + 1;
+  });
+  byId('score').textContent = done + ' / ' + count;
+  byId('progress').max = count || 1;
+  byId('progress').value = done;
+  byId('map-caption').textContent = complete ? dict.mapCaptionComplete : dict.mapCaptionOpen;
+  byId('empty').hidden = !loaded || count > 0;
+  byId('win').hidden = !complete;
+  byId('restart').disabled = done === 0;
+  byId('add').disabled = !loaded || count >= maxTasks;
+  byId('add').title = count >= maxTasks ? dict.maxTasksHint(maxTasks) : '';
+  const ahead = count - done;
+  byId('remaining').textContent = !loaded ? dict.remainingLoading : complete ? dict.remainingComplete
+    : ahead ? dict.remainingAhead(ahead) : dict.remainingEmpty;
+  drawMap();
+}
+
+function celebrate() {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const confetti = byId('confetti');
+  clearTimeout(confettiTimer);
+  confetti.replaceChildren();
+  for (let i = 0; i < 36; i++) {
+    const piece = document.createElement('i');
+    piece.style.left = (i * 43 % 100) + '%';
+    piece.style.background = ['#e8c776', '#addea2', '#ceacd5', '#f4aa88'][i % 4];
+    piece.style.animationDelay = (i % 11 * 38) + 'ms';
+    confetti.append(piece);
+  }
+  confettiTimer = setTimeout(() => confetti.replaceChildren(), 2300);
+}
+
+function toggle(index) {
+  const task = tasks[index];
+  task.done = !task.done;
+  update();
+  if (task.done && tasks.every((item) => item.done)) celebrate();
+  save();
+}
+
+function nextLand() {
+  const dict = t();
+  const used = new Set(tasks.map((task) => task.land));
+  const names = [...dict.examples.map(([, land]) => land), ...dict.extraLands];
+  const available = names.find((name) => !used.has(name));
+  if (available) return available;
+  let number = 1;
+  while (used.has(dict.fallbackLand(number))) number++;
+  return dict.fallbackLand(number);
+}
+
+function openEditor(task) {
+  lastFocus = document.activeElement;
+  editing = task ?? null;
+  byId('editor-title').textContent = editing ? t().editorEdit : t().editorNew;
+  titleInput.value = editing?.title ?? '';
+  titleInput.setCustomValidity('');
+  landInput.value = editing?.land ?? nextLand();
+  byId('remove').hidden = !editing;
+  editor.showModal();
+}
+
+function finishEdit(index) {
+  editor.close();
+  rebuild();
+  const nextRow = list.children[Math.min(index, tasks.length - 1)];
+  if (nextRow) nextRow.lastElementChild.focus();
+  else byId('add').focus();
+  save();
+}
+
+byId('lang-switch').addEventListener('click', (event) => {
+  const button = event.target.closest('button[data-lang]');
+  if (button) setLang(button.dataset.lang);
+});
+
+window.addEventListener('message', (event) => {
+  if (event.source !== window.parent) return;
+  const data = event.data;
+  if (!data || data.channel !== 'airoppean-host-theme') return;
+  if (data.theme === 'light' || data.theme === 'dark') {
+    document.documentElement.dataset.theme = data.theme;
+  }
+  if (typeof data.lang === 'string') {
+    setLang(data.lang);
+  }
+});
+
+byId('add').addEventListener('click', () => openEditor());
+byId('cancel').addEventListener('click', () => {
+  editor.close();
+  lastFocus?.focus();
+});
+titleInput.addEventListener('input', () => titleInput.setCustomValidity(''));
+byId('edit-form').addEventListener('keydown', event => {
+  if (event.key === 'Enter' && !event.isComposing && event.target.matches('input')) {
+    event.preventDefault();
+    byId('save-btn').click();
+  }
+});
+byId('save-btn').addEventListener('click', () => {
+  if (!byId('edit-form').reportValidity()) return;
+  const title = titleInput.value.trim();
+  if (!title) {
+    titleInput.setCustomValidity(t().taskRequired);
+    titleInput.reportValidity();
+    return;
+  }
+  const land = landInput.value.trim() || editing?.land || nextLand();
+  const index = editing ? tasks.indexOf(editing) : tasks.length;
+  if (editing) Object.assign(editing, { title, land });
+  else tasks.push({ id: crypto.randomUUID?.() ?? Date.now() + '-' + Math.random(), title, land, done: false });
+  finishEdit(index);
+});
+byId('remove').addEventListener('click', () => {
+  const index = tasks.indexOf(editing);
+  tasks.splice(index, 1);
+  finishEdit(index);
+});
+byId('restart').addEventListener('click', () => {
+  resetDialog.returnValue = '';
+  resetDialog.showModal();
+});
+byId('reset-cancel').addEventListener('click', () => resetDialog.close('cancel'));
+byId('reset-confirm').addEventListener('click', () => resetDialog.close('reset'));
+resetDialog.addEventListener('close', () => {
+  if (resetDialog.returnValue !== 'reset') return;
+  tasks.forEach((task) => { task.done = false; });
+  update();
+  list.querySelector('.task-toggle')?.focus();
+  save();
+});
+
+function clickedRegion(event) {
+  const box = canvas.getBoundingClientRect();
+  const x = (event.clientX - box.left) * canvas.width / box.width;
+  const y = (event.clientY - box.top) * canvas.height / box.height;
+  if (!ctx.isPointInPath(coast, x, y)) return null;
+  const index = cells.findIndex((cell) => ctx.isPointInPath(cell, x, y));
+  return index < 0 ? null : index;
+}
+canvas.addEventListener('pointermove', (event) => {
+  const index = clickedRegion(event);
+  canvas.style.cursor = index === null ? '' : 'pointer';
+  if (index !== active) focusRegion(index);
+});
+canvas.addEventListener('pointerleave', () => focusRegion(null));
+canvas.addEventListener('click', (event) => {
+  const index = clickedRegion(event);
+  if (index !== null) toggle(index);
+});
+new ResizeObserver(drawMap).observe(stage);
+applyTranslations();
+load();
+</script>
+</body>
+</html>

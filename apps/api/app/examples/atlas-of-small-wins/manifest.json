@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "atlas-of-small-wins",
+  "name": "Atlas of Small Wins",
+  "icon": "trophy",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

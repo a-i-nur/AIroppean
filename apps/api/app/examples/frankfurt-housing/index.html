@@ -1,0 +1,1045 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#252339">
+  <title>Housing in Numbers · Frankfurt am Main</title>
+  <style>
+    [hidden] { display: none !important; }
+    :root {
+      color-scheme: light;
+      --paper: #f5f2eb;
+      --surface: #fffdfa;
+      --ink: #282536;
+      --muted: #625e70;
+      --line: #ded8e1;
+      --night: #252339;
+      --accent: #57438d;
+      --lavender: #e9e1fa;
+      --warm: #ffce9c;
+      --green: #2d6251;
+      --red: #993e30;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    *, *::before, *::after { box-sizing: border-box; }
+    html { scroll-padding-top: 16px; }
+    body { margin: 0; background: var(--paper); color: var(--ink); overflow-x: clip; }
+    h1, h2, h3, p, figure, dl, dd { margin: 0; }
+    h1, h2 { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; line-height: 1.02; letter-spacing: -.055em; }
+    h1 { font-size: clamp(2.6rem, 7vw, 6.15rem); max-width: 11ch; overflow-wrap: break-word; }
+    h2 { font-size: clamp(1.85rem, 4vw, 3rem); overflow-wrap: break-word; }
+    h3 { font-size: 1.05rem; line-height: 1.25; }
+    a { color: inherit; text-underline-offset: .24em; }
+    button, input { font: inherit; }
+    :focus-visible { outline: 3px solid #6c52ac; outline-offset: 3px; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    .header { background: var(--night); color: var(--surface); }
+    .top { min-height: 64px; display: flex; align-items: center; gap: 10px 20px; border-bottom: 1px solid #534d66; padding-block: 10px; }
+    .location { color: var(--warm); font-size: .85rem; font-weight: 700; white-space: nowrap; }
+    nav { display: flex; flex-wrap: wrap; gap: 6px 21px; font-size: .83rem; color: #eee8f8; margin-left: auto; }
+    nav a { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .lang-switch { display: inline-flex; align-items: center; gap: 2px; padding: 2px; border: 1px solid #534d66; border-radius: 999px; background: rgba(255, 253, 250, 0.06); flex-shrink: 0; }
+    .lang-btn { appearance: none; border: 0; background: transparent; color: #dcd4ec; font-size: .72rem; font-weight: 700; letter-spacing: .04em; line-height: 1; padding: 6px 8px; border-radius: 999px; cursor: pointer; }
+    .lang-btn:hover { color: var(--surface); }
+    .lang-btn[aria-pressed="true"] { background: var(--warm); color: var(--night); }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) minmax(250px, 360px); gap: 25px; align-items: end; padding-block: 34px 37px; }
+    .hero p { color: #e1dbea; max-width: 48ch; margin-top: 13px; }
+    .hero-total { position: relative; overflow: hidden; border: 1px solid #817299; border-radius: 17px; padding: 18px 22px; background: linear-gradient(122deg, #3e315d, #4a3e64); }
+    .hero-total::after { content: ''; position: absolute; width: 110px; height: 110px; top: -64px; right: 3px; border: 1px solid #9283a9; border-radius: 50%; pointer-events: none; box-shadow: 0 0 0 13px #b1a2c31c, 0 0 0 27px #b1a2c317, 0 0 0 41px #b1a2c311; }
+    .hero-total span { display: block; color: #eee8f8; font-size: .83rem; }
+    .hero-total strong { display: block; color: var(--warm); font-family: Georgia, serif; font-weight: 400; font-size: clamp(2.1rem, 5vw, 3.8rem); line-height: 1.1; letter-spacing: -.05em; margin: 5px 0 8px; overflow-wrap: anywhere; }
+    main { padding-block: 22px 48px; }
+    .section { scroll-margin-top: 14px; }
+    .section + .section { margin-top: 18px; }
+    .card { min-width: 0; border: 1px solid var(--line); border-radius: 19px; background: var(--surface); padding: 21px; }
+    .heading { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: baseline; gap: 5px 14px; margin-bottom: 16px; }
+    .caption { color: var(--muted); font-size: .84rem; }
+    .inputs { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .field { min-width: 0; display: grid; grid-template-rows: 1fr auto; align-content: start; gap: 5px; font-size: .85rem; font-weight: 650; }
+    .field > span:first-child { min-width: 0; overflow-wrap: break-word; }
+    .field small { display: block; color: var(--muted); font-weight: 450; font-size: .75rem; line-height: 1.35; overflow-wrap: break-word; }
+    .input-box { display: flex; align-items: center; gap: 5px; min-width: 0; border: 1px solid #cfc6d7; border-radius: 9px; background: #fff; padding-inline: 9px; }
+    .input-box:focus-within { outline: 2px solid #6c52ac; outline-offset: 1px; }
+    .input-box:has(input:invalid) { border-color: var(--red); }
+    input { width: 100%; min-width: 0; min-height: 41px; border: 0; outline: 0; color: var(--ink); background: transparent; padding: 3px 0; font-variant-numeric: tabular-nums; }
+    input:focus-visible { outline: 0; }
+    .unit { color: var(--muted); font-size: .75rem; font-weight: 500; white-space: nowrap; flex-shrink: 0; }
+    .split { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: 14px; }
+    .split > div { min-width: 0; }
+    .panel-copy { margin: 6px 0 12px; }
+    .metrics { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 7px; margin-top: 15px; }
+    .metrics div { min-width: 0; padding: 8px 10px; border-radius: 9px; background: #f1ebf9; }
+    dt { color: var(--muted); font-size: .76rem; overflow-wrap: break-word; }
+    dd { font-weight: 720; font-variant-numeric: tabular-nums; overflow-wrap: anywhere; }
+    dd[data-tone="due"] { color: var(--red); }
+    dd[data-tone="credit"] { color: var(--green); }
+    .bar-list { display: grid; gap: 11px; margin-top: 14px; }
+    .bar-row { display: grid; gap: 4px; min-width: 0; }
+    .bar-label { display: flex; justify-content: space-between; align-items: baseline; gap: 8px; font-size: .83rem; }
+    .bar-label span { min-width: 0; overflow-wrap: break-word; }
+    .bar-label strong { font-variant-numeric: tabular-nums; white-space: nowrap; flex-shrink: 0; }
+    .track { height: 8px; border-radius: 99px; overflow: hidden; background: #eee8f2; }
+    .track > span { display: block; height: 100%; border-radius: inherit; }
+    .chart-panel { margin-top: 14px; }
+    .activity { display: grid; grid-template-columns: repeat(12, minmax(0, 1fr)); align-items: end; gap: 6px; margin-top: 15px; }
+    .column { min-width: 0; display: grid; justify-items: center; gap: 4px; text-align: center; }
+    .column strong, .column > span:last-child { font-size: .72rem; }
+    .column strong { font-variant-numeric: tabular-nums; }
+    .column > span:last-child { color: var(--muted); }
+    .column-track { width: min(100%, 29px); height: 88px; display: flex; align-items: end; background: #f0ebf5; border-radius: 5px; overflow: hidden; }
+    .column-track > span { display: block; width: 100%; background: #7054ae; border-radius: 5px; }
+    details { margin-top: 14px; border-top: 1px solid var(--line); padding-top: 10px; }
+    summary { cursor: pointer; color: var(--accent); font-weight: 680; font-size: .86rem; }
+    .months { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 7px; margin-top: 9px; }
+    .checklist { color: var(--muted); font-size: .85rem; margin: 12px 0 0; padding-left: 1.15rem; }
+    .checklist li + li { margin-top: 3px; }
+    .resources { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 9px; }
+    .resource { display: block; min-width: 0; border: 1px solid var(--line); border-radius: 11px; padding: 11px 13px; }
+    .resource-head { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: 3px 10px; }
+    .resource-title { color: var(--accent); font-size: .92rem; font-weight: 720; overflow-wrap: break-word; }
+    .resource-source { color: var(--muted); font-size: .74rem; font-weight: 600; }
+    .resource p { margin-top: 4px; }
+    .status { min-height: 1.3em; margin-top: 9px; }
+    noscript { display: block; padding: 12px; background: #f9ded8; }
+    @media (max-width: 760px) {
+      .top { flex-wrap: wrap; justify-content: space-between; gap: 8px 12px; }
+      nav { order: 3; flex-basis: 100%; margin-left: 0; gap: 5px 16px; }
+      .hero { grid-template-columns: 1fr; gap: 15px; }
+      .hero-total { max-width: 440px; }
+      .split { grid-template-columns: 1fr; }
+      .months { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+    }
+    @media (max-width: 520px) {
+      .wrap { width: calc(100% - 24px); }
+      .top { min-height: 58px; padding-block: 9px; gap: 7px 10px; }
+      nav { gap: 4px 12px; }
+      .lang-btn { padding: 5px 7px; }
+      .hero { padding-block: 22px; }
+      main { padding-top: 12px; }
+      .card { padding: 14px; }
+      .inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .resources { grid-template-columns: 1fr; }
+      .months { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+      .activity { grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 9px 5px; }
+    }
+    @media (max-width: 370px) {
+      .metrics { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #161522;
+      --surface: #252339;
+      --ink: #faf6ff;
+      --muted: #c5bfd5;
+      --line: #524d67;
+      --night: #201d32;
+      --accent: #c7b3ff;
+      --green: #8be1bf;
+      --red: #ffa390;
+    }
+    [data-theme="dark"] .header, [data-theme="dark"] .lang-btn:hover { color: var(--ink); }
+    [data-theme="dark"] .input-box { background: var(--paper); border-color: #726d85; }
+    [data-theme="dark"] .metrics div, [data-theme="dark"] .track,
+    [data-theme="dark"] .column-track { background: #38354d; }
+  </style>
+</head>
+<body>
+  <header class="header">
+    <div class="top wrap">
+      <span class="location" lang="de">Frankfurt am Main</span>
+      <nav id="section-nav" aria-label="Sections">
+        <a href="#payments" id="nav-payments">Payments</a>
+        <a href="#electricity" id="nav-electricity">Electricity</a>
+        <a href="#settlement" id="nav-settlement">Settlement</a>
+        <a href="#resources" id="nav-resources">Guide</a>
+      </nav>
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+    </div>
+    <div class="hero wrap">
+      <div>
+        <h1 id="hero-title">Housing in Numbers</h1>
+        <p id="hero-copy">A tenant budget for Frankfurt. Enter the amounts from your lease and utility bills to track housing costs and check your annual settlement.</p>
+      </div>
+      <div class="hero-total">
+        <span id="hero-total-label">Per month incl. electricity advance</span>
+        <strong id="monthly-total">—</strong>
+        <span id="annual-total">—</span>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <noscript>JavaScript is required for calculations and saving.</noscript>
+    <section class="section card" id="payments" aria-labelledby="payments-title">
+      <div class="heading">
+        <h2 id="payments-title">Monthly Payments</h2>
+        <p class="caption" id="payments-caption">Fields start with sample figures you can overwrite.</p>
+      </div>
+      <div id="payment-fields" class="inputs"></div>
+      <p class="caption status" id="save-status" role="status"></p>
+    </section>
+
+    <div class="section split">
+      <section class="card" aria-labelledby="breakdown-title">
+        <h3 id="breakdown-title">Where the monthly budget goes</h3>
+        <p class="caption panel-copy" id="warm-rent"></p>
+        <div class="bar-list" id="breakdown"></div>
+      </section>
+      <section class="card" id="electricity" aria-labelledby="electricity-title">
+        <h3 id="electricity-title">Electricity tariff</h3>
+        <p class="caption panel-copy" id="electricity-caption">Use gross prices from your contract. The estimate assumes one tariff across all 12 months.</p>
+        <div id="electricity-fields" class="inputs"></div>
+        <dl class="metrics">
+          <div><dt id="annual-use-label">12-month usage</dt><dd id="annual-use">—</dd></div>
+          <div><dt id="electricity-cost-label">Estimated bill</dt><dd id="electricity-cost">—</dd></div>
+          <div><dt id="electricity-balance-label">Balance vs. advances</dt><dd id="electricity-balance">—</dd></div>
+        </dl>
+        <p class="caption panel-copy" id="electricity-advance"></p>
+      </section>
+    </div>
+
+    <section class="section card" aria-labelledby="usage-title">
+      <div class="heading">
+        <h2 id="usage-title">Electricity Usage</h2>
+        <p class="caption" id="usage-caption">kWh per month</p>
+      </div>
+      <div id="usage-chart" class="activity" role="list" aria-label="Monthly electricity usage"></div>
+      <details>
+        <summary id="usage-summary">Enter monthly usage</summary>
+        <div id="usage-fields" class="months"></div>
+      </details>
+    </section>
+
+    <section class="section card" id="settlement" aria-labelledby="settlement-title">
+      <div class="heading">
+        <h2 id="settlement-title">Nebenkosten Settlement</h2>
+        <p class="caption" id="settlement-caption">Totals for the same billing period from your annual Abrechnung.</p>
+      </div>
+      <div class="split">
+        <div>
+          <div id="settlement-fields" class="inputs"></div>
+          <ul class="checklist" id="settlement-checklist"></ul>
+        </div>
+        <div>
+          <dl class="metrics">
+            <div><dt id="settlement-cost-label">Billed</dt><dd id="settlement-cost">—</dd></div>
+            <div><dt id="settlement-paid-label">Paid</dt><dd id="settlement-paid">—</dd></div>
+            <div><dt id="settlement-balance-label">Difference</dt><dd id="settlement-balance">—</dd></div>
+          </dl>
+          <div class="bar-list chart-panel" id="settlement-chart"></div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section card" id="resources" aria-labelledby="resources-title">
+      <div class="heading">
+        <h2 id="resources-title">Tenant Reference Guide</h2>
+        <p class="caption" id="resources-caption">Official municipal and legal references for Frankfurt am Main</p>
+      </div>
+      <div class="resources" id="resources-list"></div>
+    </section>
+  </main>
+  <script>
+    const storageKey = 'airoppean.frankfurt-housing.v1';
+    const SUPPORTED_LANGS = ['en', 'de', 'fr', 'ru'];
+
+    const I18N = {
+      en: {
+        locale: 'en-GB',
+        pageTitle: 'Housing in Numbers · Frankfurt am Main',
+        navLabel: 'Sections',
+        langLabel: 'Language',
+        nav: {
+          payments: 'Payments',
+          electricity: 'Electricity',
+          settlement: 'Settlement',
+          resources: 'Guide'
+        },
+        heroTitle: 'Housing in Numbers',
+        heroCopy: 'A tenant budget for Frankfurt. Enter the amounts from your lease and utility bills to track housing costs and check your annual settlement.',
+        heroTotalLabel: 'Per month incl. electricity advance',
+        annualTotal: amount => amount + ' over 12 months before settlements',
+        paymentsTitle: 'Monthly Payments',
+        paymentsCaption: 'Fields start with sample figures you can overwrite.',
+        breakdownTitle: 'Where the monthly budget goes',
+        warmRent: amount => 'Warm rent (Warmmiete) · ' + amount,
+        electricityTitle: 'Electricity tariff',
+        electricityCaption: 'Use gross prices from your contract. The estimate assumes one tariff across all 12 months.',
+        annualUseLabel: '12-month usage',
+        electricityCostLabel: 'Estimated bill',
+        electricityAdvance: (amount, count) =>
+          'Annual electricity advances · ' + amount + ' (' + count + (count === 1 ? ' payment)' : ' payments)'),
+        usageTitle: 'Electricity Usage',
+        usageCaption: 'kWh per month',
+        usageChartLabel: 'Monthly electricity usage',
+        usageSummary: 'Enter monthly usage',
+        kwhUnit: 'kWh',
+        settlementTitle: 'Nebenkosten Settlement',
+        settlementCaption: 'Totals for the same billing period from your annual Abrechnung.',
+        settlementChecklist: [
+          'Take your apartment\u2019s allocated share of expenses from the statement.',
+          'Include all advance payments already made for that billing period.',
+          'If heating is bundled inside the general total on your statement, subtract it before entering so it is not counted twice.'
+        ],
+        settlementCostLabel: 'Billed',
+        settlementPaidLabel: 'Paid',
+        settlementChartAdvances: 'Advances',
+        balanceDue: 'Balance due',
+        balanceCredit: 'Refund',
+        balanceEven: 'Balance',
+        balanceEstimateSuffix: ' · est.',
+        resourcesTitle: 'Tenant Reference Guide',
+        resourcesCaption: 'Official municipal and legal references for Frankfurt am Main',
+        status: {
+          savedWorkspace: 'Saved to workspace.',
+          savedBrowser: 'Saved in this browser.',
+          saveError: 'Could not save changes. They remain active on this page.',
+          loadError: 'Could not load saved values. Showing sample figures.'
+        },
+        months: [
+          ['Jan', 'January'], ['Feb', 'February'], ['Mar', 'March'], ['Apr', 'April'],
+          ['May', 'May'], ['Jun', 'June'], ['Jul', 'July'], ['Aug', 'August'],
+          ['Sep', 'September'], ['Oct', 'October'], ['Nov', 'November'], ['Dec', 'December']
+        ],
+        fields: {
+          rent: { label: 'Base rent', hint: 'Nettokaltmiete' },
+          operating: { label: 'Operating costs (excl. heating)', hint: 'Kalte Betriebskosten · advance' },
+          heating: { label: 'Heating & hot water', hint: 'Heiz- und Warmwasserkosten · advance' },
+          power: { label: 'Electricity', hint: 'Stromabschlag · per installment' },
+          internet: { label: 'Internet', hint: 'Separate contract' },
+          other: { label: 'Other housing costs', hint: 'e.g. parking or Rundfunkbeitrag' },
+          unitRate: { label: 'Unit price (Arbeitspreis)', unit: 'ct/kWh' },
+          baseRate: { label: 'Base fee (Grundpreis)', unit: '€/mo' },
+          installments: { label: 'Advances per year', unit: '×/yr' },
+          actualOperating: { label: 'Excl. heating' },
+          actualHeating: { label: 'Heating & hot water' },
+          paidOperating: { label: 'Total advances paid' }
+        },
+        resources: [
+          {
+            title: 'Stadt Frankfurt — Mietspiegel',
+            source: 'Amt für Wohnungswesen',
+            body: 'Municipal rent index for comparing net base rent by apartment features, year of construction, and location.'
+          },
+          {
+            title: 'Stadt Frankfurt — Mietrechtliche Beratung',
+            source: 'Amt für Wohnungswesen',
+            body: 'Municipal tenancy advice provided by Frankfurt\u2019s housing office, covering eligibility and appointment procedures.'
+          },
+          {
+            title: 'Land Hessen — Mieterschutzverordnung',
+            source: 'Hessisches Wirtschaftsministerium',
+            body: 'Current tenant protection rules for Frankfurt, including the rent brake (Mietpreisbremse) on re-letting, rent increase caps, and statutory exceptions.'
+          },
+          {
+            title: 'BGB § 556 — Operating cost settlements',
+            source: 'BGB § 556',
+            body: 'As a rule, the annual statement is due within 12 months after the billing period ends, and tenants have 12 months after receipt to object and request access to supporting invoices.'
+          },
+          {
+            title: 'BetrKV § 2 — Apportionable operating costs',
+            source: 'BetrKV § 2',
+            body: 'Statutory list of operating cost categories that may appear under Nebenkosten. Always cross-check what your lease specifically agrees to.'
+          },
+          {
+            title: 'HeizkostenV § 7 — Heating cost allocation',
+            source: 'HeizkostenV § 7',
+            body: 'Sets out how central heating expenses are allocated across apartments using metered consumption and living area.'
+          },
+          {
+            title: 'Bundesnetzagentur — Energy billing checklist',
+            source: 'Bundesnetzagentur',
+            body: 'Key items to verify on your electricity bill: meter readings, contracted tariff rates, billing period, and credited advances.'
+          }
+        ]
+      },
+      de: {
+        locale: 'de-DE',
+        pageTitle: 'Wohnen in Zahlen · Frankfurt am Main',
+        navLabel: 'Abschnitte',
+        langLabel: 'Sprache',
+        nav: {
+          payments: 'Zahlungen',
+          electricity: 'Strom',
+          settlement: 'Abrechnung',
+          resources: 'Wegweiser'
+        },
+        heroTitle: 'Wohnen in Zahlen',
+        heroCopy: 'Ein Haushaltsrechner für Mieterinnen und Mieter in Frankfurt. Tragen Sie die Beträge aus Mietvertrag und Rechnungen ein, um Wohnkosten zu überblicken und die Jahresabrechnung zu prüfen.',
+        heroTotalLabel: 'Pro Monat inkl. Stromabschlag',
+        annualTotal: amount => amount + ' in 12 Monaten vor Abrechnungen',
+        paymentsTitle: 'Monatliche Zahlungen',
+        paymentsCaption: 'Die Felder enthalten zunächst Beispielwerte zum Ausprobieren.',
+        breakdownTitle: 'Wofür das Monatsbudget fließt',
+        warmRent: amount => 'Warmmiete · ' + amount,
+        electricityTitle: 'Stromtarif',
+        electricityCaption: 'Verwenden Sie die Bruttopreise aus Ihrem Vertrag. Die Schätzung gilt für einen konstanten Tarif über 12 Monate.',
+        annualUseLabel: 'Verbrauch (12 Mon.)',
+        electricityCostLabel: 'Geschätzte Rechnung',
+        electricityAdvance: (amount, count) =>
+          'Stromabschläge pro Jahr · ' + amount + ' (' + count + (count === 1 ? ' Zahlung)' : ' Zahlungen)'),
+        usageTitle: 'Stromverbrauch',
+        usageCaption: 'kWh pro Monat',
+        usageChartLabel: 'Monatlicher Stromverbrauch',
+        usageSummary: 'Monatswerte eingeben',
+        kwhUnit: 'kWh',
+        settlementTitle: 'Nebenkosten-Abrechnung',
+        settlementCaption: 'Beträge für denselben Zeitraum aus der jährlichen Abrechnung.',
+        settlementChecklist: [
+          'Übernehmen Sie aus der Abrechnung den auf Ihre Wohnung entfallenden Kostenanteil.',
+          'Rechnen Sie alle bereits geleisteten Vorauszahlungen für diesen Abrechnungszeitraum ein.',
+          'Wenn die Heizkosten in der Gesamtsumme enthalten sind, ziehen Sie diese vor der Eingabe ab, um Doppelzählungen zu vermeiden.'
+        ],
+        settlementCostLabel: 'Abgerechnet',
+        settlementPaidLabel: 'Gezahlt',
+        settlementChartAdvances: 'Vorauszahlungen',
+        balanceDue: 'Nachzahlung',
+        balanceCredit: 'Guthaben',
+        balanceEven: 'Ausgeglichen',
+        balanceEstimateSuffix: ' · Schätzung',
+        resourcesTitle: 'Mieter-Wegweiser',
+        resourcesCaption: 'Amtliche und gesetzliche Grundlagen für Frankfurt am Main',
+        status: {
+          savedWorkspace: 'Im Arbeitsbereich gespeichert.',
+          savedBrowser: 'In diesem Browser gespeichert.',
+          saveError: 'Änderungen konnten nicht gespeichert werden. Sie bleiben auf dieser Seite aktiv.',
+          loadError: 'Gespeicherte Werte konnten nicht geladen werden. Beispielwerte werden angezeigt.'
+        },
+        months: [
+          ['Jan', 'Januar'], ['Feb', 'Februar'], ['Mär', 'März'], ['Apr', 'April'],
+          ['Mai', 'Mai'], ['Jun', 'Juni'], ['Jul', 'Juli'], ['Aug', 'August'],
+          ['Sep', 'September'], ['Okt', 'Oktober'], ['Nov', 'November'], ['Dez', 'Dezember']
+        ],
+        fields: {
+          rent: { label: 'Kaltmiete', hint: 'Nettokaltmiete' },
+          operating: { label: 'Kalte Betriebskosten', hint: 'Vorauszahlung ohne Heizung' },
+          heating: { label: 'Heizung & Warmwasser', hint: 'Heiz- und Warmwasserkosten · Abschlag' },
+          power: { label: 'Strom', hint: 'Stromabschlag · je Teilbetrag' },
+          internet: { label: 'Internet', hint: 'Eigener Vertrag' },
+          other: { label: 'Sonstiges zur Wohnung', hint: 'z. B. Stellplatz oder Rundfunkbeitrag' },
+          unitRate: { label: 'Arbeitspreis', unit: 'ct/kWh' },
+          baseRate: { label: 'Grundpreis', unit: '€/Mon.' },
+          installments: { label: 'Abschläge pro Jahr', unit: 'Mal' },
+          actualOperating: { label: 'Ohne Heizung' },
+          actualHeating: { label: 'Heizung & Warmwasser' },
+          paidOperating: { label: 'Geleistete Vorauszahlungen' }
+        },
+        resources: [
+          {
+            title: 'Stadt Frankfurt — Mietspiegel',
+            source: 'Amt für Wohnungswesen',
+            body: 'Städtischer Orientierungsrahmen zum Vergleich der ortsüblichen Nettokaltmiete nach Ausstattung, Baujahr und Lage.'
+          },
+          {
+            title: 'Stadt Frankfurt — Mietrechtliche Beratung',
+            source: 'Amt für Wohnungswesen',
+            body: 'Städtische Mietrechtsberatung beim Amt für Wohnungswesen mit Informationen zu Voraussetzungen und Terminvergabe.'
+          },
+          {
+            title: 'Land Hessen — Mieterschutzverordnung',
+            source: 'Hessisches Wirtschaftsministerium',
+            body: 'Aktuelle Schutzregeln für Frankfurt, darunter Mietpreisbremse bei Wiedervermietung und Kappungsgrenzen bei Mieterhöhungen samt gesetzlichen Ausnahmen.'
+          },
+          {
+            title: 'BGB § 556 — Vereinbarungen über Betriebskosten',
+            source: 'BGB § 556',
+            body: 'Die Abrechnung muss in der Regel innerhalb von 12 Monaten nach Ende des Abrechnungszeitraums zugehen; Einwendungen sind innerhalb von 12 Monaten nach Zugang möglich, inklusive Recht auf Belegeinsicht.'
+          },
+          {
+            title: 'BetrKV § 2 — Aufstellung der Betriebskosten',
+            source: 'BetrKV § 2',
+            body: 'Gesetzlicher Katalog der umlagefähigen Betriebskostenarten in den Nebenkosten. Maßgeblich bleibt die konkrete Vereinbarung im Mietvertrag.'
+          },
+          {
+            title: 'HeizkostenV § 7 — Verteilung der Heizkosten',
+            source: 'HeizkostenV § 7',
+            body: 'Regelt die Aufteilung zentraler Heizkosten auf die Wohnungen nach gemessenem Verbrauch und Wohnfläche.'
+          },
+          {
+            title: 'Bundesnetzagentur — Stromrechnung prüfen',
+            source: 'Bundesnetzagentur',
+            body: 'Wichtige Prüfpunkte auf der Stromrechnung: Zählerstände, vereinbarte Tarifpreise, Abrechnungszeitraum und angerechnete Abschläge.'
+          }
+        ]
+      },
+      fr: {
+        locale: 'fr-FR',
+        pageTitle: 'Le logement en chiffres · Francfort-sur-le-Main',
+        navLabel: 'Sections',
+        langLabel: 'Langue',
+        nav: {
+          payments: 'Loyer & charges',
+          electricity: 'Électricité',
+          settlement: 'Régularisation',
+          resources: 'Repères'
+        },
+        heroTitle: 'Le logement en chiffres',
+        heroCopy: 'Un budget locatif pour Francfort. Saisissez les montants de votre bail et de vos factures pour suivre vos dépenses de logement et vérifier la régularisation annuelle.',
+        heroTotalLabel: 'Par mois, acompte d\u2019électricité inclus',
+        annualTotal: amount => amount + ' sur 12 mois hors régularisations',
+        paymentsTitle: 'Paiements mensuels',
+        paymentsCaption: 'Les champs contiennent des montants d\u2019exemple modifiables.',
+        breakdownTitle: 'Répartition du budget mensuel',
+        warmRent: amount => 'Loyer charges comprises (Warmmiete) · ' + amount,
+        electricityTitle: 'Tarif d\u2019électricité',
+        electricityCaption: 'Saisissez les prix TTC de votre contrat. L\u2019estimation suppose un tarif unique sur les 12 mois.',
+        annualUseLabel: 'Conso. sur 12 mois',
+        electricityCostLabel: 'Facture estimée',
+        electricityAdvance: (amount, count) =>
+          'Acomptes d\u2019électricité annuels · ' + amount + ' (' + count + (count === 1 ? ' prélèvement)' : ' prélèvements)'),
+        usageTitle: 'Consommation d\u2019électricité',
+        usageCaption: 'kWh par mois',
+        usageChartLabel: 'Consommation mensuelle d\u2019électricité',
+        usageSummary: 'Saisir la consommation mensuelle',
+        kwhUnit: 'kWh',
+        settlementTitle: 'Régularisation des charges',
+        settlementCaption: 'Montants pour la même période issus de votre décompte annuel (Abrechnung).',
+        settlementChecklist: [
+          'Reportez la quote-part des dépenses attribuée à votre logement sur le décompte.',
+          'Incluez dans les acomptes toutes les provisions déjà versées pour cette période.',
+          'Si le chauffage est inclus dans le total général du décompte, séparez-le avant la saisie pour ne pas le compter deux fois.'
+        ],
+        settlementCostLabel: 'Facturé',
+        settlementPaidLabel: 'Versé',
+        settlementChartAdvances: 'Acomptes',
+        balanceDue: 'Complément dû',
+        balanceCredit: 'Remboursement',
+        balanceEven: 'Solde',
+        balanceEstimateSuffix: ' · est.',
+        resourcesTitle: 'Repères locatifs',
+        resourcesCaption: 'Références municipales et légales pour Francfort-sur-le-Main',
+        status: {
+          savedWorkspace: 'Enregistré dans l\u2019espace de travail.',
+          savedBrowser: 'Enregistré dans ce navigateur.',
+          saveError: 'Impossible d\u2019enregistrer les modifications. Elles restent actives sur cette page.',
+          loadError: 'Impossible de charger les valeurs enregistrées. Montants d\u2019exemple affichés.'
+        },
+        months: [
+          ['Jan', 'Janvier'], ['Fév', 'Février'], ['Mar', 'Mars'], ['Avr', 'Avril'],
+          ['Mai', 'Mai'], ['Juin', 'Juin'], ['Juil', 'Juillet'], ['Aoû', 'Août'],
+          ['Sep', 'Septembre'], ['Oct', 'Octobre'], ['Nov', 'Novembre'], ['Déc', 'Décembre']
+        ],
+        fields: {
+          rent: { label: 'Loyer hors charges', hint: 'Nettokaltmiete' },
+          operating: { label: 'Charges hors chauffage', hint: 'Kalte Betriebskosten · acompte' },
+          heating: { label: 'Chauffage et eau chaude', hint: 'Heiz- und Warmwasserkosten · acompte' },
+          power: { label: 'Électricité', hint: 'Stromabschlag · par prélèvement' },
+          internet: { label: 'Internet', hint: 'Contrat séparé' },
+          other: { label: 'Autres frais du logement', hint: 'ex. parking ou Rundfunkbeitrag' },
+          unitRate: { label: 'Prix au kWh (Arbeitspreis)', unit: 'ct/kWh' },
+          baseRate: { label: 'Abonnement (Grundpreis)', unit: '€/mois' },
+          installments: { label: 'Acomptes par an', unit: 'fois' },
+          actualOperating: { label: 'Hors chauffage' },
+          actualHeating: { label: 'Chauffage & eau chaude' },
+          paidOperating: { label: 'Total des acomptes versés' }
+        },
+        resources: [
+          {
+            title: 'Stadt Frankfurt — Mietspiegel',
+            source: 'Amt für Wohnungswesen',
+            body: 'Indice municipal de référence pour comparer le loyer hors charges selon les caractéristiques, l\u2019année de construction et le quartier du logement.'
+          },
+          {
+            title: 'Stadt Frankfurt — Mietrechtliche Beratung',
+            source: 'Amt für Wohnungswesen',
+            body: 'Conseil municipal en droit locatif auprès de l\u2019Amt für Wohnungswesen de Francfort, avec conditions d\u2019accès et prise de rendez-vous.'
+          },
+          {
+            title: 'Land Hessen — Mieterschutzverordnung',
+            source: 'Hessisches Wirtschaftsministerium',
+            body: 'Règles de protection locative en vigueur à Francfort, dont l\u2019encadrement à la relocation (Mietpreisbremse), le plafonnement des hausses et leurs exceptions.'
+          },
+          {
+            title: 'BGB § 556 — Décompte des charges locatives',
+            source: 'BGB § 556',
+            body: 'En règle générale, le décompte doit être transmis dans les 12 mois suivant la fin de la période, et le locataire dispose de 12 mois après réception pour contester et demander l\u2019accès aux justificatifs.'
+          },
+          {
+            title: 'BetrKV § 2 — Catégories de charges récupérables',
+            source: 'BetrKV § 2',
+            body: 'Liste légale des postes de charges pouvant figurer dans les Nebenkosten. Vérifiez toujours ce qui est effectivement convenu dans votre bail.'
+          },
+          {
+            title: 'HeizkostenV § 7 — Répartition du chauffage',
+            source: 'HeizkostenV § 7',
+            body: 'Définit la répartition des frais de chauffage central entre les logements selon la consommation relevée et la surface habitable.'
+          },
+          {
+            title: 'Bundesnetzagentur — Vérifier la facture d\u2019énergie',
+            source: 'Bundesnetzagentur',
+            body: 'Points essentiels à vérifier sur votre facture d\u2019électricité : relevés de compteur, tarifs contractuels, période facturée et acomptes déduits.'
+          }
+        ]
+      },
+      ru: {
+        locale: 'ru-RU',
+        pageTitle: 'Квартира в цифрах · Франкфурт-на-Майне',
+        navLabel: 'Разделы',
+        langLabel: 'Язык',
+        nav: {
+          payments: 'Платежи',
+          electricity: 'Электричество',
+          settlement: 'Перерасчёт',
+          resources: 'Справочник'
+        },
+        heroTitle: 'Квартира в цифрах',
+        heroCopy: 'Бюджет арендатора во Франкфурте. Введите платежи из договора и счетов, чтобы увидеть расходы на жильё и сверить годовой перерасчёт.',
+        heroTotalLabel: 'В месяц с авансом за свет',
+        annualTotal: amount => amount + ' за 12 мес. до перерасчётов',
+        paymentsTitle: 'Ежемесячные платежи',
+        paymentsCaption: 'В полях уже стоят вымышленные суммы для примера.',
+        breakdownTitle: 'Куда уходит месячный бюджет',
+        warmRent: amount => 'Warmmiete · ' + amount,
+        electricityTitle: 'Тариф на электричество',
+        electricityCaption: 'Возьмите цены брутто из договора. Расчёт предполагает один тариф на все 12 месяцев.',
+        annualUseLabel: 'Расход за 12 мес.',
+        electricityCostLabel: 'Оценка счёта',
+        electricityAdvance: (amount, count) => {
+          const mod10 = count % 10;
+          const mod100 = count % 100;
+          const word = mod10 === 1 && mod100 !== 11 ? 'платёж'
+            : (mod10 >= 2 && mod10 <= 4 && (mod100 < 12 || mod100 > 14)) ? 'платежа' : 'платежей';
+          return 'Авансы за свет за год · ' + amount + ' (' + count + ' ' + word + ')';
+        },
+        usageTitle: 'Расход электричества',
+        usageCaption: 'кВт·ч по месяцам',
+        usageChartLabel: 'Расход электричества по месяцам',
+        usageSummary: 'Ввести расход по месяцам',
+        kwhUnit: 'кВт·ч',
+        settlementTitle: 'Перерасчёт Nebenkosten',
+        settlementCaption: 'Суммы за один и тот же период из годовой Abrechnung.',
+        settlementChecklist: [
+          'Берите из отчёта свою долю расходов по квартире.',
+          'В авансы включите суммы, уже внесённые за этот период.',
+          'Если отопление входит в общую строку из отчёта, выделите его из неё перед вводом, чтобы учесть один раз.'
+        ],
+        settlementCostLabel: 'Начислено',
+        settlementPaidLabel: 'Уплачено',
+        settlementChartAdvances: 'Авансы',
+        balanceDue: 'Доплата',
+        balanceCredit: 'К возврату',
+        balanceEven: 'Баланс',
+        balanceEstimateSuffix: ' · оценка',
+        resourcesTitle: 'Справочник арендатора',
+        resourcesCaption: 'Городские и правовые ориентиры для Франкфурта-на-Майне',
+        status: {
+          savedWorkspace: 'Сохранено в рабочем пространстве.',
+          savedBrowser: 'Сохранено в этом браузере.',
+          saveError: 'Не удалось сохранить изменения. Они доступны на открытой странице.',
+          loadError: 'Не удалось загрузить сохранённые значения. Показаны примеры.'
+        },
+        months: [
+          ['Янв', 'Январь'], ['Фев', 'Февраль'], ['Мар', 'Март'], ['Апр', 'Апрель'],
+          ['Май', 'Май'], ['Июн', 'Июнь'], ['Июл', 'Июль'], ['Авг', 'Август'],
+          ['Сен', 'Сентябрь'], ['Окт', 'Октябрь'], ['Ноя', 'Ноябрь'], ['Дек', 'Декабрь']
+        ],
+        fields: {
+          rent: { label: 'Базовая аренда', hint: 'Nettokaltmiete' },
+          operating: { label: 'Коммунальные без отопления', hint: 'Kalte Betriebskosten · аванс' },
+          heating: { label: 'Отопление и горячая вода', hint: 'Heiz- und Warmwasserkosten · аванс' },
+          power: { label: 'Электричество', hint: 'Stromabschlag · за один платёж' },
+          internet: { label: 'Интернет', hint: 'Отдельный договор' },
+          other: { label: 'Прочее по квартире', hint: 'Например, парковка или Rundfunkbeitrag' },
+          unitRate: { label: 'Arbeitspreis', unit: 'ц/кВт·ч' },
+          baseRate: { label: 'Grundpreis', unit: '€/мес.' },
+          installments: { label: 'Авансов за год', unit: 'раз' },
+          actualOperating: { label: 'Без отопления' },
+          actualHeating: { label: 'Отопление и горячая вода' },
+          paidOperating: { label: 'Всего авансов' }
+        },
+        resources: [
+          {
+            title: 'Stadt Frankfurt — Mietspiegel',
+            source: 'Amt für Wohnungswesen',
+            body: 'Городской ориентир для сравнения базовой аренды. Учитывает параметры жилья и его расположение.'
+          },
+          {
+            title: 'Stadt Frankfurt — Mietrechtliche Beratung',
+            source: 'Amt für Wohnungswesen',
+            body: 'Консультация по аренде в городском Amt für Wohnungswesen. Условия и порядок записи уточняются в ведомстве.'
+          },
+          {
+            title: 'Land Hessen — Mieterschutzverordnung',
+            source: 'Hessisches Wirtschaftsministerium',
+            body: 'Актуальные правила для Франкфурта, в том числе Mietpreisbremse при повторной сдаче жилья и ограничения повышения аренды с предусмотренными исключениями.'
+          },
+          {
+            title: '§ 556 BGB — расчёт коммунальных авансов',
+            source: 'BGB § 556',
+            body: 'По общему правилу расчёт направляют в течение 12 месяцев после конца расчётного периода, а возражения подают в течение 12 месяцев после получения. Можно запросить доступ к подтверждающим документам.'
+          },
+          {
+            title: '§ 2 BetrKV — виды эксплуатационных расходов',
+            source: 'BetrKV § 2',
+            body: 'Перечень расходов, которые могут фигурировать в Nebenkosten. Условия оплаты сверяйте с договором.'
+          },
+          {
+            title: '§ 7 HeizkostenV — отопление',
+            source: 'HeizkostenV § 7',
+            body: 'Как распределяют расходы на центральное отопление между жильцами с учётом потребления и площади.'
+          },
+          {
+            title: 'Bundesnetzagentur — счёт за энергию',
+            source: 'Bundesnetzagentur',
+            body: 'Что сверить в счёте за свет: показания счётчика, тариф, расчётный период и внесённые авансы.'
+          }
+        ]
+      }
+    };
+
+    const paymentFields = [
+      { key: 'rent', demo: 985, color: '#624395' },
+      { key: 'operating', demo: 108, color: '#9563b1' },
+      { key: 'heating', demo: 92, color: '#b7754f' },
+      { key: 'power', demo: 64, color: '#486f94' },
+      { key: 'internet', demo: 32, color: '#3e806e' },
+      { key: 'other', demo: 21, color: '#8f6782' }
+    ];
+    const electricityFields = [
+      { key: 'unitRate', demo: 31.7, step: 0.001 },
+      { key: 'baseRate', demo: 12.5 },
+      { key: 'installments', demo: 11, step: 1, max: 12 }
+    ];
+    const settlementFields = [
+      { key: 'actualOperating', demo: 1248 },
+      { key: 'actualHeating', demo: 1215 },
+      { key: 'paidOperating', demo: 2400 }
+    ];
+    const exampleUsage = [191, 176, 185, 164, 151, 148, 143, 156, 162, 179, 197, 208];
+    const usageFields = exampleUsage.map((demo, index) => ({
+      key: 'usage' + index, monthIndex: index, demo, max: 9999
+    }));
+    const fields = [...paymentFields, ...electricityFields, ...settlementFields, ...usageFields];
+    const defaults = Object.fromEntries(fields.map(({ key, demo }) => [key, demo]));
+
+    const byId = id => document.getElementById(id);
+    const statusEl = byId('save-status');
+    const fieldRefs = new Map();
+
+    let currentLang = 'en';
+    let euroFormatter = new Intl.NumberFormat(I18N.en.locale, { style: 'currency', currency: 'EUR' });
+    let numberFormatter = new Intl.NumberFormat(I18N.en.locale);
+    let lastStatusKey = '';
+    let values = { ...defaults };
+    let saveQueue = Promise.resolve();
+    let lastSave = 0;
+    let original = null;
+
+    const currency = centsVal => euroFormatter.format(centsVal / 100);
+    const cents = euros => Math.round(euros * 100);
+    const tr = () => I18N[currentLang];
+
+    function normalizeLang(raw) {
+      if (typeof raw !== 'string') return null;
+      const code = raw.trim().slice(0, 2).toLowerCase();
+      return SUPPORTED_LANGS.includes(code) ? code : null;
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function setStatus(key) {
+      lastStatusKey = key;
+      statusEl.textContent = key ? tr().status[key] : '';
+    }
+
+    function fieldMeta(spec) {
+      const dict = tr();
+      if (typeof spec.monthIndex === 'number') {
+        return { label: dict.months[spec.monthIndex][1], hint: '', unit: dict.kwhUnit };
+      }
+      const meta = dict.fields[spec.key] || {};
+      return {
+        label: meta.label || spec.key,
+        hint: meta.hint || '',
+        unit: meta.unit || '€'
+      };
+    }
+
+    function makeFields(id, specs) {
+      const target = byId(id);
+      for (const spec of specs) {
+        const meta = fieldMeta(spec);
+        const label = element('label', '', 'field');
+        const titleWrap = element('span');
+        const titleText = element('span', meta.label);
+        const hintNode = element('small', meta.hint);
+        if (!meta.hint) hintNode.hidden = true;
+        titleWrap.append(titleText, hintNode);
+        const box = element('span', '', 'input-box');
+        const input = element('input');
+        input.type = 'number';
+        input.inputMode = spec.step === 1 ? 'numeric' : 'decimal';
+        input.id = spec.key;
+        input.required = true;
+        input.min = 0;
+        input.max = spec.max ?? 99999;
+        input.step = spec.step ?? 0.01;
+        input.value = values[spec.key];
+        input.addEventListener('input', () => {
+          if (!input.validity.valid) return;
+          values[spec.key] = input.valueAsNumber;
+          render();
+        });
+        input.addEventListener('change', () => {
+          if (!input.validity.valid) {
+            input.reportValidity();
+            return;
+          }
+          persist();
+        });
+        input.addEventListener('blur', () => {
+          if (!input.validity.valid) input.value = values[spec.key];
+        });
+        const unitNode = element('span', meta.unit, 'unit');
+        box.append(input, unitNode);
+        label.append(titleWrap, box);
+        target.append(label);
+        fieldRefs.set(spec.key, { spec, titleText, hintNode, unitNode, input });
+      }
+    }
+
+    function updateFieldLabels() {
+      for (const ref of fieldRefs.values()) {
+        const meta = fieldMeta(ref.spec);
+        ref.titleText.textContent = meta.label;
+        ref.hintNode.textContent = meta.hint;
+        ref.hintNode.hidden = !meta.hint;
+        ref.unitNode.textContent = meta.unit;
+      }
+    }
+
+    function renderChecklist() {
+      const list = byId('settlement-checklist');
+      list.replaceChildren();
+      for (const item of tr().settlementChecklist) {
+        list.append(element('li', item));
+      }
+    }
+
+    function renderResources() {
+      const container = byId('resources-list');
+      container.replaceChildren();
+      for (const item of tr().resources) {
+        const article = element('article', '', 'resource');
+        const head = element('div', '', 'resource-head');
+        head.append(
+          element('span', item.title, 'resource-title'),
+          element('span', item.source, 'resource-source')
+        );
+        const desc = element('p', item.body, 'caption');
+        article.append(head, desc);
+        container.append(article);
+      }
+    }
+
+    function applyStaticText() {
+      const dict = tr();
+      document.documentElement.lang = currentLang;
+      document.title = dict.pageTitle;
+      byId('section-nav').setAttribute('aria-label', dict.navLabel);
+      byId('lang-switch').setAttribute('aria-label', dict.langLabel);
+      byId('nav-payments').textContent = dict.nav.payments;
+      byId('nav-electricity').textContent = dict.nav.electricity;
+      byId('nav-settlement').textContent = dict.nav.settlement;
+      byId('nav-resources').textContent = dict.nav.resources;
+      byId('hero-title').textContent = dict.heroTitle;
+      byId('hero-copy').textContent = dict.heroCopy;
+      byId('hero-total-label').textContent = dict.heroTotalLabel;
+      byId('payments-title').textContent = dict.paymentsTitle;
+      byId('payments-caption').textContent = dict.paymentsCaption;
+      byId('breakdown-title').textContent = dict.breakdownTitle;
+      byId('electricity-title').textContent = dict.electricityTitle;
+      byId('electricity-caption').textContent = dict.electricityCaption;
+      byId('annual-use-label').textContent = dict.annualUseLabel;
+      byId('electricity-cost-label').textContent = dict.electricityCostLabel;
+      byId('usage-title').textContent = dict.usageTitle;
+      byId('usage-caption').textContent = dict.usageCaption;
+      byId('usage-chart').setAttribute('aria-label', dict.usageChartLabel);
+      byId('usage-summary').textContent = dict.usageSummary;
+      byId('settlement-title').textContent = dict.settlementTitle;
+      byId('settlement-caption').textContent = dict.settlementCaption;
+      byId('settlement-cost-label').textContent = dict.settlementCostLabel;
+      byId('settlement-paid-label').textContent = dict.settlementPaidLabel;
+      byId('resources-title').textContent = dict.resourcesTitle;
+      byId('resources-caption').textContent = dict.resourcesCaption;
+      for (const btn of document.querySelectorAll('.lang-btn')) {
+        btn.setAttribute('aria-pressed', btn.dataset.lang === currentLang ? 'true' : 'false');
+      }
+      if (lastStatusKey) statusEl.textContent = dict.status[lastStatusKey];
+      updateFieldLabels();
+      renderChecklist();
+      renderResources();
+    }
+
+    function setLanguage(nextLang) {
+      const normalized = normalizeLang(nextLang);
+      if (!normalized) return;
+      currentLang = normalized;
+      euroFormatter = new Intl.NumberFormat(tr().locale, { style: 'currency', currency: 'EUR' });
+      numberFormatter = new Intl.NumberFormat(tr().locale);
+      applyStaticText();
+      render();
+    }
+
+    function calculate(data) {
+      const monthly = paymentFields.reduce((total, { key }) => total + cents(data[key]), 0);
+      const powerAdvances = cents(data.power) * data.installments;
+      const projected = (monthly - cents(data.power)) * 12 + powerAdvances;
+      const usage = usageFields.map(({ key }) => Math.round(data[key] * 100));
+      const annualUse = usage.reduce((total, month) => total + month, 0) / 100;
+      const powerCost = Math.round(annualUse * data.unitRate) + cents(data.baseRate) * 12;
+      const settlementCost = cents(data.actualOperating) + cents(data.actualHeating);
+      return { monthly, projected, powerAdvances, usage, annualUse, powerCost, settlementCost };
+    }
+
+    function renderBars(id, entries, scale) {
+      const chart = byId(id);
+      chart.replaceChildren();
+      for (const entry of entries) {
+        const row = element('div', '', 'bar-row');
+        const label = element('div', '', 'bar-label');
+        label.append(element('span', entry.label), element('strong', currency(entry.amount)));
+        const track = element('div', '', 'track');
+        track.setAttribute('aria-hidden', 'true');
+        const bar = element('span');
+        bar.style.width = (scale ? 100 * entry.amount / scale : 0) + '%';
+        bar.style.backgroundColor = entry.color;
+        track.append(bar);
+        row.append(label, track);
+        chart.append(row);
+      }
+    }
+
+    function renderUsage(usage) {
+      const chart = byId('usage-chart');
+      chart.replaceChildren();
+      const dict = tr();
+      const scale = Math.max(...usage, 1);
+      usage.forEach((value, index) => {
+        const column = element('div', '', 'column');
+        column.setAttribute('role', 'listitem');
+        column.setAttribute(
+          'aria-label',
+          dict.months[index][1] + ' · ' + numberFormatter.format(value / 100) + ' ' + dict.kwhUnit
+        );
+        const track = element('span', '', 'column-track');
+        track.setAttribute('aria-hidden', 'true');
+        const bar = element('span');
+        bar.style.height = 100 * value / scale + '%';
+        track.append(bar);
+        const month = element('span', dict.months[index][0]);
+        month.title = dict.months[index][1];
+        column.append(element('strong', numberFormatter.format(value / 100)), track, month);
+        chart.append(column);
+      });
+    }
+
+    function showBalance(id, amount, estimate) {
+      const dict = tr();
+      const baseLabel = amount > 0 ? dict.balanceDue : amount < 0 ? dict.balanceCredit : dict.balanceEven;
+      byId(id + '-label').textContent = estimate ? baseLabel + dict.balanceEstimateSuffix : baseLabel;
+      const output = byId(id);
+      output.textContent = currency(Math.abs(amount));
+      output.dataset.tone = amount > 0 ? 'due' : amount < 0 ? 'credit' : '';
+    }
+
+    function render() {
+      const dict = tr();
+      const sums = calculate(values);
+      const paid = cents(values.paidOperating);
+      const warmRent = cents(values.rent) + cents(values.operating) + cents(values.heating);
+      byId('monthly-total').textContent = currency(sums.monthly);
+      byId('annual-total').textContent = dict.annualTotal(currency(sums.projected));
+      byId('warm-rent').textContent = dict.warmRent(currency(warmRent));
+      renderBars('breakdown', paymentFields.map(field => ({
+        label: dict.fields[field.key].label,
+        color: field.color,
+        amount: cents(values[field.key])
+      })), sums.monthly);
+      renderUsage(sums.usage);
+      byId('annual-use').textContent = numberFormatter.format(sums.annualUse) + ' ' + dict.kwhUnit;
+      byId('electricity-cost').textContent = currency(sums.powerCost);
+      showBalance('electricity-balance', sums.powerCost - sums.powerAdvances, true);
+      byId('electricity-advance').textContent = dict.electricityAdvance(currency(sums.powerAdvances), values.installments);
+      byId('settlement-cost').textContent = currency(sums.settlementCost);
+      byId('settlement-paid').textContent = currency(paid);
+      showBalance('settlement-balance', sums.settlementCost - paid, false);
+      renderBars('settlement-chart', [
+        { label: dict.settlementCostLabel, amount: sums.settlementCost, color: '#7054ae' },
+        { label: dict.settlementChartAdvances, amount: paid, color: '#3e806e' }
+      ], Math.max(sums.settlementCost, paid));
+    }
+
+    function persist() {
+      if (!original) return;
+      const snapshot = { ...original, version: 1, values: { ...original.values, ...values } };
+      const revision = ++lastSave;
+      saveQueue = saveQueue.then(async () => {
+        try {
+          if (window.projectData) await window.projectData.save(snapshot);
+          else localStorage.setItem(storageKey, JSON.stringify(snapshot));
+          if (revision === lastSave) {
+            setStatus(window.projectData ? 'savedWorkspace' : 'savedBrowser');
+          }
+        } catch {
+          if (revision === lastSave) setStatus('saveError');
+        }
+      });
+    }
+
+    byId('lang-switch').addEventListener('click', event => {
+      const btn = event.target.closest('.lang-btn');
+      if (!btn) return;
+      setLanguage(btn.dataset.lang);
+    });
+
+    window.addEventListener('message', e => {
+      if (e.source !== window.parent) return;
+      if (e.data?.channel === 'airoppean-host-theme') {
+        if (['light', 'dark'].includes(e.data.theme)) document.documentElement.dataset.theme = e.data.theme;
+        if (e.data.lang) setLanguage(e.data.lang);
+      }
+    });
+
+    async function init() {
+      try {
+        const saved = window.projectData ? await window.projectData.read() : JSON.parse(localStorage.getItem(storageKey) || 'null');
+        if (saved !== null) {
+          if (saved.version !== 1 || !saved.values || typeof saved.values !== 'object' || Array.isArray(saved.values)) {
+            throw new Error('Unsupported housing data');
+          }
+          for (const spec of fields) {
+            const value = saved.values?.[spec.key];
+            if (Number.isFinite(value) && value >= 0 && value <= (spec.max ?? 99999)) {
+              const precision = 1 / (spec.step ?? 0.01);
+              values[spec.key] = Math.round(value * precision) / precision;
+            }
+          }
+        }
+        original = saved ?? {};
+      } catch {
+        setStatus('loadError');
+      }
+      makeFields('payment-fields', paymentFields);
+      makeFields('electricity-fields', electricityFields);
+      makeFields('usage-fields', usageFields);
+      makeFields('settlement-fields', settlementFields);
+      applyStaticText();
+      render();
+    }
+
+    init();
+  </script>
+</body>
+</html>

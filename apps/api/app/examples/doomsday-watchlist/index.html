@@ -1,0 +1,850 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Before Doomsday — Watchlist</title>
+<style>
+:root {
+  color-scheme: light;
+  --bg: #f3edda;
+  --paper: #fffae9;
+  --ink: #171718;
+  --soft: #514638;
+  --line: #222021;
+  --red: #b52028;
+  --cover: #cf252d;
+  --yellow: #ffda58;
+  --done: #257649;
+  --press: 4px 4px 0 var(--ink);
+  --display: Impact, 'Arial Black', system-ui, sans-serif;
+  --mono: ui-monospace, Consolas, monospace;
+  font: 16px/1.49 system-ui, sans-serif;
+}
+* { box-sizing: border-box }
+body { margin: 0; color: var(--ink); background: radial-gradient(circle, #46351e17 .65px, transparent .85px) 0 0/5px 5px, var(--bg) }
+button, select, input { color: inherit; font: inherit }
+a { color: inherit }
+button, select { cursor: pointer }
+:focus-visible { outline: 3px dashed #7e1720; outline-offset: 3px }
+[hidden] { display: none !important }
+h1, h2, h3, p { margin: 0 }
+.shell { width: min(1230px, 100%); margin: auto; padding: 0 clamp(12px, 4vw, 46px) 28px }
+.masthead { min-height: 66px; display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 6px 12px; padding-block: 6px }
+.brand { display: flex; gap: 8px; align-items: center; font-size: .79rem; font-weight: 900; text-transform: uppercase; letter-spacing: .07em }
+.film { display: grid; place-items: center; background: var(--red); color: var(--paper); border: 2px solid var(--ink); box-shadow: 2px 2px 0 var(--ink); width: 30px; height: 25px; transform: skew(-7deg); flex-shrink: 0 }
+.masthead-tools { display: flex; align-items: center; gap: 10px; flex-wrap: wrap }
+.lang-switch { display: inline-flex; border: 2px solid var(--ink); background: var(--paper); box-shadow: 2px 2px 0 var(--ink) }
+.lang-btn { min-width: 31px; min-height: 28px; padding: 3px 6px; border: 0; border-right: 1.5px solid var(--ink); background: transparent; font: 850 .69rem/1 var(--mono); letter-spacing: .04em; text-transform: uppercase }
+.lang-btn:last-child { border-right: 0 }
+.lang-btn:hover { background: #fff1b7 }
+.lang-btn[aria-pressed="true"] { background: var(--yellow); color: var(--ink) }
+.masthead a { display: grid; align-items: center; min-height: 44px; font-size: .78rem; font-weight: 800; text-underline-offset: 3px }
+.masthead a:hover { color: var(--red) }
+.hero { position: relative; display: grid; grid-template-columns: minmax(0,1.26fr) minmax(0,1fr); align-items: stretch; min-height: 390px; isolation: isolate; overflow: hidden; border: 3px solid var(--ink); box-shadow: 6px 6px 0 var(--ink); background: var(--cover) }
+.cover-copy { position: relative; z-index: 1; align-self: center; padding: clamp(24px, 4.4vw, 48px) 0 clamp(24px, 4.4vw, 48px) clamp(18px, 4vw, 46px) }
+.hero::before { content: ''; position: absolute; inset: 0 40% 0 0; z-index: -1; opacity: .8; background: radial-gradient(circle,#5617196f 1px, transparent 1.3px) 0 0/6px 6px; mask-image: linear-gradient(90deg, transparent 12%, black) }
+.scene { position: relative; z-index: -1; margin-left: -13%; min-height: 250px; overflow: hidden; background: #e78357 }
+#rift { position: absolute; inset: 0; width: 100%; height: 100%; }
+.scene::after { content: ''; position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg,#cf252d 0,transparent 23%); }
+.kicker { display: inline-flex; background: var(--ink); color: var(--paper); border: 1px solid var(--ink); padding: 5px 9px; transform: skew(-7deg); font: 750 .71rem/1.35 var(--mono); letter-spacing: .07em; text-transform: uppercase }
+h1 { margin-top: 11px; color: var(--yellow); text-shadow: 3px 4px 0 var(--ink), 6px 7px 0 var(--ink); font: italic 900 clamp(3.1rem, 8.5vw, 7.3rem)/.87 var(--display); letter-spacing: -.025em; text-transform: uppercase }
+h1 small { display: block; margin: 8px 0 12px; color: var(--paper); text-shadow: 2px 2px 0 var(--ink); font: 900 clamp(.72rem, 1.75vw, 1.25rem)/1.15 system-ui; letter-spacing: .12em }
+.hero .cover-desc { margin-top: 19px; max-width: 39ch; color: #fffaf0; text-shadow: 0 1px #711019; font-size: clamp(.88rem, 1.5vw, 1rem); font-weight: 650 }
+.hero-bottom { display: flex; flex-wrap: wrap; align-items: center; gap: 9px 16px; margin-top: 12px }
+.button { display: inline-flex; min-height: 44px; align-items: center; justify-content: center; padding: 7px 12px; border: 2px solid var(--ink); background: var(--paper); font-size: .81rem; font-weight: 900; text-decoration: none; text-align: center }
+.button.primary { color: var(--ink); background: var(--yellow); box-shadow: 3px 3px 0 var(--ink) }
+.button:hover { background: #fff1a1 }
+.hero-date { background: #171718; color: #ffefd5; white-space: nowrap; padding: 3px 6px; font: .69rem var(--mono) }
+.board { display: grid; gap: 15px; margin-top: 23px; scroll-margin-top: 14px }
+.box { min-width: 0 }
+.side { display: grid; gap: 11px }
+.side h2 { font-size: .85rem; font-weight: 900; text-transform: uppercase; letter-spacing: .065em; margin-bottom: 8px }
+.mode-set { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: 9px }
+.mode { position: relative; overflow: hidden; width: 100%; text-align: left; min-height: 71px; padding: 8px 10px; display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; align-content: center; gap: 2px 5px; background: var(--paper); border: 2px solid var(--ink); box-shadow: 3px 3px 0 var(--ink) }
+.mode::before { content: ''; position: absolute; width: 38%; inset: 0 0 0 auto; pointer-events: none; background: radial-gradient(circle, #16161931 1px, transparent 1.1px) 0 0/5px 5px; mask-image: linear-gradient(90deg,transparent,black); opacity: .45 }
+.mode:hover { background: #fff1b7 }
+.mode b { position: relative; min-width: 0; overflow-wrap: break-word; font-size: clamp(.75rem, 1.5vw, .95rem); line-height: 1.18 }
+.mode small { position: relative; grid-column: 1 / -1; font-size: .7rem; color: var(--soft); overflow-wrap: break-word }
+.mode .mode-count { z-index: 1; align-self: start; font: 850 .7rem var(--mono); background: var(--ink); color: var(--paper); padding: 3px 5px }
+.side section:last-child { padding: 9px 12px; background: var(--ink); color: var(--paper); display: grid; grid-template-columns: minmax(143px,.63fr) minmax(60px,1.3fr) minmax(140px,1fr); align-items: center; gap: 8px 13px }
+.progress-top { display: flex; justify-content: space-between; align-items: center; gap: 7px }
+.progress-top h2 { margin: 0; font-size: .73rem }
+#progress-count { font: 750 .81rem var(--mono); color: var(--yellow); white-space: nowrap }
+.track { display: flex; gap: 3px }
+.track i { height: 7px; background: #696158; flex: 1 }
+.track .done { background: var(--yellow) }
+#next-item:empty { display: none }
+#next-item, #progress-note { color: var(--paper); font-size: .75rem; }
+#progress-note { color: #ffe180; font-weight: 790 }
+#watch-panel { background: var(--paper); border: 2px solid var(--ink); box-shadow: var(--press) }
+.list-head { padding: 12px 14px; border-bottom: 2px solid var(--ink); background: #fff9e7 }
+.header-line { display: flex; justify-content: space-between; gap: 8px; align-items: start }
+.list-head h2 { font-size: clamp(1.47rem, 3.4vw, 2.45rem); line-height: 1.06; letter-spacing: -.05em; font-weight: 920 }
+.list-copy { color: var(--soft); font-size: .83rem; margin-top: 5px; max-width: 72ch }
+.tick { accent-color: var(--red); cursor: pointer }
+.list { display: grid; grid-template-columns: repeat(2, minmax(0,1fr)); gap: 8px; list-style: none; margin: 0; padding: 10px 12px 13px }
+.row { --tag: #8e2c32; --icon-bg: #f5ad91; background: #fffdf6; border: 1.5px solid var(--ink); min-width: 0 }
+.row.xmen { --tag: #654418; --icon-bg: #ffe283 }
+.row.multi { --tag: #553b85; --icon-bg: #dfcdf6 }
+.row.next { --tag: #265a40; --icon-bg: #b4e2c7 }
+.row.new { --tag: #26557a; --icon-bg: #b9dff0 }
+.entry { display: grid; grid-template-columns: 56px minmax(0,1fr) auto; gap: 8px; align-items: center; min-height: 91px; height: 100%; padding: 6px; cursor: pointer }
+.entry:hover { background: #f6ecd2 }
+.entry:has(.tick:checked) { background: #f0f3db }
+.entry:has(.tick:checked) .name { color: var(--done) }
+.card-icon { position: relative; overflow: hidden; width: 56px; min-height: 68px; height: 100%; display: grid; place-items: center; border: 1.5px solid var(--ink); color: var(--ink); background: radial-gradient(circle, #17171851 1px, transparent 1.2px) 0 0/5px 5px, repeating-conic-gradient(from 13deg at 50% 50%, #fff8df75 0 14deg, transparent 14deg 31deg), var(--icon-bg); font: 750 1.56rem var(--mono); text-shadow: 1.5px 1.5px 0 #fff6dd }
+.name, .meta, .why { display: block; overflow-wrap: anywhere }
+.name { color: var(--ink); font-weight: 900; font-size: .87rem; line-height: 1.22 }
+.meta { color: var(--tag); font-size: .72rem; font-weight: 700; margin-top: 3px }
+.why { color: var(--soft); font-size: .74rem; margin-top: 2px }
+.tick { appearance: none; position: relative; width: 23px; height: 23px; margin: 0 3px 0 1px; border: 1.5px solid var(--ink); background: var(--paper) }
+.tick:checked { background: var(--yellow); border-color: var(--ink) }
+.tick:checked::after { content: ''; display: block; position: absolute; top: 3px; left: 7px; width: 7px; height: 12px; border: solid var(--ink); border-width: 0 2.5px 2.5px 0; transform: rotate(45deg) }
+.sources { margin-top: 13px; font-size: .79rem; color: var(--soft) }
+.sources summary { cursor: pointer; min-height: 44px; padding-block: 10px; color: var(--ink); font-weight: 800 }
+.sources p + p { margin-top: 6px }
+.foot { padding-top: 9px; margin-top: 9px; border-top: 1px solid var(--ink); color: var(--soft); font-size: .73rem; display: flex; gap: 7px; justify-content: space-between; flex-wrap: wrap }
+.error { color: var(--red) }
+@media (max-width: 750px) {
+  .list { grid-template-columns: minmax(0,1fr) }
+  .hero { min-height: 290px }
+  .mode { min-height: 65px }
+}
+@media (max-width: 520px) {
+  .masthead-tools { gap: 8px }
+  .masthead a { min-height: 34px }
+  .hero { grid-template-columns: minmax(0,1fr); box-shadow: 4px 4px 0 var(--ink) }
+  .cover-copy { padding: 16px 13px 15px }
+  h1 { font-size: clamp(2.85rem, 13.8vw, 4.1rem) }
+  .hero .cover-desc { margin-top: 13px }
+  .scene { margin: 0; min-height: 175px; border-top: 2px solid var(--ink) }
+  .scene::after { background: none }
+  .board { margin-top: 17px }
+  .side section:last-child { grid-template-columns: minmax(0,.95fr) minmax(0,1fr); gap: 6px 12px }
+  #next-item, #progress-note { grid-column: 1 / -1 }
+  .mode { padding-inline: 6px; gap: 1px 3px; align-content: start }
+  .mode b { font-size: .72rem }
+  .mode small, .mode .mode-count { font-size: .64rem }
+  .list { padding-inline: 6px }
+  .list-head { padding-inline: 8px }
+  .entry { gap: 7px; grid-template-columns: 37px minmax(0,1fr) auto }
+  .card-icon { width: 37px; min-height: 51px }
+}
+@media (max-width: 350px) { .mode b { font-size: .68rem } }
+
+.mode { cursor: pointer }
+.mode input { position: absolute; inset: 0; z-index: 2; opacity: 0; width: 100%; height: 100%; margin: 0; cursor: pointer }
+.mode:has(input:checked) { background: var(--yellow) }
+.mode:has(input:focus-visible) { outline: 3px dashed #7e1720; outline-offset: 3px }
+.list-back { display: grid; align-items: center; flex-shrink: 0; min-height: 44px; margin-top: -6px; font-size: .73rem; font-weight: 850; text-underline-offset: 3px }
+.list-back:hover { color: var(--red) }
+#watch-panel { scroll-margin-top: 12px }
+#rift:only-child { background: transparent }
+.scene { background: radial-gradient(ellipse at 63% 41%, #ffeda5 0 7%, #273247 7.5% 13%, #bd333c 13.5% 18%, #ffb149 18.5% 22%, #171923 22.5% 23.5%, transparent 24%), radial-gradient(circle,#691b244d 1px, transparent 1.2px) 0 0/5px 5px, repeating-conic-gradient(from 6deg at 63% 41%, #e86247 0 10deg,#bb2830 10deg 12deg,#ed7950 12deg 22deg) }
+.static-note { padding: 8px 14px; color: var(--soft); border-top: 1px solid var(--ink); font-size: .73rem }
+.js-ready .static-note, body:not(.js-ready) .side section:last-child { display: none }
+body:not(.js-ready) #watchlist:has(#mode-main:checked) .row:not(.route-main),
+body:not(.js-ready) #watchlist:has(#mode-quick:checked) .row:not(.route-quick) { display: none }
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --bg: #17171e;
+  --paper: #292832;
+  --ink: #fff5dc;
+  --soft: #d3cad1;
+  --red: #ff8283;
+  --done: #abefac;
+  --press: 4px 4px 0 #07070b;
+}
+[data-theme="dark"] .hero, [data-theme="dark"] .side section:last-child {
+  --ink: #171718;
+  --paper: #fffae9;
+}
+[data-theme="dark"] .list-head, [data-theme="dark"] .entry:hover { background: #393742 }
+[data-theme="dark"] .row { background: #24232b; border-color: #726d77 }
+[data-theme="dark"] .meta { color: var(--icon-bg) }
+[data-theme="dark"] .card-icon, [data-theme="dark"] .tick:checked,
+[data-theme="dark"] .lang-btn:is(:hover, [aria-pressed="true"]),
+[data-theme="dark"] .mode:is(:hover, :has(input:checked)) { --ink: #171718; --soft: #514638; color: #171718 }
+[data-theme="dark"] .mode-count { color: #292832; background: #fff5dc }
+[data-theme="dark"] .entry:has(.tick:checked) { background: #1b382e }
+[data-theme="dark"] :focus-visible { outline-color: #ffda58 }
+</style>
+</head>
+<body>
+<main class="shell">
+  <header class="masthead">
+    <div class="brand"><span class="film" aria-hidden="true">▸</span> <span id="brand-name">Rewatch Hall</span></div>
+    <div class="masthead-tools">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+        <button type="button" class="lang-btn" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" class="lang-btn" data-lang="de" aria-pressed="false">DE</button>
+        <button type="button" class="lang-btn" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" class="lang-btn" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      <a href="#sources" id="sources-link">Sources</a>
+    </div>
+  </header>
+  <section class="hero" aria-labelledby="title">
+    <div class="cover-copy">
+      <p class="kicker" id="hero-kicker">Watchlist · Marvel</p>
+      <h1 id="title"><small id="hero-eyebrow">What to watch before</small> Doomsday</h1>
+      <p class="cover-desc" id="hero-desc">Refresh the Avengers saga, revisit the X-Men, and meet the new Fantastic Four. Short notes help you decide where to start.</p>
+      <div class="hero-bottom">
+        <a class="button primary" href="#watchlist" id="hero-cta">Jump to watchlist ↓</a>
+        <span class="hero-date" id="hero-date">US Release · Dec 18, 2026</span>
+      </div>
+    </div>
+    <div class="scene" aria-hidden="true"><canvas id="rift"></canvas></div>
+  </section>
+  <div class="board" id="watchlist">
+    <aside class="side" id="side-panel" aria-label="Routes and progress">
+      <section class="box" aria-labelledby="route-title">
+        <h2 id="route-title">Choose a route</h2>
+        <div class="mode-set" id="modes" role="radiogroup" aria-labelledby="route-title">
+          <label class="mode"><input type="radio" name="route" id="mode-full" value="full" checked><b id="mode-full-label">Disney+ Collection</b><span class="mode-count">15</span><small id="mode-full-sub">14 films &amp; 1 series</small></label>
+          <label class="mode"><input type="radio" name="route" id="mode-main" value="main"><b id="mode-main-label">Essentials</b><span class="mode-count">5</span><small id="mode-main-sub">Core teams</small></label>
+          <label class="mode"><input type="radio" name="route" id="mode-quick" value="quick"><b id="mode-quick-label">Express</b><span class="mode-count">2</span><small id="mode-quick-sub">Joe Russo’s pick</small></label>
+        </div>
+      </section>
+      <section class="box" aria-labelledby="progress-title">
+        <div class="progress-top"><h2 id="progress-title">Watched</h2><span id="progress-count" aria-live="polite">0 / 15</span></div>
+        <div class="track" id="track" aria-hidden="true"></div>
+        <p id="next-item"></p><p id="progress-note" role="status" hidden></p>
+      </section>
+    </aside>
+    <section class="box" aria-labelledby="list-title" id="watch-panel">
+      <header class="list-head">
+        <div class="header-line"><h2 id="list-title">Watchlist</h2><a class="list-back" id="list-back" href="#watchlist">↑ Routes</a></div>
+        <p class="list-copy" id="list-copy">Choose a route above and check off what you’ve seen.</p>
+      </header>
+      <ul class="list" id="list">
+        <li class="row xmen route-main"><label class="entry"><span class="card-icon" aria-hidden="true">×</span><span><span class="name" id="title-x-men">X-Men</span><span class="meta">2000</span><span class="why">The classic versions of Professor X, Magneto, and their teams.</span></span><input type="checkbox" class="tick" aria-labelledby="title-x-men"></label></li>
+        <li class="row xmen"><label class="entry"><span class="card-icon" aria-hidden="true">×</span><span><span class="name" id="title-x2">X2: X-Men United</span><span class="meta">2003</span><span class="why">Continues the story of the early X-Men and their uneasy alliances.</span></span><input type="checkbox" class="tick" aria-labelledby="title-x2"></label></li>
+        <li class="row avengers"><label class="entry"><span class="card-icon" aria-hidden="true">▲</span><span><span class="name" id="title-first-avenger">Captain America: The First Avenger</span><span class="meta">2011</span><span class="why">Where Steve Rogers comes from and what the shield means to him.</span></span><input type="checkbox" class="tick" aria-labelledby="title-first-avenger"></label></li>
+        <li class="row avengers"><label class="entry"><span class="card-icon" aria-hidden="true">▲</span><span><span class="name" id="title-avengers">The Avengers</span><span class="meta">2012</span><span class="why">The team’s first assembly and their clash with Loki.</span></span><input type="checkbox" class="tick" aria-labelledby="title-avengers"></label></li>
+        <li class="row avengers"><label class="entry"><span class="card-icon" aria-hidden="true">▲</span><span><span class="name" id="title-infinity-war">Avengers: Infinity War</span><span class="meta">2018</span><span class="why">The first half of the showdown against Thanos.</span></span><input type="checkbox" class="tick" aria-labelledby="title-infinity-war"></label></li>
+        <li class="row avengers route-main route-quick"><label class="entry"><span class="card-icon" aria-hidden="true">▲</span><span><span class="name" id="title-endgame">Avengers: Endgame</span><span class="meta">2019</span><span class="why">Closes the first Avengers era. If the Encore cut is available, you can watch that instead.</span></span><input type="checkbox" class="tick" aria-labelledby="title-endgame"></label></li>
+        <li class="row multi route-main route-quick"><label class="entry"><span class="card-icon" aria-hidden="true">◈</span><span><span class="name" id="title-loki">Loki</span><span class="meta">2021 · series, 2 seasons</span><span class="why">Both seasons explore hero variants, branching timelines, and how the multiverse works.</span></span><input type="checkbox" class="tick" aria-labelledby="title-loki"></label></li>
+        <li class="row next"><label class="entry"><span class="card-icon" aria-hidden="true">✦</span><span><span class="name" id="title-shang-chi">Shang-Chi and the Legend of the Ten Rings</span><span class="meta">2021</span><span class="why">Introduces Shang-Chi, his family, and the Ten Rings.</span></span><input type="checkbox" class="tick" aria-labelledby="title-shang-chi"></label></li>
+        <li class="row multi"><label class="entry"><span class="card-icon" aria-hidden="true">◈</span><span><span class="name" id="title-no-way-home">Spider-Man: No Way Home</span><span class="meta">2021</span><span class="why">Shows how alternate worlds collide inside the MCU.</span></span><input type="checkbox" class="tick" aria-labelledby="title-no-way-home"></label></li>
+        <li class="row multi"><label class="entry"><span class="card-icon" aria-hidden="true">◈</span><span><span class="name" id="title-doctor-strange">Doctor Strange in the Multiverse of Madness</span><span class="meta">2022</span><span class="why">Journeying across realities and the fallout of tampering with another universe.</span></span><input type="checkbox" class="tick" aria-labelledby="title-doctor-strange"></label></li>
+        <li class="row next"><label class="entry"><span class="card-icon" aria-hidden="true">✦</span><span><span class="name" id="title-wakanda">Black Panther: Wakanda Forever</span><span class="meta">2022</span><span class="why">Shuri’s journey and the debut of Namor and his underwater kingdom.</span></span><input type="checkbox" class="tick" aria-labelledby="title-wakanda"></label></li>
+        <li class="row multi"><label class="entry"><span class="card-icon" aria-hidden="true">◈</span><span><span class="name" id="title-deadpool-wolverine">Deadpool &amp; Wolverine</span><span class="meta">2024</span><span class="why">Bridges heroes from earlier Marvel franchises into the MCU multiverse.</span></span><input type="checkbox" class="tick" aria-labelledby="title-deadpool-wolverine"></label></li>
+        <li class="row next"><label class="entry"><span class="card-icon" aria-hidden="true">✦</span><span><span class="name" id="title-brave-new-world">Captain America: Brave New World</span><span class="meta">2025</span><span class="why">Sam Wilson stepping into the role of Captain America.</span></span><input type="checkbox" class="tick" aria-labelledby="title-brave-new-world"></label></li>
+        <li class="row new route-main"><label class="entry"><span class="card-icon" aria-hidden="true">▦</span><span><span class="name" id="title-thunderbolts">Thunderbolts*</span><span class="meta">2025</span><span class="why">Introduces Yelena Belova and Bucky Barnes’s new team.</span></span><input type="checkbox" class="tick" aria-labelledby="title-thunderbolts"></label></li>
+        <li class="row new route-main"><label class="entry"><span class="card-icon" aria-hidden="true">▦</span><span><span class="name" id="title-fantastic-four">The Fantastic Four: First Steps</span><span class="meta">2025</span><span class="why">Reed, Sue, Johnny, and Ben in their retro-futuristic universe.</span></span><input type="checkbox" class="tick" aria-labelledby="title-fantastic-four"></label></li>
+      </ul>
+      <p class="static-note" id="static-note">To save your checkmarks, open this HTML in a browser or in AIroppean.</p>
+    </section>
+  </div>
+  <details class="sources" id="sources"><summary id="sources-summary">About the sources</summary>
+    <p id="source-p1"><strong>Disney+ Collection.</strong> 15 entries from the public guide <cite>Join The Countdown To Doomsday With Marvel Movies &amp; Shows On Disney+</cite>. Avengers: Endgame and its Encore cut share a single checkbox. Entries here are sorted by release year, and specific cuts depend on region.</p>
+    <p id="source-p2"><strong>Essentials.</strong> This checklist’s curated pick: Endgame, Loki, the first X-Men, Thunderbolts*, and The Fantastic Four: First Steps.</p>
+    <p id="source-p3"><strong>Express.</strong> Endgame and Loki (both seasons), recommended by director Joe Russo in an interview with The Times reported by ABC News on December 14, 2026.</p>
+  </details>
+  <footer class="foot"><span id="foot-copy">Independent viewer checklist</span><span id="save-status" role="status">List preview</span></footer>
+</main>
+<script>
+'use strict';
+const byId = (id) => document.getElementById(id);
+const SUPPORTED_LANGS = ['en', 'de', 'fr', 'ru'];
+const GUIDE_TITLE = 'Join The Countdown To Doomsday With Marvel Movies & Shows On Disney+';
+
+const I18N = {
+  en: {
+    pageTitle: 'Before Doomsday — Watchlist',
+    brand: 'Rewatch Hall',
+    langLabel: 'Language',
+    sourcesLink: 'Sources',
+    kicker: 'Watchlist · Marvel',
+    eyebrow: 'What to watch before',
+    desc: 'Refresh the Avengers saga, revisit the X-Men, and meet the new Fantastic Four. Short notes help you decide where to start.',
+    cta: 'Jump to watchlist ↓',
+    releaseDate: 'US Release · Dec 18, 2026',
+    sideAria: 'Routes and progress',
+    routeHeading: 'Choose a route',
+    progressHeading: 'Watched',
+    listBack: '↑ Routes',
+    nextPrefix: 'Up next · ',
+    allDone: 'Route complete. You’re ready for Doomsday!',
+    staticNote: 'To save your checkmarks, open this HTML in a browser or in AIroppean.',
+    sourcesSummary: 'About the sources',
+    source1Head: 'Disney+ Collection.',
+    source1Before: ' 15 entries from the public guide ',
+    source1After: '. Avengers: Endgame and its Encore cut share a single checkbox. Entries here are sorted by release year, and specific cuts depend on region.',
+    source2Head: 'Essentials.',
+    source2Body: ' This checklist’s curated pick: Endgame, Loki, the first X-Men, Thunderbolts*, and The Fantastic Four: First Steps.',
+    source3Head: 'Express.',
+    source3Body: ' Endgame and Loki (both seasons), recommended by director Joe Russo in an interview with The Times reported by ABC News on December 14, 2026.',
+    footCopy: 'Independent viewer checklist',
+    modes: {
+      full: { label: 'Disney+ Collection', sub: '14 films & 1 series', title: 'Disney+ Collection', desc: 'The official Countdown to Doomsday lineup in release order. Jump into any arc or check off the titles you already know.' },
+      main: { label: 'Essentials', sub: 'Core teams', title: 'Five Key Stories', desc: 'A compact selection for this checklist: the X-Men, the close of the first MCU era, the multiverse, and two new teams.' },
+      quick: { label: 'Express', sub: 'Joe Russo’s pick', title: 'Joe Russo’s Express', desc: 'The Doomsday co-director recommended rewatching Endgame and Loki. Check off Loki after finishing both seasons.' }
+    },
+    status: {
+      preview: 'List preview',
+      readyWorkspace: 'Checkmarks save to your workspace',
+      readyBrowser: 'Checkmarks save in this browser',
+      saving: 'Saving checkmarks…',
+      savedWorkspace: 'Saved to workspace',
+      savedBrowser: 'Saved in this browser',
+      storageUnavailable: 'Storage unavailable. New checkmarks last until you close the page.',
+      saveFailed: 'Could not save checkmarks. Check storage access.'
+    },
+    films: {
+      'x-men': { title: 'X-Men', meta: '2000', why: 'The classic versions of Professor X, Magneto, and their teams.' },
+      'x2': { title: 'X2: X-Men United', meta: '2003', why: 'Continues the story of the early X-Men and their uneasy alliances.' },
+      'first-avenger': { title: 'Captain America: The First Avenger', meta: '2011', why: 'Where Steve Rogers comes from and what the shield means to him.' },
+      'avengers': { title: 'The Avengers', meta: '2012', why: 'The team’s first assembly and their clash with Loki.' },
+      'infinity-war': { title: 'Avengers: Infinity War', meta: '2018', why: 'The first half of the showdown against Thanos.' },
+      'endgame': { title: 'Avengers: Endgame', meta: '2019', why: 'Closes the first Avengers era. If the Encore cut is available, you can watch that instead.' },
+      'loki': { title: 'Loki', meta: '2021 · series, 2 seasons', why: 'Both seasons explore hero variants, branching timelines, and how the multiverse works.' },
+      'shang-chi': { title: 'Shang-Chi and the Legend of the Ten Rings', meta: '2021', why: 'Introduces Shang-Chi, his family, and the Ten Rings.' },
+      'no-way-home': { title: 'Spider-Man: No Way Home', meta: '2021', why: 'Shows how alternate worlds collide inside the MCU.' },
+      'doctor-strange': { title: 'Doctor Strange in the Multiverse of Madness', meta: '2022', why: 'Journeying across realities and the fallout of tampering with another universe.' },
+      'wakanda': { title: 'Black Panther: Wakanda Forever', meta: '2022', why: 'Shuri’s journey and the debut of Namor and his underwater kingdom.' },
+      'deadpool-wolverine': { title: 'Deadpool & Wolverine', meta: '2024', why: 'Bridges heroes from earlier Marvel franchises into the MCU multiverse.' },
+      'brave-new-world': { title: 'Captain America: Brave New World', meta: '2025', why: 'Sam Wilson stepping into the role of Captain America.' },
+      'thunderbolts': { title: 'Thunderbolts*', meta: '2025', why: 'Introduces Yelena Belova and Bucky Barnes’s new team.' },
+      'fantastic-four': { title: 'The Fantastic Four: First Steps', meta: '2025', why: 'Reed, Sue, Johnny, and Ben in their retro-futuristic universe.' }
+    }
+  },
+  de: {
+    pageTitle: 'Vor Doomsday — Watchlist',
+    brand: 'Rewatch-Saal',
+    langLabel: 'Sprache',
+    sourcesLink: 'Quellen',
+    kicker: 'Watchlist · Marvel',
+    eyebrow: 'Pflichtprogramm vor',
+    desc: 'Frische die Avengers-Saga auf, schau wieder bei den X-Men vorbei und lerne die neue Fantastic Four kennen. Kurze Hinweise zeigen, womit du starten kannst.',
+    cta: 'Zur Watchlist ↓',
+    releaseDate: 'US-Kinostart · 18.12.2026',
+    sideAria: 'Routen und Fortschritt',
+    routeHeading: 'Route wählen',
+    progressHeading: 'Gesehen',
+    listBack: '↑ Routen',
+    nextPrefix: 'Als Nächstes · ',
+    allDone: 'Route geschafft. Bereit für Doomsday!',
+    staticNote: 'Um deine Haken zu speichern, öffne diese HTML-Datei im Browser oder in AIroppean.',
+    sourcesSummary: 'Über die Quellen',
+    source1Head: 'Disney+ Kollektion.',
+    source1Before: ' 15 Einträge aus dem öffentlichen Leitfaden ',
+    source1After: '. Avengers: Endgame und die Encore-Fassung zählen als ein gemeinsamer Eintrag. Die Liste ist nach Erscheinungsjahr sortiert; verfügbare Fassungen hängen von der Region ab.',
+    source2Head: 'Top-Auswahl.',
+    source2Body: ' Die kuratierte Auswahl dieser Checkliste: Endgame, Loki, der erste X-Men, Thunderbolts* und The Fantastic Four: First Steps.',
+    source3Head: 'Express.',
+    source3Body: ' Endgame und Loki (beide Staffeln), empfohlen von Regisseur Joe Russo in einem Interview mit The Times, über das ABC News am 14. Dezember 2026 berichtete.',
+    footCopy: 'Unabhängige Zuschauer-Checkliste',
+    modes: {
+      full: { label: 'Disney+ Kollektion', sub: '14 Filme & 1 Serie', title: 'Disney+ Kollektion', desc: 'Die offizielle „Countdown to Doomsday“-Auswahl nach Erscheinungsjahr. Steige bei jeder Reihe ein oder hake Bekanntes ab.' },
+      main: { label: 'Top-Auswahl', sub: 'Wichtigste Teams', title: 'Fünf Schlüsselgeschichten', desc: 'Die kompakte Auswahl dieser Checkliste: X-Men, das Finale der ersten MCU-Ära, das Multiversum und zwei neue Teams.' },
+      quick: { label: 'Express', sub: 'Joe Russos Tipp', title: 'Joe Russos Express', desc: 'Der Doomsday-Regisseur empfahl, Endgame und Loki noch einmal zu sehen. Hake Loki ab, sobald beide Staffeln durch sind.' }
+    },
+    status: {
+      preview: 'Listenvorschau',
+      readyWorkspace: 'Haken werden im Workspace gespeichert',
+      readyBrowser: 'Haken werden in diesem Browser gespeichert',
+      saving: 'Speichere Haken…',
+      savedWorkspace: 'Im Workspace gespeichert',
+      savedBrowser: 'In diesem Browser gespeichert',
+      storageUnavailable: 'Speicher nicht verfügbar. Neue Haken gelten bis zum Schließen der Seite.',
+      saveFailed: 'Haken konnten nicht gespeichert werden. Speicherzugriff prüfen.'
+    },
+    films: {
+      'x-men': { title: 'X-Men', meta: 'X-Men · 2000', why: 'Die klassischen Versionen von Professor X, Magneto und ihren Teams.' },
+      'x2': { title: 'X-Men 2', meta: 'X2: X-Men United · 2003', why: 'Setzt die Geschichte der frühen X-Men und ihrer brüchigen Bündnisse fort.' },
+      'first-avenger': { title: 'Captain America: The First Avenger', meta: '2011', why: 'Woher Steve Rogers kommt und was ihm der Schild bedeutet.' },
+      'avengers': { title: 'Marvel’s The Avengers', meta: 'The Avengers · 2012', why: 'Das erste Zusammenkommen des Teams und sein Aufeinandertreffen mit Loki.' },
+      'infinity-war': { title: 'Avengers: Infinity War', meta: '2018', why: 'Die erste Hälfte der großen Konfrontation mit Thanos.' },
+      'endgame': { title: 'Avengers: Endgame', meta: '2019', why: 'Schließt die erste Avengers-Ära ab. Falls die Encore-Fassung verfügbar ist, kannst du auch diese wählen.' },
+      'loki': { title: 'Loki', meta: '2021 · Serie, 2 Staffeln', why: 'Beide Staffeln drehen sich um Varianten, Zeitlinien und die Regeln des Multiversums.' },
+      'shang-chi': { title: 'Shang-Chi and the Legend of the Ten Rings', meta: '2021', why: 'Stellt Shang-Chi, seine Familie und die Zehn Ringe vor.' },
+      'no-way-home': { title: 'Spider-Man: No Way Home', meta: '2021', why: 'Zeigt, wie alternative Welten im MCU aufeinanderprallen.' },
+      'doctor-strange': { title: 'Doctor Strange in the Multiverse of Madness', meta: '2022', why: 'Reisen zwischen Welten und die Folgen von Eingriffen in fremde Realitäten.' },
+      'wakanda': { title: 'Black Panther: Wakanda Forever', meta: '2022', why: 'Shuris Geschichte sowie das Debüt von Namor und seinem Unterwasserreich.' },
+      'deadpool-wolverine': { title: 'Deadpool & Wolverine', meta: '2024', why: 'Verbindet Helden früherer Marvel-Reihen mit dem MCU-Multiversum.' },
+      'brave-new-world': { title: 'Captain America: Brave New World', meta: '2025', why: 'Sam Wilson in seiner Rolle als Captain America.' },
+      'thunderbolts': { title: 'Thunderbolts*', meta: '2025', why: 'Stellt das neue Team um Yelena Belova und Bucky Barnes vor.' },
+      'fantastic-four': { title: 'The Fantastic Four: First Steps', meta: '2025', why: 'Reed, Sue, Johnny und Ben in ihrem retrofuturistischen Universum.' }
+    }
+  },
+  fr: {
+    pageTitle: 'Avant Doomsday — Liste de visionnage',
+    brand: 'Salle de visionnage',
+    langLabel: 'Langue',
+    sourcesLink: 'Sources',
+    kicker: 'Liste · Marvel',
+    eyebrow: 'Que regarder avant',
+    desc: 'Révisez la saga des Avengers, retrouvez les X-Men et découvrez les nouveaux Quatre Fantastiques. De brèves notes vous aident à choisir par où commencer.',
+    cta: 'Voir la liste ↓',
+    releaseDate: 'Sortie US · 18 déc. 2026',
+    sideAria: 'Parcours et progression',
+    routeHeading: 'Choisir un parcours',
+    progressHeading: 'Vus',
+    listBack: '↑ Parcours',
+    nextPrefix: 'À suivre · ',
+    allDone: 'Parcours terminé. Prêt pour Doomsday !',
+    staticNote: 'Pour enregistrer vos coches, ouvrez ce fichier HTML dans un navigateur ou dans AIroppean.',
+    sourcesSummary: 'À propos des sources',
+    source1Head: 'Collection Disney+.',
+    source1Before: ' 15 titres tirés du guide public ',
+    source1After: '. Avengers: Endgame et sa version Encore comptent pour une seule coche. La liste est classée par année de sortie et la disponibilité des versions dépend de la région.',
+    source2Head: 'L’essentiel.',
+    source2Body: ' La sélection propre à cette liste : Endgame, Loki, le premier X-Men, Thunderbolts* et Les Quatre Fantastiques : Premiers pas.',
+    source3Head: 'Express.',
+    source3Body: ' Endgame et Loki (les deux saisons), recommandés par le réalisateur Joe Russo dans un entretien au Times relayé par ABC News le 14 décembre 2026.',
+    footCopy: 'Checklist indépendante pour spectateurs',
+    modes: {
+      full: { label: 'Collection Disney+', sub: '14 films et 1 série', title: 'Collection Disney+', desc: 'La sélection officielle « Countdown to Doomsday » par ordre de sortie. Lancez-vous dans un arc ou cochez ce que vous avez déjà vu.' },
+      main: { label: 'L’essentiel', sub: 'Équipes clés', title: 'Cinq histoires clés', desc: 'La sélection resserrée de cette liste : les X-Men, la fin de la première ère du MCU, le multivers et deux nouvelles équipes.' },
+      quick: { label: 'Express', sub: 'Conseil de Joe Russo', title: 'L’express de Joe Russo', desc: 'Le coréalisateur de Doomsday conseille de revoir Endgame et Loki. Cochez Loki après avoir vu les deux saisons.' }
+    },
+    status: {
+      preview: 'Aperçu de la liste',
+      readyWorkspace: 'Sélection enregistrée dans votre espace de travail',
+      readyBrowser: 'Cochages enregistrés dans ce navigateur',
+      saving: 'Enregistrement…',
+      savedWorkspace: 'Enregistré dans l’espace de travail',
+      savedBrowser: 'Enregistré dans ce navigateur',
+      storageUnavailable: 'Stockage indisponible. Les nouvelles coches resteront jusqu’à la fermeture.',
+      saveFailed: 'Impossible d’enregistrer les coches. Vérifiez l’accès au stockage.'
+    },
+    films: {
+      'x-men': { title: 'X-Men', meta: 'X-Men · 2000', why: 'Les versions classiques du Professeur X, de Magnéto et de leurs équipes.' },
+      'x2': { title: 'X-Men 2', meta: 'X2: X-Men United · 2003', why: 'La suite des débuts des X-Men et de leurs alliances fragiles.' },
+      'first-avenger': { title: 'Captain America : First Avenger', meta: 'Captain America: The First Avenger · 2011', why: 'Les origines de Steve Rogers et ce que représente son bouclier.' },
+      'avengers': { title: 'Avengers', meta: 'The Avengers · 2012', why: 'Le tout premier rassemblement de l’équipe face à Loki.' },
+      'infinity-war': { title: 'Avengers: Infinity War', meta: '2018', why: 'La première partie de l’affrontement contre Thanos.' },
+      'endgame': { title: 'Avengers: Endgame', meta: '2019', why: 'Clôt la première ère des Avengers. Si la version Encore est disponible, vous pouvez opter pour celle-ci.' },
+      'loki': { title: 'Loki', meta: '2021 · série, 2 saisons', why: 'Deux saisons sur les variants, les flux temporels et le fonctionnement du multivers.' },
+      'shang-chi': { title: 'Shang-Chi et la Légende des Dix Anneaux', meta: 'Shang-Chi and the Legend of the Ten Rings · 2021', why: 'Fait découvrir Shang-Chi, sa famille et les Dix Anneaux.' },
+      'no-way-home': { title: 'Spider-Man: No Way Home', meta: '2021', why: 'Montre comment des mondes alternatifs se croisent dans le MCU.' },
+      'doctor-strange': { title: 'Doctor Strange in the Multiverse of Madness', meta: '2022', why: 'Voyage entre univers et conséquences d’une incursion dans une autre réalité.' },
+      'wakanda': { title: 'Black Panther: Wakanda Forever', meta: '2022', why: 'Le parcours de Shuri et la rencontre avec Namor et son royaume sous-marin.' },
+      'deadpool-wolverine': { title: 'Deadpool & Wolverine', meta: '2024', why: 'Relie les héros des anciennes sagas Marvel au multivers du MCU.' },
+      'brave-new-world': { title: 'Captain America: Brave New World', meta: '2025', why: 'Sam Wilson endosse le rôle de Captain America.' },
+      'thunderbolts': { title: 'Thunderbolts*', meta: '2025', why: 'Présente la nouvelle équipe menée par Yelena Belova et Bucky Barnes.' },
+      'fantastic-four': { title: 'Les Quatre Fantastiques : Premiers pas', meta: 'The Fantastic Four: First Steps · 2025', why: 'Reed, Sue, Johnny et Ben dans leur univers rétrofuturiste.' }
+    }
+  },
+  ru: {
+    pageTitle: 'До Doomsday — список просмотра',
+    brand: 'Зал пересмотра',
+    langLabel: 'Язык',
+    sourcesLink: 'Об источниках',
+    kicker: 'Список просмотра · Marvel',
+    eyebrow: 'Что посмотреть перед',
+    desc: 'Освежите историю Мстителей, вспомните Людей Икс и познакомьтесь с новой Фантастической четвёркой. Короткие подсказки помогут выбрать, с чего начать.',
+    cta: 'К списку просмотра ↓',
+    releaseDate: 'Релиз в США · 18.12.2026',
+    sideAria: 'Маршруты и прогресс',
+    routeHeading: 'Выберите маршрут',
+    progressHeading: 'Просмотрено',
+    listBack: '↑ Маршруты',
+    nextPrefix: 'Следующее · ',
+    allDone: 'Маршрут просмотрен. Можно идти на Doomsday!',
+    staticNote: 'Чтобы сохранять галочки, откройте HTML в браузере или AIroppean.',
+    sourcesSummary: 'Об источниках',
+    source1Head: 'Коллекция Disney+.',
+    source1Before: ' 15 позиций из публичного гида ',
+    source1After: '. Avengers: Endgame и его версия Encore учитываются одной отметкой. Список в приложении упорядочен по году премьеры, а наличие конкретной версии зависит от региона.',
+    source2Head: 'Главное.',
+    source2Body: ' Подборка этого чек-листа. В неё входят Endgame, Loki, первый X-Men, Thunderbolts* и The Fantastic Four: First Steps.',
+    source3Head: 'Экспресс.',
+    source3Body: ' Endgame и Loki (оба сезона) по совету режиссёра Джо Руссо в интервью The Times, о котором сообщило ABC News 14 декабря 2026 года.',
+    footCopy: 'Самостоятельный чек-лист для зрителей',
+    modes: {
+      full: { label: 'Коллекция Disney+', sub: '14 фильмов и 1 сериал', title: 'Коллекция Disney+', desc: 'Официальная подборка Countdown to Doomsday в порядке выхода. Откройте любую линию или отметьте уже знакомые фильмы.' },
+      main: { label: 'Главное', sub: 'Основные команды', title: 'Пять ключевых историй', desc: 'Короткая подборка этого чек-листа: Люди Икс, финал первой эпохи MCU, мультивселенная и две новые команды.' },
+      quick: { label: 'Экспресс', sub: 'Совет Джо Руссо', title: 'Экспресс Джо Руссо', desc: 'Режиссёр Doomsday предложил пересмотреть «Финал» и «Локи». Отметьте «Локи» после обоих сезонов.' }
+    },
+    status: {
+      preview: 'Предпросмотр списка',
+      readyWorkspace: 'Отметки сохраняются в рабочем пространстве',
+      readyBrowser: 'Отметки сохраняются в этом браузере',
+      saving: 'Сохраняем отметки…',
+      savedWorkspace: 'Сохранено в рабочем пространстве',
+      savedBrowser: 'Сохранено в этом браузере',
+      storageUnavailable: 'Хранилище недоступно. Новые отметки действуют до закрытия страницы.',
+      saveFailed: 'Сохранить отметки не удалось. Проверьте доступ к хранилищу.'
+    },
+    films: {
+      'x-men': { title: 'Люди Икс', meta: 'X-Men · 2000', why: 'Классические версии Профессора Икс, Магнето и их команд.' },
+      'x2': { title: 'Люди Икс 2', meta: 'X2: X-Men United · 2003', why: 'Продолжение истории ранних Людей Икс и их непростых союзов.' },
+      'first-avenger': { title: 'Первый мститель', meta: 'Captain America: The First Avenger · 2011', why: 'Откуда взялся Стив Роджерс и что для него значит щит.' },
+      'avengers': { title: 'Мстители', meta: 'The Avengers · 2012', why: 'Первая сборка команды и её встреча с Локи.' },
+      'infinity-war': { title: 'Мстители: Война бесконечности', meta: 'Avengers: Infinity War · 2018', why: 'Первая половина истории противостояния с Таносом.' },
+      'endgame': { title: 'Мстители: Финал', meta: 'Avengers: Endgame · 2019', why: 'Закрывает первую эпоху Мстителей. Если доступна версия Encore, можно выбрать её.' },
+      'loki': { title: 'Локи', meta: 'Loki · 2021 · сериал, 2 сезона', why: 'Оба сезона про варианты героев, временные линии и устройство мультивселенной.' },
+      'shang-chi': { title: 'Шан-Чи и легенда десяти колец', meta: 'Shang-Chi and the Legend of the Ten Rings · 2021', why: 'Знакомство с Шан-Чи, его семьёй и Десятью кольцами.' },
+      'no-way-home': { title: 'Человек-паук: Нет пути домой', meta: 'Spider-Man: No Way Home · 2021', why: 'Пример того, как в MCU пересекаются альтернативные миры.' },
+      'doctor-strange': { title: 'Доктор Стрэндж: В мультивселенной безумия', meta: 'Doctor Strange in the Multiverse of Madness · 2022', why: 'Путешествие между мирами и последствия вмешательства в чужую реальность.' },
+      'wakanda': { title: 'Чёрная пантера: Ваканда навеки', meta: 'Black Panther: Wakanda Forever · 2022', why: 'История Шури и знакомство с Нэмором и его подводным королевством.' },
+      'deadpool-wolverine': { title: 'Дэдпул и Росомаха', meta: 'Deadpool & Wolverine · 2024', why: 'Связывает героев прежних серий Marvel с мультивселенной MCU.' },
+      'brave-new-world': { title: 'Капитан Америка: Новый мир', meta: 'Captain America: Brave New World · 2025', why: 'Сэм Уилсон в роли Капитана Америки.' },
+      'thunderbolts': { title: 'Громовержцы*', meta: 'Thunderbolts* · 2025', why: 'Знакомство с командой Елены Беловой и Баки Барнса.' },
+      'fantastic-four': { title: 'Фантастическая четвёрка: Первые шаги', meta: 'The Fantastic Four: First Steps · 2025', why: 'Рид, Сью, Джонни и Бен в своей ретрофутуристической вселенной.' }
+    }
+  }
+};
+
+const entries = Array.from(byId('list').children, (row) => {
+  const nameEl = row.querySelector('.name');
+  return {
+    id: nameEl.id.slice('title-'.length),
+    nameEl,
+    metaEl: row.querySelector('.meta'),
+    whyEl: row.querySelector('.why'),
+    row,
+    checkbox: row.querySelector('.tick')
+  };
+});
+
+const ROUTE_IDS = ['full', 'main', 'quick'];
+const storageKey = 'airoppean.doomsday-watchlist.v1';
+const langStorageKey = 'airoppean.doomsday-watchlist.lang.v1';
+
+let lang = 'en';
+let hostLangSynced = false;
+let statusState = { key: 'preview', error: false };
+let data = { route: 'full', watched: {} };
+let ready = false;
+let enqueue = Promise.resolve();
+let version = 0;
+
+const modes = Array.from(byId('modes').querySelectorAll('input[type=radio]'));
+const langButtons = Array.from(byId('lang-switch').querySelectorAll('button[data-lang]'));
+
+function normalizeLang(value) {
+  if (typeof value !== 'string') return null;
+  const code = value.trim().slice(0, 2).toLowerCase();
+  return SUPPORTED_LANGS.includes(code) ? code : null;
+}
+
+function el(tag, value, className) {
+  const node = document.createElement(tag);
+  if (value !== undefined) node.textContent = value;
+  if (className) node.className = className;
+  return node;
+}
+
+function setStatus(stateKey, error = false) {
+  statusState = { key: stateKey, error };
+  const node = byId('save-status');
+  node.textContent = I18N[lang].status[stateKey];
+  node.classList.toggle('error', error);
+}
+
+function applyTranslations() {
+  const t = I18N[lang];
+  document.documentElement.lang = lang;
+  document.title = t.pageTitle;
+  byId('brand-name').textContent = t.brand;
+  byId('lang-switch').setAttribute('aria-label', t.langLabel);
+  byId('sources-link').textContent = t.sourcesLink;
+  byId('hero-kicker').textContent = t.kicker;
+  byId('hero-eyebrow').textContent = t.eyebrow;
+  byId('hero-desc').textContent = t.desc;
+  byId('hero-cta').textContent = t.cta;
+  byId('hero-date').textContent = t.releaseDate;
+  byId('side-panel').setAttribute('aria-label', t.sideAria);
+  byId('route-title').textContent = t.routeHeading;
+  byId('progress-title').textContent = t.progressHeading;
+  byId('list-back').textContent = t.listBack;
+  byId('static-note').textContent = t.staticNote;
+  byId('sources-summary').textContent = t.sourcesSummary;
+  byId('foot-copy').textContent = t.footCopy;
+
+  for (const id of ROUTE_IDS) {
+    byId('mode-' + id + '-label').textContent = t.modes[id].label;
+    byId('mode-' + id + '-sub').textContent = t.modes[id].sub;
+  }
+
+  byId('source-p1').replaceChildren(
+    el('strong', t.source1Head),
+    document.createTextNode(t.source1Before),
+    el('cite', GUIDE_TITLE),
+    document.createTextNode(t.source1After)
+  );
+  byId('source-p2').replaceChildren(
+    el('strong', t.source2Head),
+    document.createTextNode(t.source2Body)
+  );
+  byId('source-p3').replaceChildren(
+    el('strong', t.source3Head),
+    document.createTextNode(t.source3Body)
+  );
+
+  entries.forEach((entry) => {
+    const film = t.films[entry.id];
+    if (!film) return;
+    entry.nameEl.textContent = film.title;
+    entry.metaEl.textContent = film.meta;
+    entry.whyEl.textContent = film.why;
+  });
+
+  langButtons.forEach((btn) => {
+    btn.setAttribute('aria-pressed', String(btn.dataset.lang === lang));
+  });
+
+  setStatus(statusState.key, statusState.error);
+  render();
+}
+
+function setLang(nextLang, persist = false) {
+  const normalized = normalizeLang(nextLang);
+  if (!normalized) return;
+  lang = normalized;
+  if (persist) {
+    try { localStorage.setItem(langStorageKey, lang); } catch {}
+  }
+  applyTranslations();
+}
+
+window.addEventListener('message', (e) => {
+  if (e.source !== window.parent) return;
+  if (e.data?.channel === 'airoppean-host-theme') {
+    if (['light', 'dark'].includes(e.data.theme)) document.documentElement.dataset.theme = e.data.theme;
+    const next = normalizeLang(e.data.lang);
+    if (next) {
+      hostLangSynced = true;
+      setLang(next, false);
+    }
+  }
+});
+
+langButtons.forEach((btn) => btn.addEventListener('click', () => {
+  setLang(btn.dataset.lang, true);
+}));
+
+async function load() {
+  if (!hostLangSynced) {
+    try {
+      const savedLang = normalizeLang(localStorage.getItem(langStorageKey));
+      if (savedLang) lang = savedLang;
+    } catch {}
+  }
+  try {
+    const saved = window.projectData ? await window.projectData.read() : JSON.parse(localStorage.getItem(storageKey) ?? 'null');
+    if (saved !== null) {
+      if (saved.version != null && saved.version !== 1) throw new Error('Unsupported version');
+      if (!saved || typeof saved !== 'object' || Array.isArray(saved) || !saved.watched ||
+          typeof saved.watched !== 'object' || Array.isArray(saved.watched)) throw new Error('Bad watchlist');
+      data = { ...saved, route: ROUTE_IDS.includes(saved.route) ? saved.route : 'full' };
+    }
+    ready = true;
+    setStatus(window.projectData ? 'readyWorkspace' : 'readyBrowser');
+  } catch {
+    setStatus('storageUnavailable', true);
+  }
+  document.body.classList.add('js-ready');
+  applyTranslations();
+}
+
+function save() {
+  if (!ready) return;
+  const snapshot = { ...data, version: 1, watched: { ...data.watched } };
+  const id = ++version;
+  setStatus('saving');
+  enqueue = enqueue.then(async () => {
+    try {
+      if (window.projectData) await window.projectData.save(snapshot);
+      else localStorage.setItem(storageKey, JSON.stringify(snapshot));
+      if (id === version) setStatus(window.projectData ? 'savedWorkspace' : 'savedBrowser');
+    } catch {
+      if (id === version) setStatus('saveFailed', true);
+    }
+  });
+}
+
+function inRoute() {
+  return data.route === 'full' ? entries : entries.filter(({ row }) => row.classList.contains('route-' + data.route));
+}
+
+function watched(film) { return data.watched[film.id] === true; }
+
+function progress(listEntries) {
+  const t = I18N[lang];
+  const total = listEntries.filter(watched).length;
+  byId('progress-count').textContent = total + ' / ' + listEntries.length;
+  const track = byId('track');
+  track.replaceChildren(...listEntries.map((_, i) => el('i', undefined, i < total ? 'done' : '')));
+  const next = listEntries.find((film) => !watched(film));
+  byId('next-item').textContent = next ? t.nextPrefix + t.films[next.id].title : '';
+  byId('progress-note').hidden = Boolean(next);
+  byId('progress-note').textContent = t.allDone;
+}
+
+function render() {
+  const route = I18N[lang].modes[data.route];
+  const visible = new Set(inRoute());
+  byId('list-title').textContent = route.title;
+  byId('list-copy').textContent = route.desc;
+  entries.forEach((entry) => {
+    entry.row.hidden = !visible.has(entry);
+    entry.checkbox.checked = watched(entry);
+  });
+  modes.forEach((mode) => { mode.checked = mode.value === data.route; });
+  progress([...visible]);
+}
+
+entries.forEach((entry) => entry.checkbox.addEventListener('change', () => {
+  data.watched[entry.id] = entry.checkbox.checked;
+  progress(inRoute());
+  save();
+}));
+
+modes.forEach((mode) => mode.addEventListener('change', () => {
+  if (!mode.checked || data.route === mode.value) return;
+  data.route = mode.value;
+  render();
+  byId('watch-panel').scrollIntoView({ block: 'start' });
+  save();
+}));
+
+byId('sources-link').addEventListener('click', () => { byId('sources').open = true; });
+
+const canvas = byId('rift');
+const ctx = canvas.getContext('2d');
+function paintRift() {
+  const width = canvas.clientWidth;
+  const height = canvas.clientHeight;
+  if (!ctx || !width || !height) return;
+  const density = Math.min(2, devicePixelRatio || 1);
+  canvas.width = Math.round(width * density);
+  canvas.height = Math.round(height * density);
+  const sceneWidth = 540;
+  const sceneHeight = 390;
+  ctx.setTransform(canvas.width / sceneWidth, 0, 0, canvas.height / sceneHeight, 0, 0);
+  ctx.lineJoin = 'round';
+  ctx.lineCap = 'round';
+  const ink = '#161923';
+  const cream = '#fff0b0';
+  const centerX = 337;
+  const centerY = 156;
+  let seed = 1343;
+  const rand = () => {
+    seed = (1664525 * seed + 1013904223) >>> 0;
+    return seed / 4294967296;
+  };
+  function polygon(points, color, outline = 0) {
+    ctx.beginPath();
+    points.forEach(([x, y], i) => i ? ctx.lineTo(x, y) : ctx.moveTo(x, y));
+    ctx.closePath();
+    ctx.fillStyle = color;
+    ctx.fill();
+    if (outline) {
+      ctx.lineWidth = outline;
+      ctx.strokeStyle = ink;
+      ctx.stroke();
+    }
+  }
+  ctx.fillStyle = '#e85f43';
+  ctx.fillRect(0, 0, sceneWidth, sceneHeight);
+  for (let i = 0; i < 32; i++) {
+    const angle = i * Math.PI / 16;
+    const inset = .014 + rand() * .047;
+    const tip = 450 + rand() * 210;
+    polygon([[centerX, centerY],
+      [centerX + Math.cos(angle) * tip, centerY + Math.sin(angle) * tip],
+      [centerX + Math.cos(angle + inset) * tip, centerY + Math.sin(angle + inset) * tip]
+    ], i % 3 ? '#aa222b' : '#fca466');
+  }
+  for (let x = 0; x < sceneWidth; x += 6) {
+    for (let y = 0; y < sceneHeight; y += 6) {
+      const distance = Math.hypot(x - centerX, y - centerY);
+      if (distance < 136) continue;
+      ctx.fillStyle = '#642025';
+      ctx.beginPath();
+      ctx.arc(x, y, Math.min(1.35, (distance - 136) / 58), 0, Math.PI * 2);
+      ctx.fill();
+    }
+  }
+  const impact = [];
+  for (let i = 0; i < 48; i++) {
+    const angle = i * Math.PI / 24;
+    const radius = i % 2 ? 110 + rand() * 20 : 148 + rand() * 77;
+    impact.push([centerX + Math.cos(angle) * radius, centerY + Math.sin(angle) * radius * .85]);
+  }
+  polygon(impact, cream, 3.2);
+  ctx.save();
+  ctx.translate(centerX, centerY);
+  ctx.rotate(-.27);
+  const rings = [
+    [117, 92, '#ffb248', 5],
+    [98, 75, '#b63238', 4],
+    [80, 57, '#3c465e', 4],
+    [58, 38, '#171b2a', 3]
+  ];
+  for (const [rx, ry, color, line] of rings) {
+    ctx.beginPath();
+    ctx.ellipse(0, 0, rx, ry, 0, 0, Math.PI * 2);
+    ctx.fillStyle = color;
+    ctx.fill();
+    ctx.strokeStyle = ink;
+    ctx.lineWidth = line;
+    ctx.stroke();
+  }
+  ctx.strokeStyle = cream;
+  ctx.lineWidth = 2.8;
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 109, 82, 0, 3.22, 5.86);
+  ctx.stroke();
+  ctx.beginPath();
+  ctx.ellipse(0, 0, 69, 49, 0, .34, 2.17);
+  ctx.stroke();
+  ctx.restore();
+  polygon([[centerX - 9, centerY - 61], [centerX + 4, centerY - 12],
+    [centerX + 62, centerY - 18], [centerX + 14, centerY + 1],
+    [centerX + 17, centerY + 45], [centerX + 1, centerY + 13],
+    [centerX - 44, centerY + 17], [centerX - 12, centerY - 1]], '#fff1b1', 2);
+  polygon([[489, 3], [484, 44], [518, 34], [467, 112], [473, 62], [444, 75]], cream, 2.3);
+  polygon([[113, 100], [150, 136], [137, 147], [179, 184], [118, 157], [131, 146]], cream, 2.2);
+  polygon([[472, 205], [522, 170], [507, 201], [536, 201], [492, 235], [505, 208]], cream, 2.2);
+  let x = -6;
+  while (x < sceneWidth) {
+    const building = 12 + rand() * 26;
+    const floor = 329 - rand() * 27;
+    const top = floor - 13 - rand() * (x < 100 || x > 422 ? 82 : 50);
+    const color = x % 4 < 2 ? '#516c82' : '#395569';
+    polygon([[x, 390], [x, top], [x + building * .2, top],
+      [x + building * .2, top - 7], [x + building * .71, top - 7],
+      [x + building * .71, top], [x + building, top], [x + building, 390]], color, 3);
+    for (let y = top + 8; y < Math.min(top + 61, 335); y += 10) {
+      for (let w = x + 5; w < x + building - 4; w += 8) {
+        ctx.fillStyle = rand() > .5 ? '#faca73' : '#26394b';
+        ctx.fillRect(w, y, 3, 5);
+      }
+    }
+    x += building;
+  }
+  polygon([[0, 349], [116, 331], [200, 358], [310, 346], [424, 357], [540, 335], [540, 390], [0, 390]], '#202c3b', 4);
+  polygon([[180, 388], [206, 347], [243, 339], [257, 320], [273, 288], [277, 266],
+    [298, 253], [314, 251], [320, 236], [320, 211], [335, 195], [351, 191],
+    [364, 201], [375, 221], [373, 242], [380, 253], [404, 263], [428, 292],
+    [442, 327], [474, 349], [515, 380], [540, 389]], ink, 4);
+  polygon([[270, 291], [294, 273], [335, 271], [362, 262], [396, 273], [417, 295],
+    [449, 340], [490, 371], [430, 352], [402, 320], [366, 297], [323, 302],
+    [279, 322], [230, 352], [197, 371], [256, 324]], '#303e55');
+  polygon([[318, 237], [324, 218], [337, 200], [352, 196], [360, 203], [345, 208], [332, 228], [329, 254], [313, 270], [295, 274], [309, 258]], '#f99b59');
+  polygon([[370, 239], [378, 253], [402, 262], [422, 282], [437, 315], [412, 289], [394, 280], [371, 273], [354, 275]], '#f0754e');
+  for (let i = 0; i < 22; i++) {
+    const dx = 214 + rand() * 300;
+    const dy = 223 + rand() * 150;
+    ctx.strokeStyle = i % 2 ? '#f4a66f' : '#eecea7';
+    ctx.lineWidth = 1.5;
+    ctx.beginPath();
+    ctx.moveTo(dx, dy);
+    ctx.lineTo(dx + 3 + rand() * 11, dy - 1 - rand() * 7);
+    ctx.stroke();
+  }
+}
+if (typeof ResizeObserver === 'function') new ResizeObserver(paintRift).observe(canvas);
+else window.addEventListener('resize', paintRift);
+paintRift();
+load();
+</script>
+</body>
+</html>

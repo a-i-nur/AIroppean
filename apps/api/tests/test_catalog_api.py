@@ -116,24 +116,28 @@ def test_write_versioned_example_and_read_through_api(
 
 
 EXPECTED_SEED_SLUGS = [
-    "week",
-    "shop",
-    "habits",
+    "atlas-of-small-wins",
+    "dental-journal",
+    "doomsday-watchlist",
+    "feynman",
+    "frankfurt-housing",
+    "longer-and-better",
+    "software-engineer-resume",
 ]
 
 
 def test_idempotent_seeding(client: TestClient, db_session: Session) -> None:
-    # Retired slugs left in an existing database are cleaned up on seed.
+    # Retired slugs left in an existing database are unpublished on seed.
     upsert_example_version(
         db_session,
-        slug="study-deck",
-        name="Study Deck",
+        slug="week",
+        name="Weekly Planner",
         summary="Retired sample.",
         version="1.0.0",
         manifest={
             "schemaVersion": 1,
-            "id": "study-deck",
-            "name": "Study Deck",
+            "id": "week",
+            "name": "Weekly Planner",
             "entry": "index.html",
             "dataSchema": "json-v1",
         },
