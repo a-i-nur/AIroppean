@@ -12,6 +12,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | [`apps/web/public/site.js`](apps/web/public/site.js) | Top-level bootstrapping, i18n/theme persistence, hash routing (`#workspace?connect=...&app=...`), copy actions, benefits carousel. |
 | [`apps/web/public/site.css`](apps/web/public/site.css) | Light/dark design tokens, landing bands, zigzag story wave, carousel, install cards, responsive Workspace layout (`320–1440px`). |
 | [`apps/web/public/messages.js`](apps/web/public/messages.js) | EN/DE/FR/RU translation dictionaries (all four locales must keep identical key sets). |
+| [`apps/web/public/icons.js`](apps/web/public/icons.js) | Safe built-in stroke-SVG icon presets (`manifest.icon`) and keyword fallback for Workspace sidebar apps. |
 | [`apps/web/public/workspace.js`](apps/web/public/workspace.js) | Guest Workspace folder tree (`Learning`, `Templates`), built-in demos, localStorage persistence, and demo reset. |
 | [`apps/web/public/local-workspace.js`](apps/web/public/local-workspace.js) | Chromium desktop `File System Access API` folder loader, deep-link connect banner, and Safari/Firefox/mobile fallbacks. |
 | [`apps/web/public/runner.js`](apps/web/public/runner.js) | Isolated `<iframe sandbox="allow-scripts">` runner with strict CSP (`connect-src 'none'`) and validated `postMessage` bridge (`json-v1`, `task-list-v1`). |

@@ -308,6 +308,11 @@ test("local folder persists task-list-v1 and json-v1 across HTML updates and off
 
   // Personal Task List (task-list-v1) opens and persists edits while keeping extra fields.
   assert.ok(await page.locator("#window-foot").isHidden());
+  assert.ok(await page.locator("#workspace.has-local").isVisible());
+  assert.equal(await page.locator("#start-folder").evaluate(el => el.open), false);
+  assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), false);
+  assert.match(await page.locator("#workspace-mode").innerText(), /airoppean-workspace/);
+  assert.equal(await page.locator("#local-app-list svg.app-ico").count(), 2);
   const frame = page.frameLocator("#runner-host iframe");
   await frame.locator("#tasks input").nth(1).waitFor();
   assert.equal(await frame.locator("#tasks input").nth(1).isChecked(), false);

@@ -29,6 +29,7 @@ Maximum size: `64 KiB`.
   "schemaVersion": 1,
   "id": "packing-list",
   "name": "Packing List",
+  "icon": "suitcase",
   "entry": "index.html",
   "dataSchema": "json-v1"
 }
@@ -39,6 +40,7 @@ Maximum size: `64 KiB`.
 | `schemaVersion` | Must be `1`. |
 | `id` | Stable lowercase project ID matching the directory name. |
 | `name` | Human-readable display name shown in Workspace. |
+| `icon` | Optional. Pick the closest built-in Workspace icon preset for the sidebar: `calendar`, `cart`, `leaf`, `checklist`, `wallet`, `book`, `timer`, `suitcase`, `note`, `chart`, `heart`, `film`, `music`, `home`, `code`, `star`, `tooth`, `trophy`, `brain`, `file`, or `app`. |
 | `entry` | Must be `"index.html"`. |
 | `dataSchema` | Optional. Use `"json-v1"` for new apps (general JSON object persistence), or `"task-list-v1"` for task lists compatible with the legacy task schema. Omit for stateless apps. |
 

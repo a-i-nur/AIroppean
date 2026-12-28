@@ -75,18 +75,19 @@ test("API catalog endpoints and public MCP are proxied through NGINX with correc
 
 test("browser showcase loads catalog metadata from /api/examples and falls back cleanly offline", async t => {
   const page = await open(t);
-  await page.goto(url);
+  await page.goto(url + "/#workspace");
   await page.waitForFunction(() => document.querySelector("#workspace")?.dataset.catalogSource === "api");
-  assert.equal(await page.locator('[data-tool="week"]').getAttribute("data-catalog-version"), "1.0.0");
-  assert.equal(await page.locator('[data-tool="shop"]').getAttribute("data-catalog-version"), "1.0.0");
-  assert.equal(await page.locator('[data-tool="habits"]').getAttribute("data-catalog-version"), "1.0.0");
+  assert.equal(await page.locator('[data-catalog-app="week"]').getAttribute("data-catalog-version"), "1.0.0");
+  assert.equal(await page.locator('[data-catalog-app="shop"]').getAttribute("data-catalog-version"), "1.0.0");
+  assert.equal(await page.locator('[data-catalog-app="habits"]').getAttribute("data-catalog-version"), "1.0.0");
+  assert.equal(await page.locator('[data-catalog-app="week"] svg.app-ico').count(), 1);
 
   // Offline reload uses the built-in guest templates cleanly without page errors
   await page.waitForFunction(() => navigator.serviceWorker.controller);
   await page.context().setOffline(true);
   await page.reload();
   await page.waitForFunction(() => document.querySelector("#workspace")?.dataset.catalogSource === "fallback");
-  await page.click('[data-tool="week"]');
+  await page.locator('[data-tool="week"]:visible').first().click();
   assert.ok(await page.locator("#template").isVisible());
 });
 
@@ -154,9 +155,17 @@ test("additional published catalog examples render in Templates and open in the 
   });
 
   await page.goto(url + "/#workspace");
+  await page.evaluate(() => {
+    Object.defineProperty(navigator, "clipboard", {
+      value: { writeText: async text => { window.copied = text; } },
+    });
+  });
   await page.locator('[data-catalog-app="quick-counter"]').click();
   const iframe = page.locator("#runner-host iframe");
   assert.equal(await iframe.getAttribute("sandbox"), "allow-scripts");
+  assert.ok(await page.locator("#runner-actions").isVisible());
+  await page.click("#runner-copy-agent");
+  assert.match(await page.evaluate(() => window.copied), /quick-counter/);
   const frame = page.frameLocator("#runner-host iframe");
   await frame.getByText("2", { exact: true }).waitFor();
   await frame.locator("#inc").click();

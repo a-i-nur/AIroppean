@@ -68,9 +68,14 @@ test("manifest and icons are served, installation requires a browser offer", asy
 });
 
 async function selectPage(page, tool) {
-  if (await page.locator("#files").isHidden()) await page.click("#folders");
-  await page.click('[data-tool="' + tool + '"]');
-  assert.equal(await page.locator('#files [aria-current="page"]').getAttribute("data-tool"), tool);
+  if (tool === "learn") {
+    if (await page.locator("#files").isHidden()) await page.click("#folders");
+    await page.click('#files [data-tool="learn"]');
+    assert.equal(await page.locator('#files [aria-current="page"]').getAttribute("data-tool"), "learn");
+    return;
+  }
+  await page.locator('[data-tool="' + tool + '"]:visible').first().click();
+  assert.equal(await page.locator("#workspace").getAttribute("data-app"), tool);
 }
 
 test("every locale fits desktop and mobile, and Start goes to the first step", async t => {
@@ -118,11 +123,11 @@ test("all three guest tools keep edits offline and share one confirmed reset", a
   await add(page, "<b>Wednesday</b>");
   assert.equal(await page.locator("#items b").count(), 0);
   await page.locator("#items input").check();
-  await page.click("[data-tool=shop]");
+  await selectPage(page, "shop");
   await page.selectOption("#category", "bakery");
   await add(page, "Baguette");
   await page.getByLabel("Baguette", { exact: true }).check();
-  await page.click("[data-tool=habits]");
+  await selectPage(page, "habits");
   await add(page, "Cycling");
   await page.getByRole("button", { name: "Cycling · Tu" }).click();
   await page.click("#theme-btn");
@@ -132,10 +137,10 @@ test("all three guest tools keep edits offline and share one confirmed reset", a
   assert.equal(await page.locator("html").getAttribute("data-theme"), "light");
   assert.equal(await page.locator("html").getAttribute("lang"), "fr");
   assert.equal(await page.getByRole("button", { name: "Cycling · Ma" }).getAttribute("aria-pressed"), "true");
-  await page.click("[data-tool=shop]");
+  await selectPage(page, "shop");
   assert.ok(await page.getByLabel("Baguette", { exact: true }).isChecked());
   assert.equal(await page.locator("#items h4 + .row + .row label").innerText(), "Baguette");
-  await page.click("[data-tool=week]");
+  await selectPage(page, "week");
   assert.equal(await page.locator("#items span").textContent(), "<b>Wednesday</b>");
   assert.ok(await page.locator("#items input").isChecked());
   page.once("dialog", dialog => dialog.dismiss());
@@ -150,7 +155,7 @@ test("all three guest tools keep edits offline and share one confirmed reset", a
   await page.locator("#days button").nth(2).click();
   assert.ok(await page.locator("#empty").isVisible());
   for (const app of ["week", "shop", "habits"]) {
-    await page.click('[data-tool="' + app + '"]');
+    await selectPage(page, app);
     assert.doesNotMatch(await page.locator("#items").innerText(), /Wednesday|Baguette|Cycling/);
   }
 });
@@ -170,9 +175,9 @@ test("old guest records survive the upgrade and reset propagates between tabs", 
   second.once("dialog", dialog => dialog.accept());
   await second.click("#reset");
   await page.getByText("Shared", { exact: true }).waitFor({ state: "detached" });
-  await page.click("[data-tool=shop]");
+  await selectPage(page, "shop");
   await second.reload();
-  await second.click("[data-tool=week]");
+  await selectPage(second, "week");
   assert.doesNotMatch(await second.locator("#items").innerText(), /Shared|Keep me/);
   await second.close();
 });
@@ -223,18 +228,19 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
     });
     await page.click('.intro [href="#workspace"]');
     assert.ok(await page.isVisible("#tutorial"));
-    assert.deepEqual(await page.locator("#files summary").allTextContents(), ["Learning", "Templates"]);
+    assert.deepEqual(await page.locator("#files summary").allTextContents(), ["Get started", "Examples"]);
     assert.equal((await page.locator('#files [aria-current="page"]').textContent()).trim(), "start-here.html");
     assert.equal(await page.isVisible("#files"), width > 640);
+    assert.equal(await page.locator(".flow-diagram .flow-node").count(), 3);
+    assert.equal(await page.locator(".anatomy-tree li").count(), 4);
     await page.click("#browse");
     assert.ok(await page.isVisible("#files"));
-    assert.equal(await page.evaluate(() => document.activeElement.dataset.tool), "week");
-    const templates = page.locator("#files summary").last();
-    await templates.press("Enter");
-    assert.ok(await page.isHidden("[data-tool=week]"));
-    await templates.press("Space");
-    await page.locator("[data-tool=week]").press("Enter");
-    assert.equal(await page.isVisible("#files"), width > 640);
+    assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), true);
+    const examples = page.locator("#files summary").last();
+    await examples.press("Enter");
+    assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), false);
+    await examples.press("Space");
+    assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), true);
     for (const app of ["week", "shop", "habits"]) {
       await selectPage(page, app);
       assert.ok(await page.isHidden("#template-text"));
@@ -244,13 +250,14 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
       assert.equal(await page.evaluate(() => window.copied), text);
       assert.ok(text.includes(messages.en["recipe." + app]));
     }
-    await selectPage(page, "learn");
+    await page.click("#back-to-guide");
+    assert.ok(await page.isVisible("#tutorial"));
     assert.ok(await page.locator("#window-foot").isHidden());
     await page.click('[data-copy="gather"]');
     const gatherText = await page.evaluate(() => window.copied);
     assert.ok(gatherText.includes("airoppean-workspace"));
     assert.ok(gatherText.includes("https://airoppean.com/workspace-agents.md"));
-    await page.click("#try-shop");
+    await selectPage(page, "shop");
     assert.equal(await page.locator("#workspace").getAttribute("data-app"), "shop");
     await page.locator("#items input").first().check();
     await page.reload();
@@ -303,6 +310,8 @@ test("distinct landing bands, full-screen Workspace shell, heading wrap, and syn
   }));
   assert.equal(new Set(bands).size, 6);
   assert.equal(await page.locator(".story-path .story-row").count(), 4);
+  assert.equal(await page.locator(".mcp-grid .mcp-card").count(), 3);
+  assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), false);
 
   // Verify 4 benefit cards fit across the track at 1440px desktop width.
   const firstFour = await page.locator("#benefit-track article").evaluateAll(nodes => {

@@ -30,7 +30,7 @@ localWorkspace = setupLocalWorkspace(
   },
   () => catalog?.deactivate(),
 );
-catalog = setupCatalog(t, () => localWorkspace?.deactivate());
+catalog = setupCatalog(t, () => localWorkspace?.deactivate(), copyRawText);
 const renderInstall = setupInstall(t);
 
 function promptText() {
@@ -38,7 +38,7 @@ function promptText() {
     t("prompt.start"),
     t("prompt.rules"),
     "Canonical workspace rules: https://airoppean.com/workspace-agents.md",
-    'apps/<id>/manifest.json\n{"schemaVersion":1,"id":"<id>","name":"<App Name>","entry":"index.html","dataSchema":"json-v1"}',
+    'apps/<id>/manifest.json\n{"schemaVersion":1,"id":"<id>","name":"<App Name>","icon":"<calendar|cart|leaf|checklist|wallet|book|timer|suitcase|note|chart|heart|film|music|home|code|star|tooth|trophy|brain|file|app>","entry":"index.html","dataSchema":"json-v1"}',
     t("prompt.end"),
     t("prompt.reply"),
   ].join("\n\n");
@@ -100,6 +100,18 @@ $("#preview-mcp").onclick = () => showPrompt(t("mcp.prompt"), "mcp.title");
 $("#sync-btn").onclick = () => $("#sync-dialog").showModal();
 $("#auth-btn").onclick = () => $("#sync-dialog").showModal();
 let toastTimer;
+async function copyRawText(text) {
+  try {
+    await navigator.clipboard.writeText(text);
+    const toast = $("#toast");
+    toast.textContent = t("copied");
+    toast.classList.add("show");
+    clearTimeout(toastTimer);
+    toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
+  } catch {
+    showPrompt(text, "manual");
+  }
+}
 async function copyPrompt(event) {
   const target = event.currentTarget.dataset.copy;
   let text = promptText();
@@ -112,16 +124,7 @@ async function copyPrompt(event) {
   }
   if (target === "mcp") text = t("mcp.prompt");
   if (target === "mcp-url") text = "https://airoppean.com/mcp";
-  try {
-    await navigator.clipboard.writeText(text);
-    const toast = $("#toast");
-    toast.textContent = t("copied");
-    toast.classList.add("show");
-    clearTimeout(toastTimer);
-    toastTimer = setTimeout(() => toast.classList.remove("show"), 2500);
-  } catch {
-    showPrompt(text, "manual");
-  }
+  await copyRawText(text);
 }
 for (const button of document.querySelectorAll("[data-copy]")) button.onclick = copyPrompt;
 
@@ -190,6 +193,10 @@ function navigate() {
     link.setAttribute("aria-current", (link.hash === "#workspace") === full ? "page" : "false");
   }
   if (full) {
+    const examplesFolder = $("#examples-folder");
+    if (examplesFolder && !$("#workspace").classList.contains("has-local")) {
+      examplesFolder.open = true;
+    }
     const connect = params.get("connect");
     const app = params.get("app");
     if (connect || app) localWorkspace.setConnectIntent({ folder: connect || "airoppean-workspace", app: app || "" });

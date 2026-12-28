@@ -171,7 +171,9 @@ export function setupWorkspace(t, onSelectGuest) {
     const active = state.tutorial ? "learn" : app;
     $("#workspace").dataset.app = active;
     for (const tool of tools) {
+      const match = tool.dataset.tool === active || (tool.dataset.tool === "learn" && !state.tutorial && tool.closest("#files"));
       if (tool.dataset.tool === active) tool.setAttribute("aria-current", "page");
+      else if (match) tool.setAttribute("aria-current", "page");
       else tool.removeAttribute("aria-current");
     }
     $("#storage").textContent = t(temporary ? "temporary" : "storage");
@@ -227,7 +229,8 @@ export function setupWorkspace(t, onSelectGuest) {
     onSelectGuest?.();
     state.tutorial = name === "learn";
     if (!state.tutorial) state.app = name;
-    files.querySelector('[data-tool="' + name + '"]').closest("details").open = true;
+    const startFolder = $("#start-folder");
+    if (startFolder) startFolder.open = true;
     $("#recipe").open = false;
     input.value = "";
     showFiles(false);
@@ -239,14 +242,22 @@ export function setupWorkspace(t, onSelectGuest) {
   }
 
   for (const tool of tools) tool.onclick = () => selectPage(tool.dataset.tool);
+  const backBtn = $("#back-to-guide");
+  if (backBtn) backBtn.onclick = () => selectPage("learn");
   $("#browse").onclick = () => {
     showFiles(true);
-    const first = $('[data-tool="week"]');
-    first.closest("details").open = true;
-    first.focus();
-    first.scrollIntoView({ block: "nearest" });
+    const examplesFolder = $("#examples-folder");
+    if (examplesFolder) {
+      examplesFolder.open = true;
+      const first = examplesFolder.querySelector("button");
+      if (first) {
+        first.focus();
+        first.scrollIntoView({ block: "nearest" });
+        return;
+      }
+      examplesFolder.querySelector("summary")?.focus();
+    }
   };
-  $("#try-shop").onclick = () => selectPage("shop");
 
   input.form.onsubmit = event => {
     event.preventDefault();

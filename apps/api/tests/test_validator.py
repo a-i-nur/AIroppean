@@ -130,6 +130,18 @@ def test_manifest_validation_rejects_invalid_fields_and_oversize() -> None:
     assert oversize_result.valid is False
     assert any(issue.code == "manifest.too_large" for issue in oversize_result.errors)
 
+    valid_icon = validate_app(manifest={**VALID_MANIFEST, "icon": "suitcase"}, html=VALID_HTML)
+    assert valid_icon.valid is True
+    assert valid_icon.warnings == []
+
+    unknown_icon = validate_app(manifest={**VALID_MANIFEST, "icon": "unicorn"}, html=VALID_HTML)
+    assert unknown_icon.valid is True
+    assert any(issue.code == "manifest.unknown_icon" for issue in unknown_icon.warnings)
+
+    bad_icon = validate_app(manifest={**VALID_MANIFEST, "icon": "Bad_Icon!"}, html=VALID_HTML)
+    assert bad_icon.valid is False
+    assert any(issue.code == "manifest.invalid_icon" for issue in bad_icon.errors)
+
 
 def test_html_validation_rejects_missing_viewport_external_urls_and_unsafe_code() -> None:
     unsafe_html = """<!doctype html>

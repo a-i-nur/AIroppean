@@ -13,6 +13,31 @@ MAX_DATA_BYTES = 1024 * 1024
 
 PROJECT_ID_RE = re.compile(r"^[a-z0-9-]+$")
 VALID_DATA_SCHEMAS = frozenset({"json-v1", "task-list-v1"})
+VALID_ICONS = frozenset(
+    {
+        "calendar",
+        "cart",
+        "leaf",
+        "checklist",
+        "wallet",
+        "book",
+        "timer",
+        "suitcase",
+        "note",
+        "chart",
+        "heart",
+        "film",
+        "music",
+        "home",
+        "code",
+        "star",
+        "tooth",
+        "trophy",
+        "brain",
+        "file",
+        "app",
+    }
+)
 
 EXTERNAL_URL_RE = re.compile(r"(?i)^(?:https?:|//|wss?:|ftp:)")
 EMBEDDED_HTTP_URL_RE = re.compile(r"(?i)\bhttps?://")
@@ -414,6 +439,25 @@ def validate_app(
                     message='manifest.entry must be "index.html".',
                 )
             )
+
+        if "icon" in parsed_manifest and parsed_manifest["icon"] is not None:
+            raw_icon = parsed_manifest["icon"]
+            if not isinstance(raw_icon, str) or not PROJECT_ID_RE.fullmatch(raw_icon) or len(raw_icon) > 32:
+                errors.append(
+                    ValidationIssue(
+                        code="manifest.invalid_icon",
+                        field="manifest.icon",
+                        message="manifest.icon must be a lowercase preset name matching ^[a-z0-9-]+$.",
+                    )
+                )
+            elif raw_icon not in VALID_ICONS:
+                warnings.append(
+                    ValidationIssue(
+                        code="manifest.unknown_icon",
+                        field="manifest.icon",
+                        message=f"Icon {raw_icon!r} is not a built-in Workspace preset; falling back to default icon.",
+                    )
+                )
 
         if "dataSchema" in parsed_manifest and parsed_manifest["dataSchema"] is not None:
             raw_schema = parsed_manifest["dataSchema"]

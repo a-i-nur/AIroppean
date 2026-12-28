@@ -28,6 +28,7 @@ class ExampleSummary(BaseModel):
     summary: str
     category: str
     version: str
+    icon: str | None = None
     data_schema: str | None = Field(default=None, alias="dataSchema")
     sha256: str
     url: str
@@ -46,6 +47,7 @@ class ExampleDetailResponse(BaseModel):
     summary: str
     category: str
     version: str
+    icon: str | None = None
     data_schema: str | None = Field(default=None, alias="dataSchema")
     sha256: str
     url: str
