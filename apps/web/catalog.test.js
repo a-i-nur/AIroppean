@@ -37,18 +37,7 @@ test("API catalog endpoints and public MCP are proxied through NGINX with correc
   const listData = await listResp.json();
   assert.deepEqual(
     listData.examples.map(item => item.slug),
-    [
-      "week",
-      "shop",
-      "habits",
-      "workspace-guide",
-      "safe-updates",
-      "study-deck",
-      "trip-budget",
-      "packing-list",
-      "focus-timer",
-      "media-shelf",
-    ],
+    ["week", "shop", "habits"],
   );
 
   const detailResp = await page.request.get(url + "/api/examples/week");

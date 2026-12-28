@@ -1,9 +1,0 @@
-{
-  "uiVersion": "v1",
-  "schemaVersion": 1,
-  "notes": [
-    { "id": "n1", "title": "Summarize lecture 4", "done": true, "priority": "high", "customTag": "preserved-field" },
-    { "id": "n2", "title": "Review sandbox CSP headers", "done": false, "priority": "normal", "customTag": "kept-on-upgrade" },
-    { "id": "n3", "title": "Export backup before major edits", "done": false, "priority": "low", "customTag": "user-owned" }
-  ]
-}

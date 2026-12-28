@@ -91,26 +91,6 @@ def test_mcp_catalog_tools_list_and_get_examples(client: TestClient, db_session:
         "week",
         "shop",
         "habits",
-        "workspace-guide",
-        "safe-updates",
-        "study-deck",
-        "trip-budget",
-        "packing-list",
-        "focus-timer",
-        "media-shelf",
-    ]
-
-    learning_rpc = _mcp_call(
-        client,
-        "tools/call",
-        {"name": "list_examples", "arguments": {"category": "learning"}},
-    )
-    is_error, learning_payload = _extract_tool_payload(learning_rpc)
-    assert is_error is False
-    assert isinstance(learning_payload, dict)
-    assert [item["slug"] for item in learning_payload["examples"]] == [
-        "workspace-guide",
-        "safe-updates",
     ]
 
     # Validate every seeded example through the real MCP validate_app tool

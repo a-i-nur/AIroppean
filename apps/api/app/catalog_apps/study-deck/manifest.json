@@ -1,7 +1,0 @@
-{
-  "schemaVersion": 1,
-  "id": "study-deck",
-  "name": "Study Deck",
-  "entry": "index.html",
-  "dataSchema": "json-v1"
-}

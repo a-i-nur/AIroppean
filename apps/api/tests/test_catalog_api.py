@@ -119,17 +119,28 @@ EXPECTED_SEED_SLUGS = [
     "week",
     "shop",
     "habits",
-    "workspace-guide",
-    "safe-updates",
-    "study-deck",
-    "trip-budget",
-    "packing-list",
-    "focus-timer",
-    "media-shelf",
 ]
 
 
 def test_idempotent_seeding(client: TestClient, db_session: Session) -> None:
+    # Retired slugs left in an existing database are cleaned up on seed.
+    upsert_example_version(
+        db_session,
+        slug="study-deck",
+        name="Study Deck",
+        summary="Retired sample.",
+        version="1.0.0",
+        manifest={
+            "schemaVersion": 1,
+            "id": "study-deck",
+            "name": "Study Deck",
+            "entry": "index.html",
+            "dataSchema": "json-v1",
+        },
+        html=SAMPLE_HTML_V1,
+    )
+    db_session.commit()
+
     assert seed_catalog(db_session) == len(EXPECTED_SEED_SLUGS)
     assert seed_catalog(db_session) == len(EXPECTED_SEED_SLUGS)
 
@@ -138,22 +149,6 @@ def test_idempotent_seeding(client: TestClient, db_session: Session) -> None:
     slugs = [item["slug"] for item in resp.json()["examples"]]
     assert slugs == EXPECTED_SEED_SLUGS
 
-    learning_resp = client.get("/api/examples?category=learning")
-    assert learning_resp.status_code == 200
-    assert [item["slug"] for item in learning_resp.json()["examples"]] == [
-        "workspace-guide",
-        "safe-updates",
-    ]
-
     template_resp = client.get("/api/examples?category=template")
     assert template_resp.status_code == 200
-    assert [item["slug"] for item in template_resp.json()["examples"]] == [
-        "week",
-        "shop",
-        "habits",
-        "study-deck",
-        "trip-budget",
-        "packing-list",
-        "focus-timer",
-        "media-shelf",
-    ]
+    assert [item["slug"] for item in template_resp.json()["examples"]] == EXPECTED_SEED_SLUGS
