@@ -29,8 +29,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | [`apps/api/app/mcp_server.py`](apps/api/app/mcp_server.py) | Public MCP tools: `get_workspace_rules`, `list_examples`, `get_example`, `validate_app`. |
 | [`apps/api/app/validator.py`](apps/api/app/validator.py) | Shared manifest, HTML sandbox/CSP/offline/XSS, and data-size validator used by MCP and seeding. |
 | [`apps/api/app/catalog.py`](apps/api/app/catalog.py) | Catalog loading and query helpers for bundled and seeded example apps. |
-| [`apps/api/app/seed.py`](apps/api/app/seed.py) | Idempotent startup seeding of flagship templates and learning apps into PostgreSQL. |
-| [`apps/api/app/catalog_apps/`](apps/api/app/catalog_apps/) | Flagship single-file HTML templates (`study-deck`, `trip-budget`, `packing-list`, `focus-timer`, `media-shelf`) and interactive learning guides (`workspace-guide`, `safe-updates`). |
+| [`apps/api/app/seed.py`](apps/api/app/seed.py) | Idempotent startup seeding of published catalog examples into PostgreSQL. |
 | [`apps/api/app/models.py`](apps/api/app/models.py) & [`schemas.py`](apps/api/app/schemas.py) | SQLAlchemy ORM models and Pydantic response/request schemas. |
 | [`apps/api/app/db.py`](apps/api/app/db.py) & [`config.py`](apps/api/app/config.py) | Database engine/session setup and environment settings. |
 | [`apps/api/alembic/`](apps/api/alembic/) | Repeatable Alembic schema migrations (`entrypoint.sh` runs migrations + seed on boot). |
@@ -45,7 +44,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | [`apps/web/site.test.js`](apps/web/site.test.js) | Playwright suite: PWA manifest, 4 locales × 6 viewports (`320–1440px`), zero overflow, bands, carousel, prompts, offline demo. |
 | [`apps/web/local-workspace.test.js`](apps/web/local-workspace.test.js) | Playwright suite: `File System Access` mock, iframe sandbox/CSP/postMessage boundaries, disk persistence, deep links, browser fallbacks. |
 | [`apps/web/catalog.test.js`](apps/web/catalog.test.js) | Playwright suite: NGINX proxy to `/api/examples` & `/mcp`, catalog rendering, and offline fallback. |
-| [`apps/web/flagship-apps.test.js`](apps/web/flagship-apps.test.js) & [`apps/web/fixtures/`](apps/web/fixtures/) | Playwright suite and fixtures validating flagship apps and edge cases (`mobile-360-stress`, `html-upgrade`, `corrupt-recovery`). |
+| [`apps/web/fixtures.test.js`](apps/web/fixtures.test.js) & [`apps/web/fixtures/`](apps/web/fixtures/) | Playwright suite and fixtures validating published examples via MCP and edge cases (`mobile-360-stress`, `html-upgrade`, `corrupt-recovery`). |
 | [`apps/api/tests/`](apps/api/tests/) | Pytest suite covering migrations/seeding, `/api/*` endpoints, `/mcp` tools, and `validate_app`. |
 
 ### Build, CI & deployment

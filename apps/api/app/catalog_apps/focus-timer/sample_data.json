@@ -1,9 +1,0 @@
-{
-  "dailyGoalMinutes": 90,
-  "focusMinutes": 25,
-  "currentTask": "Draft architecture notes",
-  "sessions": [
-    { "id": "s1", "task": "Review pull request diff", "minutes": 25, "completedAt": "09:40" },
-    { "id": "s2", "task": "Write unit tests for parser", "minutes": 25, "completedAt": "11:15" }
-  ]
-}

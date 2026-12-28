@@ -1,16 +1,14 @@
 from __future__ import annotations
 
-import json
 from dataclasses import dataclass
-from pathlib import Path
 from typing import Any
 
+from sqlalchemy import delete
 from sqlalchemy.orm import Session
 
 from app.catalog import upsert_example_version
 from app.db import get_session_factory
-
-CATALOG_APPS_DIR = Path(__file__).resolve().parent / "catalog_apps"
+from app.models import Example
 
 
 @dataclass(frozen=True)
@@ -26,29 +24,15 @@ class SeedExample:
     sample_data: dict[str, Any]
 
 
-def _load_catalog_app(
-    *,
-    slug: str,
-    summary: str,
-    category: str,
-    sort_order: int,
-    version: str = "1.0.0",
-) -> SeedExample:
-    app_dir = CATALOG_APPS_DIR / slug
-    manifest = json.loads((app_dir / "manifest.json").read_text(encoding="utf-8"))
-    html = (app_dir / "index.html").read_text(encoding="utf-8")
-    sample_data = json.loads((app_dir / "sample_data.json").read_text(encoding="utf-8"))
-    return SeedExample(
-        slug=slug,
-        name=str(manifest["name"]),
-        summary=summary,
-        category=category,
-        sort_order=sort_order,
-        version=version,
-        manifest=manifest,
-        html=html,
-        sample_data=sample_data,
-    )
+RETIRED_SEED_SLUGS: tuple[str, ...] = (
+    "workspace-guide",
+    "safe-updates",
+    "study-deck",
+    "trip-budget",
+    "packing-list",
+    "focus-timer",
+    "media-shelf",
+)
 
 
 WEEK_HTML = """<!doctype html>
@@ -597,52 +581,11 @@ SEED_EXAMPLES: tuple[SeedExample, ...] = (
             ]
         },
     ),
-    _load_catalog_app(
-        slug="workspace-guide",
-        summary="Interactive explorer for the flat AIroppean workspace folder, AGENTS.md rules, and app ID validation.",
-        category="learning",
-        sort_order=10,
-    ),
-    _load_catalog_app(
-        slug="safe-updates",
-        summary="Interactive sandbox lab showing how HTML redesigns preserve data/<id>.json and how CSP isolation works.",
-        category="learning",
-        sort_order=20,
-    ),
-    _load_catalog_app(
-        slug="study-deck",
-        summary="Offline flashcard deck with flip study mode, mastery ring, topic filters, and card editor.",
-        category="template",
-        sort_order=110,
-    ),
-    _load_catalog_app(
-        slug="trip-budget",
-        summary="Travel expense tracker with budget cap, stacked SVG category breakdown, currency switch, and over-budget alerts.",
-        category="template",
-        sort_order=120,
-    ),
-    _load_catalog_app(
-        slug="packing-list",
-        summary="Categorized travel packing checklist with readiness progress, quantities, and one-tap trip presets.",
-        category="template",
-        sort_order=130,
-    ),
-    _load_catalog_app(
-        slug="focus-timer",
-        summary="Deep-work countdown timer with circular SVG dial, break presets, daily goal bar, and session log.",
-        category="template",
-        sort_order=140,
-    ),
-    _load_catalog_app(
-        slug="media-shelf",
-        summary="Personal watch and read log for books, films, articles, and podcasts with ratings, status filters, and notes.",
-        category="template",
-        sort_order=150,
-    ),
 )
 
 
 def seed_catalog(db: Session) -> int:
+    db.execute(delete(Example).where(Example.slug.in_(RETIRED_SEED_SLUGS)))
     for item in SEED_EXAMPLES:
         upsert_example_version(
             db,

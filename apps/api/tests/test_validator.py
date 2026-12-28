@@ -91,7 +91,7 @@ def test_edge_case_web_fixtures_pass_validator() -> None:
 
 
 def test_all_seeded_examples_pass_validator() -> None:
-    assert len(SEED_EXAMPLES) == 10
+    assert len(SEED_EXAMPLES) == 3
     for item in SEED_EXAMPLES:
         result = validate_app(
             manifest=item.manifest,
