@@ -1,0 +1,580 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mara Keller | Applied AI Engineer</title>
+  <style>
+    :root {
+      color-scheme: light;
+      font: 11pt/1.3 "Times New Roman", Times, serif;
+      color: #1d2024;
+      background: #edf0f3;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    [hidden] { display: none !important; }
+    body, h1, h2, h3, p { margin: 0; }
+    a { color: #234568; text-underline-offset: .15em; }
+    a:focus-visible, button:focus-visible, summary:focus-visible { outline: 2px solid #236098; outline-offset: 3px; }
+    .link-ref { color: #234568; }
+
+    .toolbar {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: .5rem 1rem;
+      width: min(210mm, calc(100% - 2rem));
+      margin: 1.2rem auto .7rem;
+      color: #454e58;
+      font: .85rem/1.4 Arial, Helvetica, sans-serif;
+    }
+
+    .toolbar-actions {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: .45rem .6rem;
+    }
+
+    .lang-switch {
+      display: inline-flex;
+      align-items: center;
+      border: 1px solid #bcc8d2;
+      border-radius: 6px;
+      background: #fff;
+      overflow: hidden;
+    }
+
+    .lang-switch button {
+      border: 0;
+      border-right: 1px solid #d7e0e7;
+      border-radius: 0;
+      padding: .42rem .55rem;
+      background: transparent;
+      color: #454e58;
+      font: inherit;
+      font-size: .78rem;
+      font-weight: 700;
+      letter-spacing: .03em;
+      cursor: pointer;
+    }
+
+    .lang-switch button:last-child { border-right: 0; }
+
+    .lang-switch button[aria-pressed="true"] {
+      background: #173c60;
+      color: #fff;
+    }
+
+    .toolbar .print-btn {
+      border: 1px solid #bcc8d2;
+      border-radius: 6px;
+      padding: .45rem .8rem;
+      background: #fff;
+      color: #173c60;
+      font: inherit;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .resume {
+      width: min(210mm, calc(100% - 2rem));
+      min-height: 297mm;
+      margin: 0 auto 2rem;
+      padding: 16mm 15mm;
+      box-shadow: 0 2px 12px #172a3a18;
+      background: #fff;
+      color: #1d2024;
+      overflow-wrap: break-word;
+    }
+
+    .identity { text-align: center; margin-bottom: 4mm; }
+    h1 { font-size: 25pt; line-height: 1.06; font-weight: 700; letter-spacing: .01em; }
+    .role { margin-top: 1mm; font-size: 12.5pt; font-weight: 700; text-transform: uppercase; }
+    .contact { margin-top: 1.4mm; font-size: 10.5pt; overflow-wrap: anywhere; }
+    .contact p + p { margin-top: .5mm; }
+    section { margin-top: 4mm; }
+
+    h2 {
+      font-size: 11pt;
+      line-height: 1.22;
+      margin-bottom: 1.25mm;
+      padding-bottom: .45mm;
+      border-bottom: 1px solid #777;
+      text-transform: uppercase;
+      break-after: avoid;
+    }
+
+    h3 { font-size: 11pt; line-height: 1.25; }
+    .detail { color: #454e58; font-size: 10.25pt; margin-top: .55mm; }
+    .job, .credential { break-inside: avoid; }
+    .job + .job, .credential + .credential { margin-top: 2.6mm; }
+    ul { padding-left: 4.5mm; margin: 1.2mm 0 0; }
+    li { padding-left: .35mm; }
+    li + li { margin-top: .65mm; }
+    .skills p + p { margin-top: .45mm; }
+
+    .template-guide {
+      width: min(210mm, calc(100% - 2rem));
+      margin: 0 auto 2rem;
+      padding: .8rem 1rem;
+      background: #fff;
+      color: #1d2024;
+      border: 1px solid #cbd2d9;
+      border-radius: 6px;
+      font: .9rem/1.5 Arial, Helvetica, sans-serif;
+      overflow-wrap: break-word;
+    }
+
+    .template-guide summary { cursor: pointer; font-weight: 700; }
+    .template-guide p { margin-top: .7rem; }
+    .guide-ref { color: #234568; font-weight: 600; }
+
+    :root[data-theme="dark"] {
+      background: #141920;
+    }
+
+    :root[data-theme="dark"] .toolbar {
+      color: #c8d2dc;
+    }
+
+    :root[data-theme="dark"] .lang-switch {
+      border-color: #364352;
+      background: #1e2630;
+    }
+
+    :root[data-theme="dark"] .lang-switch button {
+      border-right-color: #364352;
+      color: #c8d2dc;
+    }
+
+    :root[data-theme="dark"] .lang-switch button[aria-pressed="true"] {
+      background: #3a75b0;
+      color: #fff;
+    }
+
+    :root[data-theme="dark"] .toolbar .print-btn {
+      border-color: #364352;
+      background: #1e2630;
+      color: #e6edf5;
+    }
+
+    :root[data-theme="dark"] .resume {
+      box-shadow: 0 4px 20px #00000055;
+    }
+
+    :root[data-theme="dark"] .template-guide {
+      background: #1e2630;
+      color: #d8e1ea;
+      border-color: #364352;
+    }
+
+    :root[data-theme="dark"] .guide-ref {
+      color: #8ab8e6;
+    }
+
+    @media screen and (max-width: 650px) {
+      .toolbar, .resume, .template-guide { width: calc(100% - 1.2rem); }
+      .resume { padding: clamp(1rem, 5vw, 15mm); min-height: 0; }
+      h1 { font-size: clamp(21pt, 8vw, 25pt); }
+    }
+
+    @page { size: A4 portrait; margin: 16mm 15mm; }
+    @media print {
+      :root, :root[data-theme="dark"] { background: #fff; color: #111; }
+      .toolbar, .template-guide { display: none; }
+      .resume, :root[data-theme="dark"] .resume { width: auto; min-height: 0; margin: 0; padding: 0; box-shadow: none; }
+      a { text-decoration: none; }
+    }
+  </style>
+</head>
+<body>
+  <div class="toolbar">
+    <p data-i18n="toolbarNote">Fictional example · A4</p>
+    <div class="toolbar-actions">
+      <div class="lang-switch" id="lang-switch" role="group" aria-label="Resume language">
+        <button type="button" data-lang="en" aria-pressed="true">EN</button>
+        <button type="button" data-lang="de" aria-pressed="false">DE</button>
+        <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+        <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+      </div>
+      <button id="print" class="print-btn" type="button" data-i18n="printBtn">Print / Save as PDF</button>
+    </div>
+  </div>
+  <main class="resume">
+    <div class="identity">
+      <h1 data-i18n="name">Mara Keller</h1>
+      <p class="role" data-i18n="role">Applied AI Engineer</p>
+      <div class="contact">
+        <p><span data-i18n="city">Frankfurt am Main, Germany</span> | +49 69 XXXX XXXX</p>
+        <p>mara.keller@example.com | <span class="link-ref">portfolio.example</span> | <span class="link-ref">code.example</span></p>
+      </div>
+    </div>
+
+    <section aria-labelledby="objective">
+      <h2 id="objective" data-i18n="secObjective">Objective</h2>
+      <p data-i18n="objectiveText">Applied AI Engineer with 6+ years in software and machine learning, focused on deploying LLM assistants for support and operations. Builds retrieval-augmented generation (RAG) systems, connects tools via Model Context Protocol (MCP), and evaluates quality and cost in production.</p>
+    </section>
+
+    <section aria-labelledby="skills">
+      <h2 id="skills" data-i18n="secSkills">Skills</h2>
+      <div class="skills">
+        <p><strong data-i18n="skillAppLabel">Application engineering:</strong> <span data-i18n="skillAppValue">Python, FastAPI, Pydantic, TypeScript, SQL</span></p>
+        <p><strong data-i18n="skillLlmLabel">LLM applications:</strong> <span data-i18n="skillLlmValue">OpenAI API, RAG, MCP, embeddings, hybrid search, reranking, tool calling</span></p>
+        <p><strong data-i18n="skillEvalLabel">Evaluation and ML:</strong> <span data-i18n="skillEvalValue">LLM evaluation, retrieval metrics, regression tests, scikit-learn, pytest</span></p>
+        <p><strong data-i18n="skillInfraLabel">Infrastructure:</strong> <span data-i18n="skillInfraValue">PostgreSQL, pgvector, AWS, Docker, GitHub Actions</span></p>
+      </div>
+    </section>
+
+    <section aria-labelledby="experience">
+      <h2 id="experience" data-i18n="secExperience">Experience</h2>
+      <article class="job">
+        <h3 data-i18n="job1Title">Applied AI Engineer | Rivermark Platforms GmbH</h3>
+        <p class="detail" data-i18n="job1Detail">Frankfurt am Main, Germany | January 2024 – Present</p>
+        <ul>
+          <li data-i18n="job1Bullet1">Shipped a Python and FastAPI RAG assistant for 280 support staff. Hybrid search and reranking raised the share of correct answers with sources from 72% to 88% on a 240-question test set.</li>
+          <li data-i18n="job1Bullet2">Built a TypeScript MCP server for order lookup and ticket creation. Applied per-user access checks and required human approval before the assistant could create a ticket.</li>
+          <li data-i18n="job1Bullet3">Added LLM regression checks to CI. Cut cost per answered request by 29% with model routing and shorter context while tracking retrieval quality and latency.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <h3 data-i18n="job2Title">Machine Learning Engineer | Cedarway Commerce GmbH</h3>
+        <p class="detail" data-i18n="job2Detail">Berlin, Germany | August 2021 – December 2023 | Part-time</p>
+        <ul>
+          <li data-i18n="job2Bullet1">Deployed a Python and scikit-learn classifier that routed 70% of incoming support tickets automatically. Sent low-confidence cases to human triage.</li>
+          <li data-i18n="job2Bullet2">Prototyped an LLM tool that extracted order references and issue categories from ticket text. Validated structured output with Pydantic and tested against 500 labeled examples before piloting.</li>
+        </ul>
+      </article>
+      <article class="job">
+        <h3 data-i18n="job3Title">Junior Software Engineer | Bracken Metrics GmbH</h3>
+        <p class="detail" data-i18n="job3Detail">Darmstadt, Germany | July 2020 – July 2021</p>
+        <ul>
+          <li data-i18n="job3Bullet1">Built Python and SQL pipelines to validate and deduplicate support records, saving the reporting team four hours of manual review per week.</li>
+          <li data-i18n="job3Bullet2">Containerized a FastAPI data service with Docker and added pytest checks to the delivery pipeline.</li>
+        </ul>
+      </article>
+    </section>
+
+    <section aria-labelledby="education">
+      <h2 id="education" data-i18n="secEducation">Education</h2>
+      <div class="credential">
+        <h3 data-i18n="edu1Title">42 Berlin | Common Core, Software Engineering</h3>
+        <p class="detail" data-i18n="edu1Detail">Berlin, Germany | January 2022 – December 2023</p>
+      </div>
+      <div class="credential">
+        <h3 data-i18n="edu2Title">Technical University of Darmstadt | B.Sc. in Computer Science</h3>
+        <p class="detail" data-i18n="edu2Detail">Darmstadt, Germany | Graduated June 2020</p>
+      </div>
+    </section>
+
+    <section aria-labelledby="languages">
+      <h2 id="languages" data-i18n="secLanguages">Languages</h2>
+      <p data-i18n="languagesText">German (native), English (C1), French (B1)</p>
+    </section>
+  </main>
+  <details class="template-guide">
+    <summary data-i18n="guideSummary">How to adapt this template</summary>
+    <p><strong data-i18n="guide1Label">Header.</strong> <span data-i18n="guide1Body">Use your target job title, city, phone and professional email. Replace the sample links with work that a hiring manager can open, such as a portfolio or a repository with a clear README.</span> — <span class="guide-ref" data-i18n="guide1Ref">MIT CAPD Resume Guide</span></p>
+    <p><strong data-i18n="guide2Label">Objective.</strong> <span data-i18n="guide2Body">In two sentences, name the role and the applications you build, then show what you can own. Use the job posting to decide which part of your experience to foreground.</span> — <span class="guide-ref" data-i18n="guide2Ref">Harvard FAS Career Services</span></p>
+    <p><strong data-i18n="guide3Label">Skills.</strong> <span data-i18n="guide3Body">Group technologies by how you use them. Put the requirements you can demonstrate near the top and show the most important ones in a project or job bullet.</span> — <span class="guide-ref" data-i18n="guide3Ref">MIT CAPD</span></p>
+    <p><strong data-i18n="guide4Label">Experience.</strong> <span data-i18n="guide4Body">Put the most recent role first. Start bullets with what you did, explain the technical contribution, and give the result. For AI quality metrics, name what you measured and on how many examples.</span> — <span class="guide-ref" data-i18n="guide4Ref">MIT Career Toolkit</span></p>
+    <p><strong data-i18n="guide5Label">Education and languages.</strong> <span data-i18n="guide5Body">Give the institution, program or degree and dates. Label coding-school coursework by the program actually completed. Use a proficiency level for each language.</span> — <span class="guide-ref" data-i18n="guide5Ref">42 Berlin</span></p>
+    <p><strong data-i18n="guide6Label">Before applying.</strong> <span data-i18n="guide6Body">Replace all fictional details, follow the employer's file-format instructions, and check that you can select the text in the exported PDF.</span> — <span class="guide-ref" data-i18n="guide6Ref">Greenhouse · Lever</span></p>
+  </details>
+  <script>
+    const TRANSLATIONS = {
+      en: {
+        pageTitle: 'Mara Keller | Applied AI Engineer',
+        toolbarNote: 'Fictional example · A4',
+        langGroupLabel: 'Resume language',
+        printBtn: 'Print / Save as PDF',
+        name: 'Mara Keller',
+        role: 'Applied AI Engineer',
+        city: 'Frankfurt am Main, Germany',
+        secObjective: 'Objective',
+        objectiveText: 'Applied AI Engineer with 6+ years in software and machine learning, focused on deploying LLM assistants for support and operations. Builds retrieval-augmented generation (RAG) systems, connects tools via Model Context Protocol (MCP), and evaluates quality and cost in production.',
+        secSkills: 'Skills',
+        skillAppLabel: 'Application engineering:',
+        skillAppValue: 'Python, FastAPI, Pydantic, TypeScript, SQL',
+        skillLlmLabel: 'LLM applications:',
+        skillLlmValue: 'OpenAI API, RAG, MCP, embeddings, hybrid search, reranking, tool calling',
+        skillEvalLabel: 'Evaluation and ML:',
+        skillEvalValue: 'LLM evaluation, retrieval metrics, regression tests, scikit-learn, pytest',
+        skillInfraLabel: 'Infrastructure:',
+        skillInfraValue: 'PostgreSQL, pgvector, AWS, Docker, GitHub Actions',
+        secExperience: 'Experience',
+        job1Title: 'Applied AI Engineer | Rivermark Platforms GmbH',
+        job1Detail: 'Frankfurt am Main, Germany | January 2024 – Present',
+        job1Bullet1: 'Shipped a Python and FastAPI RAG assistant for 280 support staff. Hybrid search and reranking raised the share of correct answers with sources from 72% to 88% on a 240-question test set.',
+        job1Bullet2: 'Built a TypeScript MCP server for order lookup and ticket creation. Applied per-user access checks and required human approval before the assistant could create a ticket.',
+        job1Bullet3: 'Added LLM regression checks to CI. Cut cost per answered request by 29% with model routing and shorter context while tracking retrieval quality and latency.',
+        job2Title: 'Machine Learning Engineer | Cedarway Commerce GmbH',
+        job2Detail: 'Berlin, Germany | August 2021 – December 2023 | Part-time',
+        job2Bullet1: 'Deployed a Python and scikit-learn classifier that routed 70% of incoming support tickets automatically. Sent low-confidence cases to human triage.',
+        job2Bullet2: 'Prototyped an LLM tool that extracted order references and issue categories from ticket text. Validated structured output with Pydantic and tested against 500 labeled examples before piloting.',
+        job3Title: 'Junior Software Engineer | Bracken Metrics GmbH',
+        job3Detail: 'Darmstadt, Germany | July 2020 – July 2021',
+        job3Bullet1: 'Built Python and SQL pipelines to validate and deduplicate support records, saving the reporting team four hours of manual review per week.',
+        job3Bullet2: 'Containerized a FastAPI data service with Docker and added pytest checks to the delivery pipeline.',
+        secEducation: 'Education',
+        edu1Title: '42 Berlin | Common Core, Software Engineering',
+        edu1Detail: 'Berlin, Germany | January 2022 – December 2023',
+        edu2Title: 'Technical University of Darmstadt | B.Sc. in Computer Science',
+        edu2Detail: 'Darmstadt, Germany | Graduated June 2020',
+        secLanguages: 'Languages',
+        languagesText: 'German (native), English (C1), French (B1)',
+        guideSummary: 'How to adapt this template',
+        guide1Label: 'Header.',
+        guide1Body: 'Use your target job title, city, phone and professional email. Replace the sample links with work that a hiring manager can open, such as a portfolio or a repository with a clear README.',
+        guide1Ref: 'MIT CAPD Resume Guide',
+        guide2Label: 'Objective.',
+        guide2Body: 'In two sentences, name the role and the applications you build, then show what you can own. Use the job posting to decide which part of your experience to foreground.',
+        guide2Ref: 'Harvard FAS Career Services',
+        guide3Label: 'Skills.',
+        guide3Body: 'Group technologies by how you use them. Put the requirements you can demonstrate near the top and show the most important ones in a project or job bullet.',
+        guide3Ref: 'MIT CAPD',
+        guide4Label: 'Experience.',
+        guide4Body: 'Put the most recent role first. Start bullets with what you did, explain the technical contribution, and give the result. For AI quality metrics, name what you measured and on how many examples.',
+        guide4Ref: 'MIT Career Toolkit',
+        guide5Label: 'Education and languages.',
+        guide5Body: 'Give the institution, program or degree and dates. Label coding-school coursework by the program actually completed. Use a proficiency level for each language.',
+        guide5Ref: '42 Berlin',
+        guide6Label: 'Before applying.',
+        guide6Body: "Replace all fictional details, follow the employer's file-format instructions, and check that you can select the text in the exported PDF.",
+        guide6Ref: 'Greenhouse · Lever'
+      },
+      de: {
+        pageTitle: 'Mara Keller | Applied AI Engineer',
+        toolbarNote: 'Fiktives Beispiel · DIN A4',
+        langGroupLabel: 'Sprache des Lebenslaufs',
+        printBtn: 'Drucken / Als PDF speichern',
+        name: 'Mara Keller',
+        role: 'Applied AI Engineer',
+        city: 'Frankfurt am Main, Deutschland',
+        secObjective: 'Profil',
+        objectiveText: 'Applied AI Engineer mit über 6 Jahren Erfahrung in Softwareentwicklung und Machine Learning, spezialisiert auf produktive LLM-Assistenten für Support und Operations. Entwickelt Retrieval-Augmented-Generation-Systeme (RAG), bindet Werkzeuge über das Model Context Protocol (MCP) an und bewertet Qualität sowie Betriebskosten im Produktivbetrieb.',
+        secSkills: 'Kenntnisse',
+        skillAppLabel: 'Anwendungsentwicklung:',
+        skillAppValue: 'Python, FastAPI, Pydantic, TypeScript, SQL',
+        skillLlmLabel: 'LLM-Anwendungen:',
+        skillLlmValue: 'OpenAI API, RAG, MCP, Embeddings, Hybrid Search, Reranking, Tool Calling',
+        skillEvalLabel: 'Evaluation und ML:',
+        skillEvalValue: 'LLM-Evaluation, Retrieval-Metriken, Regressionstests, scikit-learn, pytest',
+        skillInfraLabel: 'Infrastruktur:',
+        skillInfraValue: 'PostgreSQL, pgvector, AWS, Docker, GitHub Actions',
+        secExperience: 'Berufserfahrung',
+        job1Title: 'Applied AI Engineer | Rivermark Platforms GmbH',
+        job1Detail: 'Frankfurt am Main, Deutschland | Januar 2024 – heute',
+        job1Bullet1: 'Entwickelte einen RAG-Assistenten mit Python und FastAPI für 280 Support-Mitarbeitende. Hybrid Search und Reranking steigerten den Anteil korrekter Antworten mit Quellenangabe auf einem Testset mit 240 Fragen von 72 % auf 88 %.',
+        job1Bullet2: 'Implementierte einen TypeScript-MCP-Server für Bestellabfragen und Ticket-Erstellung mit nutzerbezogener Zugriffsprüfung und verpflichtender menschlicher Freigabe vor dem Anlegen eines Tickets.',
+        job1Bullet3: 'Integrierte LLM-Regressionstests in die CI-Pipeline. Senkte die Kosten pro beantworteter Anfrage durch Model Routing und kürzeren Kontext um 29 % bei fortlaufender Überwachung von Retrieval-Qualität und Latenz.',
+        job2Title: 'Machine Learning Engineer | Cedarway Commerce GmbH',
+        job2Detail: 'Berlin, Deutschland | August 2021 – Dezember 2023 | Teilzeit',
+        job2Bullet1: 'Brachte einen Klassifikator auf Basis von Python und scikit-learn in Produktion, der 70 % der eingehenden Support-Tickets automatisch zuordnete; Fälle mit geringer Konfidenz gingen an die manuelle Triage.',
+        job2Bullet2: 'Entwickelte den Prototyp eines LLM-Werkzeugs zur Extraktion von Bestellreferenzen und Problemkategorien aus Ticket-Texten. Validierte strukturierte Ausgaben mit Pydantic und prüfte sie vor dem Piloten an 500 gelabelten Beispielen.',
+        job3Title: 'Junior Software Engineer | Bracken Metrics GmbH',
+        job3Detail: 'Darmstadt, Deutschland | Juli 2020 – Juli 2021',
+        job3Bullet1: 'Baute Python- und SQL-Pipelines zur Validierung und Deduplizierung von Support-Datensätzen und sparte dem Reporting-Team vier Stunden manuelle Prüfung pro Woche.',
+        job3Bullet2: 'Containerisierte einen FastAPI-Datenservice mit Docker und ergänzte die Auslieferungs-Pipeline um pytest-Prüfungen.',
+        secEducation: 'Ausbildung',
+        edu1Title: '42 Berlin | Common Core, Software Engineering',
+        edu1Detail: 'Berlin, Deutschland | Januar 2022 – Dezember 2023',
+        edu2Title: 'Technische Universität Darmstadt | B.Sc. Informatik',
+        edu2Detail: 'Darmstadt, Deutschland | Abschluss Juni 2020',
+        secLanguages: 'Sprachen',
+        languagesText: 'Deutsch (Muttersprache), Englisch (C1), Französisch (B1)',
+        guideSummary: 'So passt du diese Vorlage an',
+        guide1Label: 'Kopfbereich.',
+        guide1Body: 'Nenne Zielposition, Wohnort, Telefonnummer und eine professionelle E-Mail-Adresse. Ersetze die Beispieladressen durch eigene Arbeitsproben, die Personalverantwortliche direkt öffnen können, etwa ein Portfolio oder ein Repository mit klarer README.',
+        guide1Ref: 'MIT CAPD Resume Guide',
+        guide2Label: 'Profil.',
+        guide2Body: 'Benenne in zwei Sätzen deine Zielrolle und die Art von Anwendungen, die du baust, und zeige, wofür du Verantwortung übernimmst. Richte den Schwerpunkt an der jeweiligen Stellenanzeige aus.',
+        guide2Ref: 'Harvard FAS Career Services',
+        guide3Label: 'Kenntnisse.',
+        guide3Body: 'Gruppiere Technologien nach ihrem Einsatzbereich. Setze Anforderungen, die du konkret belegen kannst, weit nach oben und greife die wichtigsten davon in deinen Projekt- oder Berufspunkten auf.',
+        guide3Ref: 'MIT CAPD',
+        guide4Label: 'Berufserfahrung.',
+        guide4Body: 'Liste die aktuellste Station zuerst. Beginne jeden Punkt mit deiner konkreten Handlung, erkläre den technischen Beitrag und nenne das Ergebnis. Gib bei KI-Qualitätsmetriken an, was gemessen wurde und auf wie vielen Beispielen.',
+        guide4Ref: 'MIT Career Toolkit',
+        guide5Label: 'Ausbildung und Sprachen.',
+        guide5Body: 'Gib Institution, Studiengang bzw. Abschluss und Zeitraum an. Bezeichne Programme von Coding-Schulen genau nach dem tatsächlich abgeschlossenen Curriculum und ergänze für jede Sprache das Sprachniveau.',
+        guide5Ref: '42 Berlin',
+        guide6Label: 'Vor dem Absenden.',
+        guide6Body: 'Ersetze alle fiktiven Angaben, beachte die Dateiformat-Vorgaben des Unternehmens und prüfe, ob sich der Text im exportierten PDF sauber markieren lässt.',
+        guide6Ref: 'Greenhouse · Lever'
+      },
+      fr: {
+        pageTitle: 'Mara Keller | Ingénieure IA appliquée',
+        toolbarNote: 'Exemple fictif · A4',
+        langGroupLabel: 'Langue du CV',
+        printBtn: 'Imprimer / Enregistrer en PDF',
+        name: 'Mara Keller',
+        role: 'Ingénieure IA appliquée',
+        city: 'Francfort-sur-le-Main, Allemagne',
+        secObjective: 'Profil',
+        objectiveText: "Ingénieure IA appliquée avec plus de 6 ans d'expérience en génie logiciel et machine learning, spécialisée dans le déploiement d'assistants LLM pour le support et les opérations. Conçoit des systèmes RAG (génération augmentée par récupération), connecte des outils via le Model Context Protocol (MCP) et évalue la qualité comme les coûts en production.",
+        secSkills: 'Compétences',
+        skillAppLabel: 'Ingénierie applicative :',
+        skillAppValue: 'Python, FastAPI, Pydantic, TypeScript, SQL',
+        skillLlmLabel: 'Applications LLM :',
+        skillLlmValue: "API OpenAI, RAG, MCP, embeddings, recherche hybride, reranking, appel d'outils",
+        skillEvalLabel: 'Évaluation et ML :',
+        skillEvalValue: 'Évaluation LLM, métriques de récupération, tests de régression, scikit-learn, pytest',
+        skillInfraLabel: 'Infrastructure :',
+        skillInfraValue: 'PostgreSQL, pgvector, AWS, Docker, GitHub Actions',
+        secExperience: 'Expérience professionnelle',
+        job1Title: 'Ingénieure IA appliquée | Rivermark Platforms GmbH',
+        job1Detail: 'Francfort-sur-le-Main, Allemagne | Janvier 2024 – Présent',
+        job1Bullet1: 'Mis en production un assistant RAG en Python et FastAPI pour 280 agents de support. La recherche hybride et le reranking ont fait passer la part de réponses exactes sourcées de 72 % à 88 % sur un jeu de test de 240 questions.',
+        job1Bullet2: "Développé un serveur MCP en TypeScript pour la consultation de commandes et la création de tickets, avec contrôle d'accès par utilisateur et validation humaine obligatoire avant toute création.",
+        job1Bullet3: 'Ajouté des tests de régression LLM à la CI. Réduit le coût par requête résolue de 29 % grâce au routage de modèles et à la réduction du contexte, tout en suivant la qualité de récupération et la latence.',
+        job2Title: 'Ingénieure Machine Learning | Cedarway Commerce GmbH',
+        job2Detail: 'Berlin, Allemagne | Août 2021 – Décembre 2023 | Temps partiel',
+        job2Bullet1: 'Déployé un classifieur Python et scikit-learn orientant automatiquement 70 % des tickets entrants, avec redirection des cas à faible confiance vers un triage humain.',
+        job2Bullet2: "Prototypé un outil LLM extrayant les références de commande et les catégories d'incidents à partir du texte des tickets. Validé les sorties structurées avec Pydantic et testé sur 500 exemples annotés avant le pilote.",
+        job3Title: 'Ingénieure logicielle junior | Bracken Metrics GmbH',
+        job3Detail: 'Darmstadt, Allemagne | Juillet 2020 – Juillet 2021',
+        job3Bullet1: "Conçu des pipelines Python et SQL de validation et de déduplication des dossiers de support, faisant gagner quatre heures de vérification manuelle par semaine à l'équipe reporting.",
+        job3Bullet2: 'Conteneurisé un service de données FastAPI avec Docker et intégré des vérifications pytest au pipeline de livraison.',
+        secEducation: 'Formation',
+        edu1Title: '42 Berlin | Common Core, Génie logiciel',
+        edu1Detail: 'Berlin, Allemagne | Janvier 2022 – Décembre 2023',
+        edu2Title: 'Université technique de Darmstadt | B.Sc. en Informatique',
+        edu2Detail: 'Darmstadt, Allemagne | Diplômée en juin 2020',
+        secLanguages: 'Langues',
+        languagesText: 'Allemand (langue maternelle), Anglais (C1), Français (B1)',
+        guideSummary: 'Comment adapter ce modèle',
+        guide1Label: 'En-tête.',
+        guide1Body: "Indiquez le poste visé, votre ville, votre téléphone et une adresse e-mail professionnelle. Remplacez les liens d'exemple par des réalisations directement consultables, comme un portfolio ou un dépôt muni d'un README clair.",
+        guide1Ref: 'MIT CAPD Resume Guide',
+        guide2Label: 'Profil.',
+        guide2Body: "En deux phrases, précisez le rôle visé et les applications que vous concevez, puis montrez ce que vous savez prendre en charge. Appuyez-vous sur l'offre d'emploi pour mettre en avant l'expérience la plus pertinente.",
+        guide2Ref: 'Harvard FAS Career Services',
+        guide3Label: 'Compétences.',
+        guide3Body: 'Regroupez les technologies selon leur usage. Placez en tête les exigences que vous pouvez démontrer et illustrez les plus importantes dans vos réalisations ou expériences.',
+        guide3Ref: 'MIT CAPD',
+        guide4Label: 'Expérience.',
+        guide4Body: "Commencez par le poste le plus récent. Ouvrez chaque point par votre action, détaillez l'apport technique et donnez le résultat. Pour les métriques de qualité IA, précisez ce qui a été mesuré et sur combien d'exemples.",
+        guide4Ref: 'MIT Career Toolkit',
+        guide5Label: 'Formation et langues.',
+        guide5Body: "Indiquez l'établissement, le programme ou le diplôme et les dates. Nommez les formations d'écoles de code selon le cursus réellement validé et précisez un niveau de maîtrise pour chaque langue.",
+        guide5Ref: '42 Berlin',
+        guide6Label: 'Avant de postuler.',
+        guide6Body: "Remplacez toutes les données fictives, respectez les consignes de format de fichier de l'employeur et vérifiez que le texte reste sélectionnable dans le PDF exporté.",
+        guide6Ref: 'Greenhouse · Lever'
+      },
+      ru: {
+        pageTitle: 'Мара Келлер | Инженер прикладного ИИ',
+        toolbarNote: 'Вымышленный пример · A4',
+        langGroupLabel: 'Язык резюме',
+        printBtn: 'Печать / Сохранить в PDF',
+        name: 'Мара Келлер',
+        role: 'Инженер прикладного ИИ',
+        city: 'Франкфурт-на-Майне, Германия',
+        secObjective: 'О себе',
+        objectiveText: 'Инженер прикладного ИИ с опытом более 6 лет в разработке ПО и машинном обучении. Специализируется на внедрении LLM-ассистентов для служб поддержки и операционных команд: строит RAG-системы, подключает инструменты через Model Context Protocol (MCP) и оценивает качество и стоимость работы в продакшене.',
+        secSkills: 'Навыки',
+        skillAppLabel: 'Прикладная разработка:',
+        skillAppValue: 'Python, FastAPI, Pydantic, TypeScript, SQL',
+        skillLlmLabel: 'LLM-приложения:',
+        skillLlmValue: 'OpenAI API, RAG, MCP, эмбеддинги, гибридный поиск, реранкинг, вызов инструментов',
+        skillEvalLabel: 'Оценка и ML:',
+        skillEvalValue: 'оценка LLM, метрики поиска, регрессионные тесты, scikit-learn, pytest',
+        skillInfraLabel: 'Инфраструктура:',
+        skillInfraValue: 'PostgreSQL, pgvector, AWS, Docker, GitHub Actions',
+        secExperience: 'Опыт работы',
+        job1Title: 'Инженер прикладного ИИ | Rivermark Platforms GmbH',
+        job1Detail: 'Франкфурт-на-Майне, Германия | Январь 2024 – настоящее время',
+        job1Bullet1: 'Запустила RAG-ассистента на Python и FastAPI для 280 сотрудников поддержки. Гибридный поиск и реранкинг повысили долю верных ответов со ссылками на источники с 72% до 88% на тестовой выборке из 240 вопросов.',
+        job1Bullet2: 'Разработала MCP-сервер на TypeScript для поиска заказов и создания тикетов. Внедрила проверку прав доступа на уровне пользователя и обязательное подтверждение человека перед созданием тикета.',
+        job1Bullet3: 'Добавила регрессионные проверки LLM в CI. Снизила стоимость одного ответа на 29% за счёт маршрутизации моделей и сокращения контекста при постоянном контроле качества поиска и задержки.',
+        job2Title: 'Инженер машинного обучения | Cedarway Commerce GmbH',
+        job2Detail: 'Берлин, Германия | Август 2021 – Декабрь 2023 | Частичная занятость',
+        job2Bullet1: 'Внедрила классификатор на Python и scikit-learn, который автоматически распределял 70% входящих обращений; случаи с низкой уверенностью направлялись на ручной разбор.',
+        job2Bullet2: 'Сделала прототип LLM-инструмента для извлечения номеров заказов и категорий проблем из текста обращений. Валидировала структурированный вывод через Pydantic и проверила качество на 500 размеченных примерах до пилота.',
+        job3Title: 'Младший инженер-разработчик | Bracken Metrics GmbH',
+        job3Detail: 'Дармштадт, Германия | Июль 2020 – Июль 2021',
+        job3Bullet1: 'Создала конвейеры на Python и SQL для валидации и дедупликации записей поддержки, сократив ручную проверку команды отчётности на четыре часа в неделю.',
+        job3Bullet2: 'Контейнеризировала сервис данных на FastAPI с помощью Docker и добавила проверки pytest в пайплайн доставки.',
+        secEducation: 'Образование',
+        edu1Title: '42 Berlin | Common Core, программная инженерия',
+        edu1Detail: 'Берлин, Германия | Январь 2022 – Декабрь 2023',
+        edu2Title: 'Технический университет Дармштадта | Бакалавр компьютерных наук (B.Sc.)',
+        edu2Detail: 'Дармштадт, Германия | Выпуск: июнь 2020',
+        secLanguages: 'Языки',
+        languagesText: 'Немецкий (родной), английский (C1), французский (B1)',
+        guideSummary: 'Как адаптировать этот шаблон',
+        guide1Label: 'Шапка.',
+        guide1Body: 'Укажите целевую должность, город, телефон и деловую электронную почту. Замените примеры ссылок на материалы, которые сможет открыть нанимающий менеджер, например портфолио или репозиторий с понятным README.',
+        guide1Ref: 'MIT CAPD Resume Guide',
+        guide2Label: 'О себе.',
+        guide2Body: 'В двух предложениях назовите роль и тип систем, которые вы строите, а затем покажите зону ответственности. Опирайтесь на текст вакансии, чтобы вынести на первый план наиболее релевантный опыт.',
+        guide2Ref: 'Harvard FAS Career Services',
+        guide3Label: 'Навыки.',
+        guide3Body: 'Группируйте технологии по задачам, в которых вы их применяете. Выносите ближе к верху те требования, которые можете подтвердить, и подкрепляйте ключевые навыки пунктами в опыте или проектах.',
+        guide3Ref: 'MIT CAPD',
+        guide4Label: 'Опыт работы.',
+        guide4Body: 'Ставьте последнее место работы первым. Начинайте каждый пункт с выполненного действия, поясняйте технический вклад и приводите измеримый результат. Для метрик качества ИИ указывайте, что именно измерялось и на скольких примерах.',
+        guide4Ref: 'MIT Career Toolkit',
+        guide5Label: 'Образование и языки.',
+        guide5Body: 'Укажите учебное заведение, программу или степень и даты. Для школ программирования указывайте фактически пройденную программу. Для каждого языка добавьте уровень владения.',
+        guide5Ref: '42 Berlin',
+        guide6Label: 'Перед отправкой.',
+        guide6Body: 'Замените все вымышленные данные, соблюдайте требования работодателя к формату файла и убедитесь, что текст в экспортированном PDF свободно выделяется.',
+        guide6Ref: 'Greenhouse · Lever'
+      }
+    };
+
+    const langSwitch = document.getElementById('lang-switch');
+    const langButtons = Array.from(langSwitch.querySelectorAll('button[data-lang]'));
+    const i18nNodes = Array.from(document.querySelectorAll('[data-i18n]'));
+
+    function normalizeLang(raw) {
+      if (typeof raw !== 'string') return null;
+      const code = raw.trim().toLowerCase().slice(0, 2);
+      return Object.prototype.hasOwnProperty.call(TRANSLATIONS, code) ? code : null;
+    }
+
+    function applyLang(lang) {
+      const code = normalizeLang(lang) || 'en';
+      const dict = TRANSLATIONS[code];
+      document.documentElement.lang = code;
+      document.title = dict.pageTitle;
+      langSwitch.setAttribute('aria-label', dict.langGroupLabel);
+      for (const node of i18nNodes) {
+        const key = node.getAttribute('data-i18n');
+        if (key && Object.prototype.hasOwnProperty.call(dict, key)) {
+          node.textContent = dict[key];
+        }
+      }
+      for (const btn of langButtons) {
+        btn.setAttribute('aria-pressed', String(btn.getAttribute('data-lang') === code));
+      }
+    }
+
+    langSwitch.addEventListener('click', (e) => {
+      const btn = e.target.closest('button[data-lang]');
+      if (!btn) return;
+      applyLang(btn.getAttribute('data-lang'));
+    });
+
+    document.getElementById('print').hidden = window.parent !== window;
+    document.getElementById('print').addEventListener('click', () => window.print());
+
+    window.addEventListener('message', (e) => {
+      if (e.source !== window.parent) return;
+      const data = e.data;
+      if (!data || data.channel !== 'airoppean-host-theme') return;
+      const nextLang = normalizeLang(data.lang);
+      if (nextLang) applyLang(nextLang);
+      if (data.theme === 'dark' || data.theme === 'light') {
+        document.documentElement.dataset.theme = data.theme;
+      }
+    });
+
+    applyLang('en');
+  </script>
+</body>
+</html>

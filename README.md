@@ -7,6 +7,7 @@ Try it live at **[airoppean.com](https://airoppean.com/)** (offline-capable PWA 
 ## How it works
 
 1. **Try right away in the guest Workspace:** Open [airoppean.com](https://airoppean.com/) without signing in to use three interactive offline tools — a weekly task planner, grocery list, and habit tracker. Records stay in your browser with one-click reset.
+   Open **Examples** to try [seven multilingual HTML apps](apps/api/app/examples/), from a movie watchlist to a housing calculator. Download the original HTML or copy a prompt for your agent. Guest edits stay in this browser and are excluded from downloads.
 2. **Build with your own coding agent:** Open **Get started** and copy the workspace instructions into your local coding agent (such as Codex, Claude Code, or Mistral Vibe). The agent creates a self-contained HTML app and a separate JSON data file following the [workspace format](docs/workspace-format.md).
 3. **Update HTML without losing data:** Application files (`apps/<id>/index.html` and `manifest.json`) stay strictly separate from user records (`data/<id>.json`), so redesigning or extending an app preserves accumulated data.
 
@@ -18,7 +19,7 @@ Try it live at **[airoppean.com](https://airoppean.com/)** (offline-capable PWA 
 | **Workspace format** (`docs/workspace-format.md`, `docs/workspace-agents.md`, `examples/workspace/`) | Implemented | Versioned manifest (`schemaVersion: 1`), self-contained HTML entry, separate JSON records (`data/<id>.json`). |
 | **Browser local workspace & isolated web runner** (`apps/web/public/local-workspace.js`, `runner.js`, `docs/workspace-agents.md`) | Live at [airoppean.com](https://airoppean.com/) | Direct local folder access in desktop Chromium (`File System Access API`), canonical `/workspace-agents.md`, sandboxed `<iframe sandbox="allow-scripts">` runner with strict CSP and `postMessage` persistence (`json-v1` & `task-list-v1`), and Safari/Firefox/mobile fallbacks. |
 | **Catalog API & public MCP** (`apps/api/`) | Implemented | FastAPI + PostgreSQL catalog with Alembic migrations (`/api/health`, `/api/examples`, `/api/examples/{slug}`) and unauthenticated Streamable HTTP `/mcp` (`get_workspace_rules`, `list_examples`, `get_example`, `validate_app`). |
-| **Flagship templates & pre-release audit** | Planned ([#25](https://github.com/a-i-nur/AIroppean/issues/25), [#26](https://github.com/a-i-nur/AIroppean/issues/26)) | Interactive onboarding apps, polished template collection, and full multilingual UX audit ahead of [MVP-12](https://github.com/a-i-nur/AIroppean/issues/12). |
+| **Guest examples** | [Catalog](https://airoppean.com/api/examples) | Each example has an icon, a manifest and a single offline-capable HTML file. The Workspace sets the theme and language. |
 
 Follow [GitHub Issues](https://github.com/a-i-nur/AIroppean/issues) for progress and post-MVP plans (optional per-project cloud sync, authenticated MCP draft publishing, and cross-platform native desktop builds).
 

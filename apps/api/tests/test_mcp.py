@@ -88,9 +88,13 @@ def test_mcp_catalog_tools_list_and_get_examples(client: TestClient, db_session:
     assert is_error is False
     assert isinstance(list_payload, dict)
     assert [item["slug"] for item in list_payload["examples"]] == [
-        "week",
-        "shop",
-        "habits",
+        "atlas-of-small-wins",
+        "dental-journal",
+        "doomsday-watchlist",
+        "feynman",
+        "frankfurt-housing",
+        "longer-and-better",
+        "software-engineer-resume",
     ]
 
     # Validate every seeded example through the real MCP validate_app tool
@@ -134,20 +138,20 @@ def test_mcp_catalog_tools_list_and_get_examples(client: TestClient, db_session:
     assert "category" in str(err_msg)
 
     # Fetch by slug
-    by_slug_rpc = _mcp_call(client, "tools/call", {"name": "get_example", "arguments": {"slug": "week"}})
+    by_slug_rpc = _mcp_call(client, "tools/call", {"name": "get_example", "arguments": {"slug": "atlas-of-small-wins"}})
     is_error, detail = _extract_tool_payload(by_slug_rpc)
     assert is_error is False
     assert isinstance(detail, dict)
-    assert detail["slug"] == "week"
-    assert detail["manifest"]["id"] == "week"
-    assert "Weekly Planner" in detail["html"]
+    assert detail["slug"] == "atlas-of-small-wins"
+    assert detail["manifest"]["id"] == "atlas-of-small-wins"
+    assert "Atlas of Small Wins" in detail["html"]
 
     # Fetch by id alias
-    by_id_rpc = _mcp_call(client, "tools/call", {"name": "get_example", "arguments": {"id": "shop"}})
-    is_error, shop_detail = _extract_tool_payload(by_id_rpc)
+    by_id_rpc = _mcp_call(client, "tools/call", {"name": "get_example", "arguments": {"id": "dental-journal"}})
+    is_error, dental_detail = _extract_tool_payload(by_id_rpc)
     assert is_error is False
-    assert isinstance(shop_detail, dict)
-    assert shop_detail["slug"] == "shop"
+    assert isinstance(dental_detail, dict)
+    assert dental_detail["slug"] == "dental-journal"
 
     # Missing and malformed slugs return errors
     missing_rpc = _mcp_call(client, "tools/call", {"name": "get_example", "arguments": {"slug": "no-such-app"}})

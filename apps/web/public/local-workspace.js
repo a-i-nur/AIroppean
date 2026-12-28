@@ -107,9 +107,9 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       unmountRunner();
       unmountRunner = null;
     }
+    if (activeId && runnerPane) runnerPane.hidden = true;
     activeId = null;
     runnerStatusKey = "";
-    if (runnerPane) runnerPane.hidden = true;
   }
 
   function updateRunnerStatus(key) {

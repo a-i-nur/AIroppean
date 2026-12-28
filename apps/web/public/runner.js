@@ -106,7 +106,18 @@ export function buildSandboxedSrcdoc(html, dataSchema, token) {
   const bridge = dataSchema && VALID_SCHEMAS.has(dataSchema)
     ? createBridgeScript(dataSchema, token)
     : "";
-  const injection = cspMeta + bridge;
+  // In srcdoc, relative fragment URLs otherwise resolve against the Workspace URL.
+  const fragments = `<script>
+    window.addEventListener("click", event => {
+      const link = event.target.closest?.('a[href^="#"]');
+      if (!link || event.defaultPrevented) return;
+      event.preventDefault();
+      const id = link.getAttribute("href").slice(1);
+      const target = id ? document.getElementById(id) : document.documentElement;
+      target?.scrollIntoView();
+    });
+  </script>`;
+  const injection = cspMeta + fragments + bridge;
   if (/<head[^>]*>/i.test(html)) {
     return html.replace(/<head[^>]*>/i, match => match + injection);
   }
@@ -202,26 +213,20 @@ function createProjectStorage(dirHandle, projectId, dataSchema) {
 
 function createGuestStorage(projectId, dataSchema, sampleData) {
   const storageKey = "airoppean.guest.catalog." + projectId + ".v1";
-  let memoryFallback = sampleData ?? null;
-
   function readRaw() {
+    let text;
     try {
-      const text = localStorage.getItem(storageKey);
-      if (text !== null) return JSON.parse(text);
+      text = localStorage.getItem(storageKey);
     } catch {
-      return memoryFallback;
+      // The app can still display samples when storage is disabled.
+      return sampleData ?? null;
     }
-    return sampleData ?? null;
+    // A malformed record must reach the app as a read error, not an empty project.
+    return text === null ? sampleData ?? null : JSON.parse(text);
   }
 
   function writeRaw(value) {
-    const serialized = serializeJson(value);
-    memoryFallback = value;
-    try {
-      localStorage.setItem(storageKey, serialized);
-    } catch {
-      // Fall back to in-memory state if browser storage is blocked.
-    }
+    localStorage.setItem(storageKey, serializeJson(value));
   }
 
   if (dataSchema === "task-list-v1") {

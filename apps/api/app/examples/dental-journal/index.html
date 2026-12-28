@@ -1,0 +1,1341 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="color-scheme" content="light dark">
+  <title>Dental Map &amp; Journal</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --paper: #f6f5ee;
+      --card: #fffefa;
+      --ink: #202b25;
+      --muted: #52635a;
+      --line: #dedfd3;
+      --green: #245c46;
+      --green-solid: #245c46;
+      --mint: #e4eee4;
+      --fill: #6b499d;
+      --crown: #895219;
+      --removed: #68716e;
+      --review: #a63d33;
+      --header-bg: #193e31;
+      --header-ink: #fffdf2;
+      --header-border: #527063;
+      --header-icon: #b7d7ac;
+      --header-nav: #e2ebdf;
+      --header-sub: #dce8dd;
+      --stat-border: #6c8879;
+      --chart-bg: #f4f6ee;
+      --chart-border: #e2e7da;
+      --tooth-hover: #fffefa;
+      --tooth-num: #43584c;
+      --enamel-top: #fffefa;
+      --enamel-bottom: #dfe8dc;
+      --enamel-stroke: #647d6d;
+      --groove-stroke: #9bab9e;
+      --fill-mark: #7951ad;
+      --fill-mark-stroke: #ffffff;
+      --crown-fill: #f7dfb4;
+      --removed-fill: #f4f6ee;
+      --removed-stroke: #798380;
+      --removed-mark: #626d69;
+      --jaw-axis: #c9d6c9;
+      --gum-outer: #d7a29a;
+      --gum-mid: #e9bfb7;
+      --gum-inner: #f3d9d2;
+      --filter-border: #c6cebf;
+      --th-bg: #eff2e9;
+      --th-ink: #43584c;
+      --row-border: #eeeee7;
+      --row-hover: #f6f8f2;
+      --tag-bg: #e9eee7;
+      --tag-ink: #385244;
+      --tag-fill-bg: #eee6f8;
+      --tag-crown-bg: #faedce;
+      --tag-removed-bg: #ededeb;
+      --tag-removed-ink: #555f5b;
+      --tag-review-bg: #f8e6e1;
+      --care-bg: #f0f3e8;
+      --care-border: #e0e5d7;
+      --input-bg: #ffffff;
+      --input-border: #adb9aa;
+      --backdrop: #142a21a6;
+      --citation-bg: #e9eee7;
+      --citation-ink: #385244;
+      --focus-ring: #547abe;
+      font: 16px/1.5 system-ui, sans-serif;
+    }
+    :root[data-theme="light"] {
+      color-scheme: light;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        color-scheme: dark;
+        --paper: #111815;
+        --card: #18221e;
+        --ink: #ecf2ec;
+        --muted: #a4b5aa;
+        --line: #2a3a33;
+        --green: #72c49f;
+        --green-solid: #28694f;
+        --mint: #21372d;
+        --fill: #ba9beb;
+        --crown: #e6ae5c;
+        --removed: #98a49f;
+        --review: #ef776c;
+        --header-bg: #102a21;
+        --header-ink: #f6f8f2;
+        --header-border: #2c4a3e;
+        --header-icon: #9fd19c;
+        --header-nav: #d8e5d8;
+        --header-sub: #c6d8cb;
+        --stat-border: #3d5d50;
+        --chart-bg: #131c18;
+        --chart-border: #283831;
+        --tooth-hover: #21302a;
+        --tooth-num: #b9ccc0;
+        --enamel-top: #eaeee5;
+        --enamel-bottom: #c9d5c6;
+        --enamel-stroke: #7e9989;
+        --groove-stroke: #7b8d80;
+        --fill-mark: #9972d4;
+        --fill-mark-stroke: #18221e;
+        --crown-fill: #e2be76;
+        --removed-fill: #1a2420;
+        --removed-stroke: #6e7b76;
+        --removed-mark: #94a19c;
+        --jaw-axis: #33463d;
+        --gum-outer: #7f4d48;
+        --gum-mid: #965d56;
+        --gum-inner: #a86d66;
+        --filter-border: #3a4f45;
+        --th-bg: #1f2b26;
+        --th-ink: #b9ccc0;
+        --row-border: #25332d;
+        --row-hover: #1e2a25;
+        --tag-bg: #23332b;
+        --tag-ink: #b8d3c3;
+        --tag-fill-bg: #312445;
+        --tag-crown-bg: #3d2d18;
+        --tag-removed-bg: #272f2c;
+        --tag-removed-ink: #aeb8b4;
+        --tag-review-bg: #422220;
+        --care-bg: #1d2924;
+        --care-border: #2b3b34;
+        --input-bg: #121a17;
+        --input-border: #3a4f45;
+        --backdrop: #07100cc8;
+        --citation-bg: #23332b;
+        --citation-ink: #b8d3c3;
+        --focus-ring: #7ba3e8;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --paper: #111815;
+      --card: #18221e;
+      --ink: #ecf2ec;
+      --muted: #a4b5aa;
+      --line: #2a3a33;
+      --green: #72c49f;
+      --green-solid: #28694f;
+      --mint: #21372d;
+      --fill: #ba9beb;
+      --crown: #e6ae5c;
+      --removed: #98a49f;
+      --review: #ef776c;
+      --header-bg: #102a21;
+      --header-ink: #f6f8f2;
+      --header-border: #2c4a3e;
+      --header-icon: #9fd19c;
+      --header-nav: #d8e5d8;
+      --header-sub: #c6d8cb;
+      --stat-border: #3d5d50;
+      --chart-bg: #131c18;
+      --chart-border: #283831;
+      --tooth-hover: #21302a;
+      --tooth-num: #b9ccc0;
+      --enamel-top: #eaeee5;
+      --enamel-bottom: #c9d5c6;
+      --enamel-stroke: #7e9989;
+      --groove-stroke: #7b8d80;
+      --fill-mark: #9972d4;
+      --fill-mark-stroke: #18221e;
+      --crown-fill: #e2be76;
+      --removed-fill: #1a2420;
+      --removed-stroke: #6e7b76;
+      --removed-mark: #94a19c;
+      --jaw-axis: #33463d;
+      --gum-outer: #7f4d48;
+      --gum-mid: #965d56;
+      --gum-inner: #a86d66;
+      --filter-border: #3a4f45;
+      --th-bg: #1f2b26;
+      --th-ink: #b9ccc0;
+      --row-border: #25332d;
+      --row-hover: #1e2a25;
+      --tag-bg: #23332b;
+      --tag-ink: #b8d3c3;
+      --tag-fill-bg: #312445;
+      --tag-crown-bg: #3d2d18;
+      --tag-removed-bg: #272f2c;
+      --tag-removed-ink: #aeb8b4;
+      --tag-review-bg: #422220;
+      --care-bg: #1d2924;
+      --care-border: #2b3b34;
+      --input-bg: #121a17;
+      --input-border: #3a4f45;
+      --backdrop: #07100cc8;
+      --citation-bg: #23332b;
+      --citation-ink: #b8d3c3;
+      --focus-ring: #7ba3e8;
+    }
+    [hidden] { display: none !important; }
+    *, *::before, *::after { box-sizing: border-box; }
+    body { margin: 0; background: var(--paper); color: var(--ink); }
+    button, input, select, textarea { font: inherit; }
+    button, select { cursor: pointer; }
+    button, a, input, textarea, select { -webkit-tap-highlight-color: transparent; }
+    :focus-visible { outline: 3px solid var(--focus-ring); outline-offset: 3px; }
+    a { color: inherit; text-underline-offset: .2em; }
+    h1, h2, h3, p { margin: 0; }
+    .wrap { width: min(1120px, calc(100% - 48px)); margin-inline: auto; }
+    header { background: var(--header-bg); color: var(--header-ink); }
+    .bar {
+      min-height: 65px;
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px 16px;
+      padding-block: 10px;
+      border-bottom: 1px solid var(--header-border);
+    }
+    .brand { display: flex; align-items: center; gap: 10px; font-size: .88rem; font-weight: 700; }
+    .brand svg { width: 23px; height: 23px; color: var(--header-icon); flex-shrink: 0; }
+    .bar-end { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 18px; }
+    nav { display: flex; flex-wrap: wrap; gap: 8px 20px; color: var(--header-nav); font-size: .85rem; }
+    nav a { text-decoration: none; }
+    nav a:hover { text-decoration: underline; }
+    .lang-switch {
+      display: inline-flex;
+      gap: 2px;
+      padding: 2px;
+      border: 1px solid var(--header-border);
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.06);
+    }
+    .lang-switch button {
+      border: 0;
+      border-radius: 999px;
+      background: transparent;
+      color: var(--header-sub);
+      padding: 3px 8px;
+      font-size: .72rem;
+      font-weight: 650;
+      line-height: 1.25;
+      min-height: 26px;
+    }
+    .lang-switch button:hover { color: var(--header-ink); background: rgba(255, 255, 255, 0.12); }
+    .lang-switch button[aria-pressed="true"] { background: #e4eee4; color: #193e31; }
+    .hero { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 20px; align-items: end; padding-block: 35px 37px; }
+    h1, h2, .stat strong { font-family: Georgia, 'Times New Roman', serif; font-weight: 400; }
+    h1 { font-size: clamp(3rem, 7.6vw, 5.8rem); line-height: .96; letter-spacing: -.06em; }
+    .hero p { color: var(--header-sub); margin-top: 16px; max-width: 39em; }
+    .stats { display: flex; gap: 8px; }
+    .stat { min-width: 102px; border: 1px solid var(--stat-border); border-radius: 12px; padding: 9px 13px; }
+    .stat strong { display: block; font-size: 2rem; line-height: 1.15; }
+    .stat span { color: var(--header-sub); font-size: .76rem; white-space: nowrap; }
+    main { padding-block: 26px 56px; }
+    section + section { margin-top: 30px; }
+    .panel { background: var(--card); border: 1px solid var(--line); border-radius: 20px; overflow: hidden; }
+    .panel-head { display: flex; justify-content: space-between; align-items: end; gap: 14px; padding: 23px 26px 18px; }
+    h2 { font-size: clamp(1.7rem, 4vw, 2.45rem); line-height: 1.08; letter-spacing: -.04em; }
+    .panel-head p, .subtle { color: var(--muted); font-size: .87rem; }
+    .panel-head p { margin-top: 6px; }
+    .demo { color: var(--green); background: var(--mint); border-radius: 999px; padding: 5px 11px; font-weight: 650; font-size: .75rem; white-space: nowrap; align-self: start; }
+    .demo-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 9px; }
+    .demo-actions button { padding: 5px 0; border: 0; background: none; color: var(--green); text-decoration: underline; text-underline-offset: .2em; font-size: .75rem; }
+    .chart { margin-inline: 25px; background: var(--chart-bg); border: 1px solid var(--chart-border); border-radius: 14px; }
+    .odontogram { position: relative; width: min(100%, 432px); aspect-ratio: 440 / 560; margin-inline: auto; container-type: inline-size; }
+    .jaw-background { display: block; position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
+    .enamel-stop-top { stop-color: var(--enamel-top); }
+    .enamel-stop-bottom { stop-color: var(--enamel-bottom); }
+    .jaw-axis { stroke: var(--jaw-axis); }
+    .gum-outer { stroke: var(--gum-outer); }
+    .gum-mid { stroke: var(--gum-mid); }
+    .gum-inner { stroke: var(--gum-inner); }
+    .side-labels { position: absolute; display: flex; justify-content: space-between; inset: 47.8% 2.6% auto; color: var(--muted); font-size: clamp(.62rem, 3cqw, .78rem); }
+    .arch h3 { position: absolute; top: 31%; left: 50%; transform: translate(-50%, -50%); color: var(--green); font-size: clamp(.66rem, 3.2cqw, .9rem); white-space: nowrap; }
+    .arch.lower h3 { top: 69%; }
+    .tooth {
+      position: absolute; left: var(--x); top: var(--y); transform: translate(-50%, -50%);
+      display: grid; place-items: center; width: 8.5cqw; height: 8.5cqw;
+      border: 0; border-radius: 8px; background: transparent; color: inherit; padding: 0;
+    }
+    .tooth:hover, .tooth:focus-visible { z-index: 1; background: var(--tooth-hover); }
+    .tooth:focus-visible { outline-offset: 0; }
+    .tooth svg { display: block; width: 100%; height: 100%; transform: rotate(var(--angle)); overflow: visible; }
+    .tooth span {
+      position: absolute; left: calc(50% + var(--label-x)); top: calc(50% + var(--label-y));
+      transform: translate(-50%, -50%); padding-inline: .19em; border-radius: 4px;
+      color: var(--tooth-num); font-size: clamp(.64rem, 3.12cqw, .84rem); line-height: 1.2;
+      font-weight: 700; font-variant-numeric: tabular-nums; background: var(--chart-bg);
+    }
+    .tooth .enamel { fill: url(#enamel-shading) var(--enamel-top); stroke: var(--enamel-stroke); stroke-width: 1.3; }
+    .tooth .groove { fill: none; stroke: var(--groove-stroke); stroke-width: 1.05; stroke-linecap: round; }
+    .tooth .mark-fill { fill: var(--fill-mark); stroke: var(--fill-mark-stroke); stroke-width: 1; }
+    .tooth .mark-crown { fill: none; stroke: var(--crown); stroke-width: 2; stroke-linecap: round; }
+    .tooth .mark-removed { fill: none; stroke: var(--removed-mark); stroke-width: 2.3; stroke-linecap: round; }
+    .tooth.fill .enamel { stroke: var(--fill); }
+    .tooth.crown .enamel { fill: var(--crown-fill); stroke: var(--crown); }
+    .tooth.removed .enamel { fill: var(--removed-fill); stroke: var(--removed-stroke); stroke-dasharray: 2.4 2.4; }
+    .tooth.removed .groove { visibility: hidden; }
+    .tooth.review::after {
+      content: '!';
+      display: grid;
+      place-items: center;
+      position: absolute;
+      top: 0;
+      right: 0;
+      width: 3.7cqw;
+      height: 3.7cqw;
+      border: 1px solid var(--card);
+      border-radius: 50%;
+      background: var(--review);
+      color: #fff;
+      font: 700 clamp(.55rem, 2.6cqw, .73rem)/1 system-ui;
+    }
+    .legend { display: flex; flex-wrap: wrap; gap: 5px 16px; list-style: none; padding: 13px 26px 17px; margin: 0; }
+    .legend li { display: flex; gap: 5px; align-items: center; font-size: .78rem; color: var(--muted); }
+    .mark { display: inline-grid; place-items: center; width: 1.15em; font-weight: 800; }
+    .fill-color { color: var(--fill); }
+    .crown-color { color: var(--crown); }
+    .removed-color { color: var(--removed); }
+    .review-color { color: var(--review); }
+    .filter { min-height: 42px; border-radius: 9px; border: 1px solid var(--filter-border); background: var(--card); color: var(--ink); padding: 7px 10px; font-size: .88rem; }
+    .table-region { max-height: 410px; overflow: auto; border-top: 1px solid var(--line); }
+    table { border-collapse: separate; border-spacing: 0; width: 100%; text-align: left; font-size: .88rem; }
+    th, td { padding: 10px 12px; border-bottom: 1px solid var(--row-border); }
+    th:first-child, td:first-child { padding-left: 26px; }
+    th:last-child, td:last-child { padding-right: 26px; }
+    th { position: sticky; z-index: 1; top: 0; background: var(--th-bg); color: var(--th-ink); font-weight: 650; white-space: nowrap; }
+    tbody tr:last-child td { border-bottom: 0; }
+    tbody tr:hover { background: var(--row-hover); }
+    td:nth-child(4) { white-space: nowrap; font-variant-numeric: tabular-nums; }
+    .row-button { min-width: 44px; min-height: 36px; border-radius: 8px; color: var(--green); background: var(--mint); border: 1px solid transparent; font-weight: 750; }
+    .row-button:hover { border-color: var(--green); }
+    .tag { display: inline-block; font-size: .75rem; font-weight: 660; padding: 2px 7px; border-radius: 5px; background: var(--tag-bg); color: var(--tag-ink); white-space: nowrap; }
+    .tag.fill { background: var(--tag-fill-bg); color: var(--fill); }
+    .tag.crown { background: var(--tag-crown-bg); color: var(--crown); }
+    .tag.removed { background: var(--tag-removed-bg); color: var(--tag-removed-ink); }
+    .tag.review { background: var(--tag-review-bg); color: var(--review); margin-block: 2px; }
+    .care { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 11px; margin: 0 25px 16px; }
+    .care article { background: var(--care-bg); border: 1px solid var(--care-border); border-radius: 12px; padding: 16px; }
+    .care h3 { font-size: 1rem; color: var(--green); margin-bottom: 5px; }
+    .care p, .notes { font-size: .87rem; }
+    .notes { margin: 0 26px 20px; color: var(--muted); }
+    .notes p + p { margin-top: 8px; }
+    .citation {
+      display: inline-block;
+      margin-right: 8px;
+      padding: 1px 7px;
+      border-radius: 5px;
+      background: var(--citation-bg);
+      color: var(--citation-ink);
+      font-size: .78rem;
+      font-weight: 650;
+      vertical-align: baseline;
+    }
+    .citations { font-size: .8rem; color: var(--muted); }
+    dialog { width: min(480px, calc(100% - 28px)); max-height: calc(100% - 24px); border: 1px solid var(--line); border-radius: 18px; padding: 22px; color: var(--ink); background: var(--card); }
+    dialog::backdrop { background: var(--backdrop); }
+    form { display: grid; gap: 12px; }
+    label { display: grid; gap: 4px; font-size: .88rem; font-weight: 650; }
+    input:not([type=checkbox]), select, textarea { min-width: 0; }
+    form input:not([type=checkbox]), form select, form textarea { width: 100%; padding: 8px; border-radius: 8px; border: 1px solid var(--input-border); background: var(--input-bg); color: var(--ink); }
+    textarea { resize: vertical; }
+    .check { display: flex; align-items: center; gap: 8px; }
+    input[type=checkbox] { width: 18px; height: 18px; accent-color: var(--green-solid); }
+    .actions { display: flex; flex-wrap: wrap; justify-content: end; gap: 7px; }
+    .actions button { padding: 8px 13px; border: 1px solid var(--green); border-radius: 8px; color: var(--green); background: var(--card); font-weight: 650; }
+    .actions .primary { color: #fff; background: var(--green-solid); border-color: var(--green-solid); }
+    .save-message { margin: 7px 26px 14px; }
+    .save-message:empty { margin: 0; }
+    @media (max-width: 740px) {
+      .hero { grid-template-columns: 1fr; }
+      .care { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 560px) {
+      .wrap { width: calc(100% - 24px); }
+      .bar { min-height: 55px; gap: 8px 10px; }
+      .bar-end { gap: 8px 12px; }
+      nav { gap: 6px 12px; font-size: .78rem; }
+      .brand { font-size: .77rem; }
+      .lang-switch button { padding: 3px 6px; font-size: .7rem; }
+      .hero { padding-block: 26px; }
+      .stat { min-width: 0; flex: 1; padding-inline: 8px; }
+      .stat span { white-space: normal; line-height: 1.2; display: block; }
+      main { padding-block: 14px 28px; }
+      .panel-head { padding: 17px 12px 12px; flex-wrap: wrap; }
+      .chart { margin-inline: 10px; }
+      .legend, .save-message { padding-inline: 12px; }
+      .save-message { margin-inline: 0; }
+      .care, .notes { margin-inline: 12px; }
+      th:first-child, td:first-child { padding-left: 12px; }
+      th:last-child, td:last-child { padding-right: 12px; }
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap bar">
+      <div class="brand">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path fill="none" stroke="currentColor" stroke-width="1.7" stroke-linejoin="round" d="M12 5C7 1 3 4 4 10c1 4 2 11 4 11s2-8 4-8 2 8 4 8 3-7 4-11c1-6-3-9-8-5Z"/></svg>
+        <span id="brand-label">Personal chart</span>
+      </div>
+      <div class="bar-end">
+        <nav id="main-nav" aria-label="Sections">
+          <a href="#chart" id="nav-chart">Chart</a>
+          <a href="#records" id="nav-records">Records</a>
+          <a href="#care" id="nav-care">Care</a>
+        </nav>
+        <div class="lang-switch" id="lang-switch" role="group" aria-label="Language">
+          <button type="button" data-lang="en" aria-pressed="true">EN</button>
+          <button type="button" data-lang="de" aria-pressed="false">DE</button>
+          <button type="button" data-lang="fr" aria-pressed="false">FR</button>
+          <button type="button" data-lang="ru" aria-pressed="false">RU</button>
+        </div>
+      </div>
+    </div>
+    <div class="wrap hero">
+      <div>
+        <h1 id="hero-title">My Teeth</h1>
+        <p id="hero-subtitle">A personal chart for tracking dental history — what has been treated, when a filling or crown was placed, and what to check at the next visit.</p>
+      </div>
+      <div class="stats">
+        <div class="stat"><strong id="restored-count">0</strong><span id="stat-restored">Fillings &amp; crowns</span></div>
+        <div class="stat"><strong id="removed-count">0</strong><span id="stat-removed">Extracted</span></div>
+        <div class="stat"><strong id="review-count">0</strong><span id="stat-review">For checkup</span></div>
+      </div>
+    </div>
+  </header>
+  <main class="wrap">
+    <section class="panel" id="chart" aria-labelledby="chart-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="chart-title">Dental Chart</h2>
+          <p id="chart-subtitle">Select a tooth to update its record. Right and left are shown from the patient’s perspective.</p>
+        </div>
+        <div class="demo-actions" id="demo-actions">
+          <span class="demo" id="demo-badge">Sample entries</span>
+          <button type="button" id="clear-examples">Clear samples</button>
+        </div>
+      </div>
+      <div class="chart">
+        <div class="odontogram" id="dental-chart">
+          <svg class="jaw-background" viewBox="0 0 440 560" aria-hidden="true">
+            <defs>
+              <linearGradient id="enamel-shading" x2="0%" y2="100%">
+                <stop offset="0" class="enamel-stop-top"/>
+                <stop offset=".7" class="enamel-stop-top"/>
+                <stop offset="1" class="enamel-stop-bottom"/>
+              </linearGradient>
+              <path id="gum-arch" d="M62 253 C63 133 119 59 220 57 C321 59 377 133 378 253"/>
+            </defs>
+            <path class="jaw-axis" d="M220 91V469M72 280H368" stroke-dasharray="3 5"/>
+            <g fill="none" stroke-linecap="round">
+              <g class="gum-outer" stroke-width="46">
+                <use href="#gum-arch"/>
+                <use href="#gum-arch" transform="translate(0 560) scale(1 -1)"/>
+              </g>
+              <g class="gum-mid" stroke-width="44">
+                <use href="#gum-arch"/>
+                <use href="#gum-arch" transform="translate(0 560) scale(1 -1)"/>
+              </g>
+              <g class="gum-inner" stroke-width="32">
+                <use href="#gum-arch"/>
+                <use href="#gum-arch" transform="translate(0 560) scale(1 -1)"/>
+              </g>
+            </g>
+          </svg>
+          <div class="side-labels">
+            <span id="side-right">Right</span>
+            <span id="side-left">Left</span>
+          </div>
+          <div id="dental-arches"></div>
+        </div>
+      </div>
+      <ul class="legend">
+        <li><span class="mark fill-color" aria-hidden="true">●</span><span id="legend-fill">Filling</span></li>
+        <li><span class="mark crown-color" aria-hidden="true">▰</span><span id="legend-crown">Crown</span></li>
+        <li><span class="mark removed-color" aria-hidden="true">×</span><span id="legend-removed">Extracted</span></li>
+        <li><span class="mark review-color" aria-hidden="true">!</span><span id="legend-review">For checkup</span></li>
+      </ul>
+      <p class="notes"><span class="citation">FDI / ISO 3950</span><span id="fdi-note">The first digit indicates the quadrant, and the second indicates the position from the center: 1 is the central incisor, 8 is the wisdom tooth.</span></p>
+    </section>
+    <section class="panel" id="records" aria-labelledby="records-title">
+      <div class="panel-head">
+        <div>
+          <h2 id="records-title">Tooth Records</h2>
+          <p id="visible-count" aria-live="polite"></p>
+        </div>
+        <label>
+          <span id="filter-label">Show</span>
+          <select id="filter" class="filter">
+            <option value="all" id="opt-all">All teeth</option>
+            <option value="review" id="opt-review">For checkup</option>
+            <option value="fill" id="opt-fill">With filling</option>
+            <option value="crown" id="opt-crown">With crown</option>
+            <option value="removed" id="opt-removed">Extracted</option>
+          </select>
+        </label>
+      </div>
+      <div class="table-region" id="table-region" tabindex="0" role="region" aria-label="Tooth records table">
+        <table>
+          <thead>
+            <tr>
+              <th scope="col" id="th-tooth">Tooth</th>
+              <th scope="col" id="th-state">Status</th>
+              <th scope="col" id="th-material">Material</th>
+              <th scope="col" id="th-date">Date</th>
+              <th scope="col" id="th-note">Note</th>
+            </tr>
+          </thead>
+          <tbody id="tooth-records"></tbody>
+        </table>
+      </div>
+      <p class="save-message subtle" id="save-message" role="status"></p>
+    </section>
+    <section class="panel" id="care" aria-labelledby="care-title">
+      <div class="panel-head"><div><h2 id="care-title">Daily Care</h2></div></div>
+      <div class="care">
+        <article><h3 id="care-1-title">Morning</h3><p id="care-1-body"></p></article>
+        <article><h3 id="care-2-title">Evening before brushing</h3><p id="care-2-body"></p></article>
+        <article><h3 id="care-3-title">Before bed</h3><p id="care-3-body"></p></article>
+      </div>
+      <div class="notes">
+        <p id="care-note"></p>
+        <p class="citations" id="care-sources"></p>
+      </div>
+    </section>
+  </main>
+  <dialog id="editor" aria-labelledby="editor-title">
+    <form id="tooth-form">
+      <div><h2 id="editor-title"></h2><p class="subtle" id="editor-detail"></p></div>
+      <label>
+        <span id="field-state-label">Status</span>
+        <select name="state" id="field-state">
+          <option value="unknown" id="state-opt-unknown">No data</option>
+          <option value="normal" id="state-opt-normal">Healthy</option>
+          <option value="fill" id="state-opt-fill">Filling</option>
+          <option value="crown" id="state-opt-crown">Crown</option>
+          <option value="removed" id="state-opt-removed">Extracted</option>
+          <option value="other" id="state-opt-other">Other</option>
+        </select>
+      </label>
+      <label>
+        <span id="field-material-label">Material</span>
+        <input name="material" id="field-material" maxlength="80" placeholder="e.g., Light-cured composite">
+      </label>
+      <label>
+        <span id="field-date-label">Treatment or checkup date</span>
+        <input name="date" id="field-date" type="date" min="1900-01-01" max="9999-12-31">
+      </label>
+      <label>
+        <span id="field-note-label">Note</span>
+        <textarea name="note" id="field-note" rows="3" maxlength="500" placeholder="What to discuss at the next visit"></textarea>
+      </label>
+      <label class="check">
+        <input type="checkbox" name="review">
+        <span id="field-review-label">Flag for checkup</span>
+      </label>
+      <div class="actions">
+        <button type="button" id="cancel-edit">Cancel</button>
+        <button type="button" class="primary" id="save-edit">Save</button>
+      </div>
+    </form>
+  </dialog>
+  <script>
+    const SUPPORTED_LANGS = ['en', 'de', 'fr', 'ru'];
+    const I18N = {
+      en: {
+        locale: 'en-GB',
+        pageTitle: 'Dental Map & Journal',
+        brand: 'Personal chart',
+        navLabel: 'Sections',
+        langLabel: 'Language',
+        nav: { chart: 'Chart', records: 'Records', care: 'Care' },
+        heroTitle: 'My Teeth',
+        heroSubtitle: 'A personal chart for tracking dental history — what has been treated, when a filling or crown was placed, and what to check at the next visit.',
+        stats: { restored: 'Fillings & crowns', removed: 'Extracted', review: 'For checkup' },
+        chartTitle: 'Dental Chart',
+        chartSubtitle: 'Select a tooth to update its record. Right and left are shown from the patient’s perspective.',
+        demoBadge: 'Sample entries',
+        clearExamples: 'Clear samples',
+        sides: { right: 'Right', left: 'Left' },
+        arches: { upper: 'Upper jaw', lower: 'Lower jaw' },
+        legend: { fill: 'Filling', crown: 'Crown', removed: 'Extracted', review: 'For checkup' },
+        fdiNote: 'The first digit indicates the quadrant, and the second indicates the position from the center: 1 is the central incisor, 8 is the wisdom tooth.',
+        recordsTitle: 'Tooth Records',
+        visibleCount: (visible, total) => `Showing ${visible} of ${total}. Click a tooth number to edit its record.`,
+        filterLabel: 'Show',
+        filterOpts: { all: 'All teeth', review: 'For checkup', fill: 'With filling', crown: 'With crown', removed: 'Extracted' },
+        tableRegionLabel: 'Tooth records table',
+        columns: { tooth: 'Tooth', state: 'Status', material: 'Material', date: 'Date', note: 'Note' },
+        emptyFilter: 'No records match this filter.',
+        editToothAria: (id, name) => `Edit tooth ${id}, ${name}`,
+        toothLabel: id => `Tooth ${id}`,
+        toothDetail: (name, arch, side) => `${name} · ${arch.toLowerCase()} · ${side.toLowerCase()}`,
+        reviewTag: 'For checkup',
+        positions: [
+          'Central incisor', 'Lateral incisor', 'Canine', 'First premolar',
+          'Second premolar', 'First molar', 'Second molar', 'Wisdom tooth'
+        ],
+        states: {
+          unknown: 'No data', normal: 'Healthy', fill: 'Filling',
+          crown: 'Crown', removed: 'Extracted', other: 'Other'
+        },
+        careTitle: 'Daily Care',
+        careCards: [
+          {
+            title: 'Morning',
+            body: 'Brush for 2 minutes with a soft toothbrush and fluoride toothpaste (typically 1,350–1,500 ppm for adults). Cover outer, inner, and chewing surfaces along the gumline.'
+          },
+          {
+            title: 'Evening before brushing',
+            body: 'Clean between teeth once a day. Use floss for tight spaces and an appropriately sized interdental brush where it fits comfortably. A water flosser can help if flossing is difficult.'
+          },
+          {
+            title: 'Before bed',
+            body: 'Finish the day with another 2-minute brush using fluoride toothpaste. Spit out excess foam and skip rinsing immediately with water or mouthwash.'
+          }
+        ],
+        careNote: 'If you use a fluoride mouthwash, use it at a separate time of day, such as after lunch. Discuss checkup intervals with your dentist.',
+        careSources: 'References: NHS — How to keep your teeth clean · ADA — Toothbrushes, Flossing & Interdental Cleaners, Water Flossers',
+        form: {
+          state: 'Status',
+          material: 'Material',
+          materialPlaceholder: 'e.g., Light-cured composite',
+          date: 'Treatment or checkup date',
+          note: 'Note',
+          notePlaceholder: 'What to discuss at the next visit',
+          review: 'Flag for checkup',
+          cancel: 'Cancel',
+          save: 'Save'
+        },
+        messages: {
+          readError: 'Could not read saved records. Showing sample entries.',
+          savedWorkspace: id => `Tooth ${id} · saved to workspace.`,
+          savedBrowser: id => `Tooth ${id} · saved in this browser.`,
+          saveError: 'Storage is unavailable. Changes will stay active until this page is closed.',
+          clearedExamples: 'Sample entries cleared. Your own records are preserved.'
+        },
+        examples: {
+          18: { state: 'removed', date: '2023-10-12', note: 'Upper right wisdom tooth extracted.' },
+          16: { state: 'fill', material: 'Light-cured composite', date: '2025-02-18', note: 'Filling on chewing surface.' },
+          24: { state: 'fill', material: 'Glass ionomer cement', date: '2024-08-06', note: 'Filling near the gumline.' },
+          26: { state: 'crown', material: 'Zirconia', date: '2025-07-14', note: 'Permanent crown.' },
+          28: { state: 'removed', date: '2024-04-04', note: 'Upper left wisdom tooth extracted.' },
+          36: { state: 'fill', material: 'Composite', date: '2024-11-21', note: 'Ask about cold sensitivity.', review: true },
+          38: { state: 'unknown', note: 'Check position of lower left wisdom tooth at next visit.', review: true }
+        }
+      },
+      de: {
+        locale: 'de-DE',
+        pageTitle: 'Zahnkarte & Tagebuch',
+        brand: 'Persönliche Karte',
+        navLabel: 'Bereiche',
+        langLabel: 'Sprache',
+        nav: { chart: 'Schema', records: 'Einträge', care: 'Pflege' },
+        heroTitle: 'Meine Zähne',
+        heroSubtitle: 'Hier führe ich meine persönliche Zahnkarte: was bereits behandelt wurde, wann eine Füllung oder Krone eingesetzt wurde und was beim nächsten Termin geprüft werden soll.',
+        stats: { restored: 'Füllungen & Kronen', removed: 'Entfernt', review: 'Zur Kontrolle' },
+        chartTitle: 'Zahnschema',
+        chartSubtitle: 'Wähle einen Zahn aus, um den Eintrag zu bearbeiten. Rechts und links beziehen sich auf die Sicht der Patientin oder des Patienten.',
+        demoBadge: 'Beispieleinträge',
+        clearExamples: 'Beispiele entfernen',
+        sides: { right: 'Rechts', left: 'Links' },
+        arches: { upper: 'Oberkiefer', lower: 'Unterkiefer' },
+        legend: { fill: 'Füllung', crown: 'Krone', removed: 'Entfernt', review: 'Zur Kontrolle' },
+        fdiNote: 'Die erste Ziffer nennt den Quadranten, die zweite die Position von der Mitte: 1 ist der mittlere Schneidezahn, 8 der Weisheitszahn.',
+        recordsTitle: 'Zahneinträge',
+        visibleCount: (visible, total) => `${visible} von ${total} angezeigt. Klicke auf eine Zahnnummer, um den Eintrag zu bearbeiten.`,
+        filterLabel: 'Anzeigen',
+        filterOpts: { all: 'Alle Zähne', review: 'Zur Kontrolle', fill: 'Mit Füllung', crown: 'Mit Krone', removed: 'Entfernt' },
+        tableRegionLabel: 'Tabelle der Zahneinträge',
+        columns: { tooth: 'Zahn', state: 'Status', material: 'Material', date: 'Datum', note: 'Notiz' },
+        emptyFilter: 'Keine Einträge für diesen Filter.',
+        editToothAria: (id, name) => `Zahn ${id} bearbeiten, ${name}`,
+        toothLabel: id => `Zahn ${id}`,
+        toothDetail: (name, arch, side) => `${name} · ${arch} · ${side}`,
+        reviewTag: 'Zur Kontrolle',
+        positions: [
+          'Mittlerer Schneidezahn', 'Seitlicher Schneidezahn', 'Eckzahn', 'Erster Prämolar',
+          'Zweiter Prämolar', 'Erster Molar', 'Zweiter Molar', 'Weisheitszahn'
+        ],
+        states: {
+          unknown: 'Keine Angaben', normal: 'Unauffällig', fill: 'Füllung',
+          crown: 'Krone', removed: 'Entfernt', other: 'Sonstiges'
+        },
+        careTitle: 'Tägliche Pflege',
+        careCards: [
+          {
+            title: 'Morgens',
+            body: '2 Minuten lang mit einer weichen Zahnbürste und fluoridhaltiger Zahnpasta putzen (für Erwachsene meist 1350–1500 ppm). Außen-, Innen- und Kauflächen sowie den Zahnfleischrand gründlich reinigen.'
+          },
+          {
+            title: 'Abends vor dem Putzen',
+            body: 'Einmal täglich die Zahnzwischenräume reinigen. Für enge Stellen eignet sich Zahnseide, bei größeren Abständen eine passende Interdentalbürste. Eine Munddusche kann helfen, wenn Zahnseide schwerfällt.'
+          },
+          {
+            title: 'Vor dem Schlafengehen',
+            body: 'Zum Abschluss des Tages erneut 2 Minuten mit fluoridhaltiger Zahnpasta putzen. Überschüssigen Schaum ausspucken und nicht sofort mit Wasser oder Mundspülung nachspülen.'
+          }
+        ],
+        careNote: 'Wenn du eine fluoridhaltige Mundspülung nutzt, verwende sie zu einer anderen Tageszeit, etwa nach dem Mittagessen. Die passenden Kontrollintervalle klärst du am besten mit deiner Zahnarztpraxis.',
+        careSources: 'Quellen: NHS — Zahnpflege-Leitfaden · ADA — Zahnbürsten, Zahnseide & Interdentalbürsten, Mundduschen',
+        form: {
+          state: 'Status',
+          material: 'Material',
+          materialPlaceholder: 'z. B. Lichthärtendes Komposit',
+          date: 'Datum der Behandlung oder Kontrolle',
+          note: 'Notiz',
+          notePlaceholder: 'Was beim nächsten Termin geklärt werden soll',
+          review: 'Für Kontrolle vormerken',
+          cancel: 'Abbrechen',
+          save: 'Speichern'
+        },
+        messages: {
+          readError: 'Gespeicherte Einträge konnten nicht gelesen werden. Es werden Beispiele angezeigt.',
+          savedWorkspace: id => `Zahn ${id} · im Workspace gespeichert.`,
+          savedBrowser: id => `Zahn ${id} · in diesem Browser gespeichert.`,
+          saveError: 'Speicher nicht verfügbar. Änderungen bleiben bis zum Schließen der Seite erhalten.',
+          clearedExamples: 'Beispieleinträge entfernt. Deine eigenen Einträge bleiben erhalten.'
+        },
+        examples: {
+          18: { state: 'removed', date: '2023-10-12', note: 'Oberer rechter Weisheitszahn entfernt.' },
+          16: { state: 'fill', material: 'Lichthärtendes Komposit', date: '2025-02-18', note: 'Füllung auf der Kaufläche.' },
+          24: { state: 'fill', material: 'Glasionomerzement', date: '2024-08-06', note: 'Füllung am Zahnfleischrand.' },
+          26: { state: 'crown', material: 'Zirkonoxid', date: '2025-07-14', note: 'Dauerhafte Krone.' },
+          28: { state: 'removed', date: '2024-04-04', note: 'Oberer linker Weisheitszahn entfernt.' },
+          36: { state: 'fill', material: 'Komposit', date: '2024-11-21', note: 'Kälteempfindlichkeit ansprechen.', review: true },
+          38: { state: 'unknown', note: 'Lage des unteren linken Weisheitszahns bei der Kontrolle prüfen.', review: true }
+        }
+      },
+      fr: {
+        locale: 'fr-FR',
+        pageTitle: 'Carte dentaire & journal',
+        brand: 'Carte personnelle',
+        navLabel: 'Sections',
+        langLabel: 'Langue',
+        nav: { chart: 'Schéma', records: 'Suivi', care: 'Hygiène' },
+        heroTitle: 'Mes dents',
+        heroSubtitle: 'Ici, je tiens ma carte dentaire personnelle : les soins déjà réalisés, la date d’un plombage ou d’une couronne, et les points à vérifier au prochain rendez-vous.',
+        stats: { restored: 'Plombages & couronnes', removed: 'Extraites', review: 'À contrôler' },
+        chartTitle: 'Schéma dentaire',
+        chartSubtitle: 'Sélectionnez une dent pour modifier sa fiche. La droite et la gauche sont indiquées du point de vue du patient.',
+        demoBadge: 'Exemples',
+        clearExamples: 'Effacer les exemples',
+        sides: { right: 'Droite', left: 'Gauche' },
+        arches: { upper: 'Mâchoire supérieure', lower: 'Mâchoire inférieure' },
+        legend: { fill: 'Plombage', crown: 'Couronne', removed: 'Extraite', review: 'À contrôler' },
+        fdiNote: 'Le premier chiffre indique le quadrant, le second la position depuis le centre : 1 correspond à l’incisive centrale et 8 à la dent de sagesse.',
+        recordsTitle: 'Suivi des dents',
+        visibleCount: (visible, total) => `${visible} sur ${total} affichées. Cliquez sur un numéro de dent pour modifier sa fiche.`,
+        filterLabel: 'Afficher',
+        filterOpts: { all: 'Toutes les dents', review: 'À contrôler', fill: 'Avec plombage', crown: 'Avec couronne', removed: 'Extraites' },
+        tableRegionLabel: 'Tableau du suivi dentaire',
+        columns: { tooth: 'Dent', state: 'État', material: 'Matériau', date: 'Date', note: 'Note' },
+        emptyFilter: 'Aucune fiche ne correspond à ce filtre.',
+        editToothAria: (id, name) => `Modifier la dent ${id}, ${name}`,
+        toothLabel: id => `Dent ${id}`,
+        toothDetail: (name, arch, side) => `${name} · ${arch.toLowerCase()} · ${side.toLowerCase()}`,
+        reviewTag: 'À contrôler',
+        positions: [
+          'Incisive centrale', 'Incisive latérale', 'Canine', 'Première prémolaire',
+          'Deuxième prémolaire', 'Première molaire', 'Deuxième molaire', 'Dent de sagesse'
+        ],
+        states: {
+          unknown: 'Aucune donnée', normal: 'RAS', fill: 'Plombage',
+          crown: 'Couronne', removed: 'Extraite', other: 'Autre'
+        },
+        careTitle: 'Hygiène quotidienne',
+        careCards: [
+          {
+            title: 'Le matin',
+            body: 'Brosser pendant 2 minutes avec une brosse souple et un dentifrice fluoré (en général 1 350 à 1 500 ppm pour les adultes). Passer sur les faces externes, internes, masticatoires et le long des gencives.'
+          },
+          {
+            title: 'Le soir avant le brossage',
+            body: 'Nettoyer les espaces interdentaires une fois par jour. Utiliser du fil dentaire pour les espaces serrés et une brossette adaptée là où elle passe sans forcer. Un hydropulseur peut aider si le fil est difficile à manier.'
+          },
+          {
+            title: 'Avant de dormir',
+            body: 'Terminer la journée par un nouveau brossage de 2 minutes au dentifrice fluoré. Recracher l’excès de mousse sans rincer immédiatement à l’eau ni au bain de bouche.'
+          }
+        ],
+        careNote: 'Si vous utilisez un bain de bouche fluoré, faites-le à un autre moment de la journée, par exemple après le déjeuner. Définissez la fréquence des bilans avec votre dentiste.',
+        careSources: 'Références : NHS — Hygiène bucco-dentaire · ADA — Brosses à dents, fil dentaire & brossettes, hydropulseurs',
+        form: {
+          state: 'État',
+          material: 'Matériau',
+          materialPlaceholder: 'ex. Composite photopolymérisable',
+          date: 'Date du soin ou du contrôle',
+          note: 'Note',
+          notePlaceholder: 'Points à aborder au prochain rendez-vous',
+          review: 'Marquer à contrôler',
+          cancel: 'Annuler',
+          save: 'Enregistrer'
+        },
+        messages: {
+          readError: 'Impossible de lire les données enregistrées. Affichage des exemples par défaut.',
+          savedWorkspace: id => `Dent ${id} · enregistrée dans l’espace de travail.`,
+          savedBrowser: id => `Dent ${id} · enregistrée dans ce navigateur.`,
+          saveError: 'Stockage indisponible. Les modifications resteront actives jusqu’à la fermeture de la page.',
+          clearedExamples: 'Exemples effacés. Vos propres fiches sont conservées.'
+        },
+        examples: {
+          18: { state: 'removed', date: '2023-10-12', note: 'Dent de sagesse supérieure droite extraite.' },
+          16: { state: 'fill', material: 'Composite photopolymérisable', date: '2025-02-18', note: 'Plombage sur la face masticatoire.' },
+          24: { state: 'fill', material: 'Ciment verre ionomère', date: '2024-08-06', note: 'Plombage près du collet.' },
+          26: { state: 'crown', material: 'Zircone', date: '2025-07-14', note: 'Couronne définitive.' },
+          28: { state: 'removed', date: '2024-04-04', note: 'Dent de sagesse supérieure gauche extraite.' },
+          36: { state: 'fill', material: 'Composite', date: '2024-11-21', note: 'Demander au sujet de la sensibilité au froid.', review: true },
+          38: { state: 'unknown', note: 'Vérifier la position de la dent de sagesse inférieure gauche au bilan.', review: true }
+        }
+      },
+      ru: {
+        locale: 'ru-RU',
+        pageTitle: 'Мои зубы — личная карта',
+        brand: 'Личная карта',
+        navLabel: 'Разделы',
+        langLabel: 'Язык',
+        nav: { chart: 'Схема', records: 'Записи', care: 'Уход' },
+        heroTitle: 'Мои зубы',
+        heroSubtitle: 'Здесь я веду карту зубов. Отмечаю, что уже лечили, когда поставили пломбу или коронку и что обсудить на следующем приёме.',
+        stats: { restored: 'Пломбы и коронки', removed: 'Удалены', review: 'На осмотр' },
+        chartTitle: 'Карта зубов',
+        chartSubtitle: 'Выберите зуб, чтобы обновить запись. Правая и левая стороны указаны со стороны пациента.',
+        demoBadge: 'Вымышленные записи',
+        clearExamples: 'Убрать примеры',
+        sides: { right: 'Справа', left: 'Слева' },
+        arches: { upper: 'Верхняя челюсть', lower: 'Нижняя челюсть' },
+        legend: { fill: 'Пломба', crown: 'Коронка', removed: 'Удалён', review: 'На осмотр' },
+        fdiNote: 'Первая цифра — квадрант, вторая — позиция от центра. 1 — центральный резец, 8 — зуб мудрости.',
+        recordsTitle: 'Записи по зубам',
+        visibleCount: (visible, total) => `Показано ${visible} из ${total}. Нажмите номер зуба, чтобы изменить запись.`,
+        filterLabel: 'Показать',
+        filterOpts: { all: 'Все зубы', review: 'На осмотр', fill: 'С пломбой', crown: 'С коронкой', removed: 'Удалённые' },
+        tableRegionLabel: 'Таблица записей по зубам',
+        columns: { tooth: 'Зуб', state: 'Состояние', material: 'Материал', date: 'Дата записи', note: 'Заметка' },
+        emptyFilter: 'По этому фильтру записей нет.',
+        editToothAria: (id, name) => `Изменить зуб ${id}, ${name}`,
+        toothLabel: id => `Зуб ${id}`,
+        toothDetail: (name, arch, side) => `${name} · ${arch.toLowerCase()} · ${side.toLowerCase()}`,
+        reviewTag: 'На осмотр',
+        positions: [
+          'Центральный резец', 'Боковой резец', 'Клык', 'Первый премоляр',
+          'Второй премоляр', 'Первый моляр', 'Второй моляр', 'Зуб мудрости'
+        ],
+        states: {
+          unknown: 'Нет данных', normal: 'Без замечаний', fill: 'Пломба',
+          crown: 'Коронка', removed: 'Удалён', other: 'Другое'
+        },
+        careTitle: 'Ежедневный уход',
+        careCards: [
+          {
+            title: 'Утром',
+            body: 'Чистить зубы 2 минуты мягкой щёткой и пастой с фтором. Для взрослых обычно 1350–1500 ppm. Пройти наружные, внутренние и жевательные поверхности и линию дёсен.'
+          },
+          {
+            title: 'Вечером перед щёткой',
+            body: 'Раз в день очищать промежутки между зубами. Для тесных промежутков подойдёт нить, а где свободно проходит ёршик — ёршик подходящего размера. Ирригатор может помочь, если пользоваться нитью трудно.'
+          },
+          {
+            title: 'Перед сном',
+            body: 'Последняя чистка дня — ещё 2 минуты с фторсодержащей пастой. Остатки пасты выплюнуть. Сразу после чистки пропустить полоскание водой или ополаскивателем.'
+          }
+        ],
+        careNote: 'Если пользуетесь ополаскивателем с фтором, используйте его в другое время, например после обеда. Частоту осмотров обсудите со стоматологом.',
+        careSources: 'Источники: NHS — чистка зубов · ADA — выбор щётки, нить и ёршики, ирригатор',
+        form: {
+          state: 'Состояние',
+          material: 'Материал',
+          materialPlaceholder: 'Например, светоотверждаемый композит',
+          date: 'Дата лечения или осмотра',
+          note: 'Заметка',
+          notePlaceholder: 'Что уточнить на следующем приёме',
+          review: 'Отметить для осмотра',
+          cancel: 'Отмена',
+          save: 'Сохранить'
+        },
+        messages: {
+          readError: 'Не удалось прочитать сохранённые записи. Показаны примеры.',
+          savedWorkspace: id => `Зуб ${id} · запись сохранена в рабочем пространстве.`,
+          savedBrowser: id => `Зуб ${id} · запись сохранена в этом браузере.`,
+          saveError: 'Хранилище недоступно. Изменения действуют до закрытия страницы.',
+          clearedExamples: 'Вымышленные записи убраны. Ваши записи сохранены.'
+        },
+        examples: {
+          18: { state: 'removed', date: '2023-10-12', note: 'Удалена верхняя правая восьмёрка.' },
+          16: { state: 'fill', material: 'Светоотверждаемый композит', date: '2025-02-18', note: 'Пломба на жевательной поверхности.' },
+          24: { state: 'fill', material: 'Стеклоиономерный цемент', date: '2024-08-06', note: 'Пломба у края десны.' },
+          26: { state: 'crown', material: 'Диоксид циркония', date: '2025-07-14', note: 'Постоянная коронка.' },
+          28: { state: 'removed', date: '2024-04-04', note: 'Удалена верхняя левая восьмёрка.' },
+          36: { state: 'fill', material: 'Композит', date: '2024-11-21', note: 'Спросить про чувствительность к холодному.', review: true },
+          38: { state: 'unknown', note: 'Уточнить на осмотре положение нижней восьмёрки.', review: true }
+        }
+      }
+    };
+
+    const ARCHES = [
+      { key: 'upper', lower: false, quadrants: [[1, true], [2, false]] },
+      { key: 'lower', lower: true, quadrants: [[4, true], [3, false]] }
+    ];
+    const TOOTH_GROUPS = ARCHES.flatMap(arch => arch.quadrants.map(([number, right]) => ({
+      archKey: arch.key,
+      right,
+      teeth: Array.from({ length: 8 }, (_, index) => {
+        const position = right ? 8 - index : index + 1;
+        return { id: number * 10 + position, position };
+      })
+    })));
+    const ORDER = TOOTH_GROUPS.flatMap(group => group.teeth);
+    const SHAPES = {
+      incisor: ['M7 10Q7 6 13 6H23Q29 6 29 10L27 25Q26 32 18 32Q10 32 9 25Z', 'M10 12Q18 14 26 12'],
+      canine: ['M7 14Q7 11 11 9L18 5L25 9Q29 11 29 14L27 23Q24 32 18 33Q12 32 9 23Z', 'M18 10V25'],
+      premolar: ['M6 17Q5 9 12 7Q16 5 19 8Q23 5 28 9Q32 13 29 22L26 28Q23 33 18 31Q13 33 9 27Z', 'M12 16Q17 12 24 16M18 13V25'],
+      molar: ['M4 13Q5 6 12 6Q15 4 18 7Q22 4 28 7Q33 9 32 15Q35 20 31 25Q30 32 23 32Q19 35 15 31Q9 34 6 28Q1 25 4 19Z', 'M10 13Q15 12 18 17Q23 12 28 14M10 24L18 18L26 25M18 18V28']
+    };
+    const ARCH_POSITIONS = [
+      { x: 19, y: 58, angle: 7, labelX: 2, labelY: -33 },
+      { x: 56, y: 69, angle: 18, labelX: 12, labelY: -30 },
+      { x: 89, y: 88, angle: 33, labelX: 21, labelY: -24 },
+      { x: 115, y: 113, angle: 48, labelX: 28, labelY: -17 },
+      { x: 136, y: 143, angle: 57, labelX: 32, labelY: -10 },
+      { x: 150, y: 176, angle: 69, labelX: 34, labelY: -4 },
+      { x: 156, y: 214, angle: 81, labelX: 35, labelY: 0 },
+      { x: 158, y: 252, angle: 88, labelX: 35, labelY: 0 }
+    ];
+
+    const storage = {
+      records: 'airoppean.dental-journal.v1',
+      language: 'airoppean.dental-journal.lang.v1'
+    };
+    const SVG_NS = document.querySelector('svg').namespaceURI;
+    const BLANK_RECORD = { state: 'unknown', material: '', date: '', note: '', review: false };
+
+    const chart = document.querySelector('#dental-chart');
+    const diagram = document.querySelector('#dental-arches');
+    const table = document.querySelector('#tooth-records');
+    const filter = document.querySelector('#filter');
+    const editor = document.querySelector('#editor');
+    const form = document.querySelector('#tooth-form');
+    const saveMessage = document.querySelector('#save-message');
+    const langSwitch = document.querySelector('#lang-switch');
+
+    let currentLang = 'en';
+    let edits = {};
+    let original = {};
+    let canSave = false;
+    let editingId = null;
+    let editorSource = null;
+
+    function hasProjectDataBridge() {
+      return typeof window.projectData === 'object' && window.projectData !== null && typeof window.projectData.read === 'function';
+    }
+
+    function normalizeLang(value) {
+      if (typeof value !== 'string') return null;
+      const code = value.trim().slice(0, 2).toLowerCase();
+      return SUPPORTED_LANGS.includes(code) ? code : null;
+    }
+
+    function t() {
+      return I18N[currentLang] || I18N.en;
+    }
+
+    function getDateFormatter() {
+      return new Intl.DateTimeFormat(t().locale, {
+        year: 'numeric',
+        month: '2-digit',
+        day: '2-digit',
+        timeZone: 'UTC'
+      });
+    }
+
+    function toothName(position) {
+      return t().positions[position - 1];
+    }
+
+    function record(id) {
+      if (Object.hasOwn(edits, id)) return edits[id];
+      const sample = t().examples[id];
+      return { ...BLANK_RECORD, state: 'normal', ...(sample || {}) };
+    }
+
+    function element(tag, text, className) {
+      const node = document.createElement(tag);
+      if (text) node.textContent = text;
+      if (className) node.className = className;
+      return node;
+    }
+
+    function svgNode(tag, attrs) {
+      const node = document.createElementNS(SVG_NS, tag);
+      for (const [key, value] of Object.entries(attrs)) {
+        node.setAttribute(key, value);
+      }
+      return node;
+    }
+
+    function createToothSvg(position, state) {
+      const shapeKey = position <= 2 ? 'incisor' : position === 3 ? 'canine' : position <= 5 ? 'premolar' : 'molar';
+      const [outline, groove] = SHAPES[shapeKey];
+      const svg = svgNode('svg', { viewBox: '0 0 36 38', 'aria-hidden': 'true' });
+      svg.append(
+        svgNode('path', { class: 'enamel', d: outline }),
+        svgNode('path', { class: 'groove', d: groove })
+      );
+      if (state === 'fill') {
+        svg.append(svgNode('ellipse', { class: 'mark-fill', cx: '18', cy: '18', rx: '4.7', ry: '4' }));
+      } else if (state === 'crown') {
+        svg.append(svgNode('path', { class: 'mark-crown', d: 'M10 22Q18 19 26 22' }));
+      } else if (state === 'removed') {
+        svg.append(svgNode('path', { class: 'mark-removed', d: 'm11 12 14 14m0-14L11 26' }));
+      }
+      return svg;
+    }
+
+    function applyTheme(theme) {
+      if (theme === 'dark' || theme === 'light') {
+        document.documentElement.dataset.theme = theme;
+      }
+    }
+
+    function applyTranslations() {
+      const copy = t();
+      document.documentElement.lang = currentLang;
+      document.title = copy.pageTitle;
+      document.querySelector('#brand-label').textContent = copy.brand;
+      document.querySelector('#main-nav').setAttribute('aria-label', copy.navLabel);
+      document.querySelector('#lang-switch').setAttribute('aria-label', copy.langLabel);
+      document.querySelector('#nav-chart').textContent = copy.nav.chart;
+      document.querySelector('#nav-records').textContent = copy.nav.records;
+      document.querySelector('#nav-care').textContent = copy.nav.care;
+      document.querySelector('#hero-title').textContent = copy.heroTitle;
+      document.querySelector('#hero-subtitle').textContent = copy.heroSubtitle;
+      document.querySelector('#stat-restored').textContent = copy.stats.restored;
+      document.querySelector('#stat-removed').textContent = copy.stats.removed;
+      document.querySelector('#stat-review').textContent = copy.stats.review;
+      document.querySelector('#chart-title').textContent = copy.chartTitle;
+      document.querySelector('#chart-subtitle').textContent = copy.chartSubtitle;
+      document.querySelector('#demo-badge').textContent = copy.demoBadge;
+      document.querySelector('#clear-examples').textContent = copy.clearExamples;
+      document.querySelector('#side-right').textContent = copy.sides.right;
+      document.querySelector('#side-left').textContent = copy.sides.left;
+      document.querySelector('#legend-fill').textContent = copy.legend.fill;
+      document.querySelector('#legend-crown').textContent = copy.legend.crown;
+      document.querySelector('#legend-removed').textContent = copy.legend.removed;
+      document.querySelector('#legend-review').textContent = copy.legend.review;
+      document.querySelector('#fdi-note').textContent = copy.fdiNote;
+      document.querySelector('#records-title').textContent = copy.recordsTitle;
+      document.querySelector('#filter-label').textContent = copy.filterLabel;
+      document.querySelector('#opt-all').textContent = copy.filterOpts.all;
+      document.querySelector('#opt-review').textContent = copy.filterOpts.review;
+      document.querySelector('#opt-fill').textContent = copy.filterOpts.fill;
+      document.querySelector('#opt-crown').textContent = copy.filterOpts.crown;
+      document.querySelector('#opt-removed').textContent = copy.filterOpts.removed;
+      document.querySelector('#table-region').setAttribute('aria-label', copy.tableRegionLabel);
+      document.querySelector('#th-tooth').textContent = copy.columns.tooth;
+      document.querySelector('#th-state').textContent = copy.columns.state;
+      document.querySelector('#th-material').textContent = copy.columns.material;
+      document.querySelector('#th-date').textContent = copy.columns.date;
+      document.querySelector('#th-note').textContent = copy.columns.note;
+      document.querySelector('#care-title').textContent = copy.careTitle;
+      copy.careCards.forEach((card, index) => {
+        document.querySelector(`#care-${index + 1}-title`).textContent = card.title;
+        document.querySelector(`#care-${index + 1}-body`).textContent = card.body;
+      });
+      document.querySelector('#care-note').textContent = copy.careNote;
+      document.querySelector('#care-sources').textContent = copy.careSources;
+      document.querySelector('#field-state-label').textContent = copy.form.state;
+      document.querySelector('#state-opt-unknown').textContent = copy.states.unknown;
+      document.querySelector('#state-opt-normal').textContent = copy.states.normal;
+      document.querySelector('#state-opt-fill').textContent = copy.states.fill;
+      document.querySelector('#state-opt-crown').textContent = copy.states.crown;
+      document.querySelector('#state-opt-removed').textContent = copy.states.removed;
+      document.querySelector('#state-opt-other').textContent = copy.states.other;
+      document.querySelector('#field-material-label').textContent = copy.form.material;
+      document.querySelector('#field-material').placeholder = copy.form.materialPlaceholder;
+      document.querySelector('#field-date-label').textContent = copy.form.date;
+      document.querySelector('#field-note-label').textContent = copy.form.note;
+      document.querySelector('#field-note').placeholder = copy.form.notePlaceholder;
+      document.querySelector('#field-review-label').textContent = copy.form.review;
+      document.querySelector('#cancel-edit').textContent = copy.form.cancel;
+      document.querySelector('#save-edit').textContent = copy.form.save;
+
+      for (const btn of langSwitch.querySelectorAll('button[data-lang]')) {
+        btn.setAttribute('aria-pressed', String(btn.dataset.lang === currentLang));
+      }
+      if (editor.open && editingId !== null) {
+        updateEditorHeader(editingId);
+      }
+    }
+
+    function setLanguage(lang, persist) {
+      const normalized = normalizeLang(lang);
+      if (!normalized) return;
+      currentLang = normalized;
+      if (persist) {
+        try {
+          localStorage.setItem(storage.language, currentLang);
+        } catch {
+          // Ignore storage restrictions inside sandboxed frames.
+        }
+      }
+      applyTranslations();
+      render();
+    }
+
+    function renderChart() {
+      const copy = t();
+      diagram.replaceChildren();
+      for (const arch of ARCHES) {
+        const panel = element('div', '', arch.lower ? 'arch lower' : 'arch');
+        panel.append(element('h3', copy.arches[arch.key]));
+        for (const group of TOOTH_GROUPS.filter(item => item.archKey === arch.key)) {
+          for (const tooth of group.teeth) {
+            const data = record(tooth.id);
+            const position = ARCH_POSITIONS[tooth.position - 1];
+            const side = group.right ? -1 : 1;
+            const vertical = arch.lower ? -1 : 1;
+            const name = toothName(tooth.position);
+            const stateLabel = copy.states[data.state] || copy.states.unknown;
+            const button = element('button', '', `tooth ${data.state}${data.review ? ' review' : ''}`);
+            const description = `${tooth.id} · ${name} · ${stateLabel}${data.review ? ` · ${copy.reviewTag}` : ''}`;
+            button.type = 'button';
+            button.dataset.tooth = String(tooth.id);
+            button.style.setProperty('--x', `${(220 + side * position.x) / 4.4}%`);
+            button.style.setProperty('--y', `${(arch.lower ? 560 - position.y : position.y) / 5.6}%`);
+            button.style.setProperty('--angle', `${(arch.lower ? 180 : 0) + vertical * side * position.angle}deg`);
+            button.style.setProperty('--label-x', `${side * position.labelX / 4.4}cqw`);
+            button.style.setProperty('--label-y', `${vertical * position.labelY / 4.4}cqw`);
+            button.setAttribute('aria-label', description);
+            button.title = description;
+            button.append(createToothSvg(tooth.position, data.state), element('span', String(tooth.id)));
+            panel.append(button);
+          }
+        }
+        diagram.append(panel);
+      }
+    }
+
+    function renderTable() {
+      const copy = t();
+      const dateFormat = getDateFormatter();
+      const mode = filter.value;
+      const visible = ORDER.filter(({ id }) => mode === 'all' || (mode === 'review' ? record(id).review : record(id).state === mode));
+      document.querySelector('#visible-count').textContent = copy.visibleCount(visible.length, ORDER.length);
+      table.replaceChildren();
+      if (!visible.length) {
+        const emptyRow = element('tr');
+        const cell = element('td', copy.emptyFilter);
+        cell.colSpan = 5;
+        emptyRow.append(cell);
+        table.append(emptyRow);
+        return;
+      }
+      for (const tooth of visible) {
+        const data = record(tooth.id);
+        const name = toothName(tooth.position);
+        const stateLabel = copy.states[data.state] || copy.states.unknown;
+        const row = element('tr');
+        const toothCell = element('td');
+        const button = element('button', String(tooth.id), 'row-button');
+        button.type = 'button';
+        button.dataset.tooth = String(tooth.id);
+        button.setAttribute('aria-label', copy.editToothAria(tooth.id, name));
+        toothCell.append(button);
+        const stateCell = element('td');
+        stateCell.append(element('span', stateLabel, `tag ${data.state}`));
+        if (data.review) {
+          stateCell.append(element('br'), element('span', copy.reviewTag, 'tag review'));
+        }
+        const date = data.date ? new Date(`${data.date}T00:00:00Z`) : null;
+        row.append(
+          toothCell,
+          stateCell,
+          element('td', data.material || '—'),
+          element('td', date && Number.isFinite(date.valueOf()) ? dateFormat.format(date) : '—'),
+          element('td', data.note || '—')
+        );
+        table.append(row);
+      }
+    }
+
+    function render() {
+      renderChart();
+      renderTable();
+      const records = ORDER.map(({ id }) => record(id));
+      document.querySelector('#restored-count').textContent = String(records.filter(item => ['fill', 'crown'].includes(item.state)).length);
+      document.querySelector('#removed-count').textContent = String(records.filter(item => item.state === 'removed').length);
+      document.querySelector('#review-count').textContent = String(records.filter(item => item.review).length);
+      document.querySelector('#demo-actions').hidden = ORDER.every(({ id }) => Object.hasOwn(edits, id));
+    }
+
+    function updateEditorHeader(id) {
+      const copy = t();
+      const group = TOOTH_GROUPS.find(item => item.teeth.some(tooth => tooth.id === id));
+      if (!group) return;
+      const tooth = group.teeth.find(item => item.id === id);
+      const archLabel = copy.arches[group.archKey];
+      const sideLabel = group.right ? copy.sides.right : copy.sides.left;
+      document.querySelector('#editor-title').textContent = copy.toothLabel(id);
+      document.querySelector('#editor-detail').textContent = copy.toothDetail(toothName(tooth.position), archLabel, sideLabel);
+    }
+
+    function openEditor(event) {
+      if (!canSave) return;
+      const button = event.target.closest('button[data-tooth]');
+      if (!button) return;
+      editingId = Number(button.dataset.tooth);
+      editorSource = event.currentTarget;
+      const data = record(editingId);
+      updateEditorHeader(editingId);
+      for (const name of ['state', 'material', 'date', 'note']) {
+        form.elements[name].value = data[name] || '';
+      }
+      form.elements.review.checked = Boolean(data.review);
+      editor.showModal();
+    }
+
+    function extractEdits(payload) {
+      if (!payload || typeof payload !== 'object' || Array.isArray(payload)) return null;
+      const source = payload.edits && typeof payload.edits === 'object' && !Array.isArray(payload.edits)
+        ? payload.edits
+        : payload;
+      const validStates = new Set(Object.keys(I18N.en.states));
+      const clean = { ...source };
+      for (const { id } of ORDER) {
+        const key = String(id);
+        const item = source[key] ?? source[id];
+        if (!item || typeof item !== 'object' || Array.isArray(item)) continue;
+        clean[id] = {
+          ...item,
+          state: validStates.has(item.state) ? item.state : 'unknown',
+          material: typeof item.material === 'string' ? item.material.slice(0, 80) : '',
+          date: typeof item.date === 'string' ? item.date : '',
+          note: typeof item.note === 'string' ? item.note.slice(0, 500) : '',
+          review: Boolean(item.review)
+        };
+      }
+      return clean;
+    }
+
+    async function loadData() {
+      try {
+        const saved = hasProjectDataBridge()
+          ? await window.projectData.read()
+          : JSON.parse(localStorage.getItem(storage.records) ?? 'null');
+        if (!hasProjectDataBridge()) {
+          const savedLang = normalizeLang(localStorage.getItem(storage.language));
+          if (savedLang) currentLang = savedLang;
+        }
+        if (saved !== null) {
+          const parsed = extractEdits(saved);
+          if (!parsed || (saved.schemaVersion != null && saved.schemaVersion !== 1) ||
+              ('edits' in saved && (!saved.edits || typeof saved.edits !== 'object' || Array.isArray(saved.edits)))) {
+            throw new Error('Unsupported chart');
+          }
+          if ('edits' in saved) original = saved;
+          edits = parsed;
+        }
+        canSave = true;
+      } catch {
+        saveMessage.textContent = t().messages.readError;
+      }
+      applyTranslations();
+      render();
+    }
+
+    async function persistData(messageKind, toothId) {
+      const copy = t();
+      if (!canSave) return;
+      const payload = { ...original, schemaVersion: 1, edits };
+      try {
+        if (hasProjectDataBridge() && typeof window.projectData.save === 'function') {
+          await window.projectData.save(payload);
+          saveMessage.textContent = messageKind === 'cleared'
+            ? copy.messages.clearedExamples
+            : copy.messages.savedWorkspace(toothId);
+        } else {
+          localStorage.setItem(storage.records, JSON.stringify(payload));
+          saveMessage.textContent = messageKind === 'cleared'
+            ? copy.messages.clearedExamples
+            : copy.messages.savedBrowser(toothId);
+        }
+      } catch {
+        saveMessage.textContent = copy.messages.saveError;
+      }
+    }
+
+    window.addEventListener('message', event => {
+      if (event.source !== window.parent) return;
+      const msg = event.data;
+      if (!msg || msg.channel !== 'airoppean-host-theme') return;
+      if (msg.theme === 'light' || msg.theme === 'dark') {
+        applyTheme(msg.theme);
+      }
+      const nextLang = normalizeLang(msg.lang);
+      if (nextLang && nextLang !== currentLang) {
+        setLanguage(nextLang, false);
+      }
+    });
+
+    langSwitch.addEventListener('click', event => {
+      const button = event.target.closest('button[data-lang]');
+      if (!button) return;
+      setLanguage(button.dataset.lang, !hasProjectDataBridge());
+    });
+
+    chart.addEventListener('click', openEditor);
+    table.addEventListener('click', openEditor);
+    filter.addEventListener('change', renderTable);
+    document.querySelector('#cancel-edit').addEventListener('click', () => editor.close());
+    document.querySelector('#clear-examples').addEventListener('click', () => {
+      if (!canSave) return;
+      for (const { id } of ORDER) {
+        if (!Object.hasOwn(edits, id)) edits[id] = { ...BLANK_RECORD };
+      }
+      render();
+      chart.querySelector('button')?.focus({ preventScroll: true });
+      persistData('cleared', null);
+    });
+    document.querySelector('#save-edit').addEventListener('click', () => {
+      if (!form.reportValidity() || !canSave) return;
+      const fields = new FormData(form);
+      edits[editingId] = {
+        ...edits[editingId],
+        state: String(fields.get('state') || 'unknown'),
+        material: String(fields.get('material') || '').trim(),
+        date: String(fields.get('date') || ''),
+        note: String(fields.get('note') || '').trim(),
+        review: fields.has('review')
+      };
+      const savedId = editingId;
+      editor.close();
+      render();
+      (editorSource?.querySelector(`[data-tooth="${savedId}"]`) || filter).focus({ preventScroll: true });
+      persistData('tooth', savedId);
+    });
+
+    applyTranslations();
+    render();
+    loadData();
+  </script>
+</body>
+</html>

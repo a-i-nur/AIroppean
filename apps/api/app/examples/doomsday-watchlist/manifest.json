@@ -1,0 +1,8 @@
+{
+  "schemaVersion": 1,
+  "id": "doomsday-watchlist",
+  "name": "Doomsday Watchlist",
+  "icon": "film",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}
