@@ -19,9 +19,9 @@ from app.validator import (
 
 def create_mcp_server() -> FastMCP:
     mcp = FastMCP(
-        name="AIroppean Public MCP",
+        name="airoppean Public MCP",
         instructions=(
-            "Public read-only MCP server for AIroppean workspace rules, published catalog examples, "
+            "Public read-only MCP server for airoppean workspace rules, published catalog examples, "
             "and single-file HTML app validation."
         ),
         stateless_http=True,
@@ -33,7 +33,7 @@ def create_mcp_server() -> FastMCP:
     @mcp.tool(
         name="get_workspace_rules",
         description=(
-            "Return the canonical AIroppean workspace AGENTS.md instructions, workspace format rules, "
+            "Return the canonical airoppean workspace AGENTS.md instructions, workspace format rules, "
             "size limits, and supported data schemas."
         ),
     )
@@ -56,7 +56,7 @@ def create_mcp_server() -> FastMCP:
 
     @mcp.tool(
         name="list_examples",
-        description="List published showcase examples from the AIroppean catalog with metadata and current versions.",
+        description="List published showcase examples from the airoppean catalog with metadata and current versions.",
     )
     def list_examples(category: str | None = None) -> dict[str, Any]:
         if category is not None and (not SLUG_PATTERN.fullmatch(category) or len(category) > 64):
@@ -88,7 +88,7 @@ def create_mcp_server() -> FastMCP:
         name="validate_app",
         description=(
             "Validate a manifest.json, self-contained index.html, and optional data JSON against "
-            "AIroppean size limits, schemaVersion, viewport, offline isolation, and dataSchema rules."
+            "airoppean size limits, schemaVersion, viewport, offline isolation, and dataSchema rules."
         ),
     )
     def validate_app(

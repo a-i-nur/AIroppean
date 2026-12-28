@@ -1,4 +1,4 @@
-# AIroppean Workspace Instructions (`AGENTS.md`)
+# airoppean Workspace Instructions (`AGENTS.md`)
 
 Place this file at the root of your local workspace folder (one root `AGENTS.md` governs the whole workspace; do not duplicate it into individual app folders).
 
@@ -49,7 +49,7 @@ Maximum size: `64 KiB`.
 Maximum size: `4 MiB`.
 
 - Inline all CSS, JavaScript, and icons (inline SVG).
-- **No external network dependencies:** no CDNs, remote fonts, remote images, external scripts, or `fetch()` calls. The isolated AIroppean runner enforces `default-src 'none'; connect-src 'none'`.
+- **No external network dependencies:** no CDNs, remote fonts, remote images, external scripts, or `fetch()` calls. The isolated airoppean runner enforces `default-src 'none'; connect-src 'none'`.
 - **Sandbox-safe controls:** use `<button type="button">` with click / Enter-key listeners and inline confirmation instead of native `<form>` submissions or `window.confirm()`, because `<iframe sandbox="allow-scripts">` intentionally blocks native form submission and modal dialogs.
 - **No XSS:** always render user-provided text with `textContent` or `document.createTextNode`, never `innerHTML`.
 - Never include credentials, secrets, or private personal data in template code.
@@ -68,7 +68,7 @@ Apps built on a computer should feel great on both desktop and mobile (including
 
 Maximum data file size: `1 MiB` (`data/<app-id>.json`).
 
-- **Inside AIroppean Workspace (`window.projectData` is defined):**
+- **Inside airoppean Workspace (`window.projectData` is defined):**
   - When `dataSchema` is `"json-v1"`:
     - `await window.projectData.read()` returns the parsed JSON value from `data/<app-id>.json`, or `null` if no file exists yet.
     - `await window.projectData.save(data)` validates and saves the JSON value to `data/<app-id>.json`.

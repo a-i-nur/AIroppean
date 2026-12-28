@@ -88,7 +88,7 @@ test("browser showcase loads catalog metadata from /api/examples and falls back 
   await page.waitForFunction(() => document.querySelector("#workspace")?.dataset.catalogSource === "api");
   for (const slug of slugs) {
     const button = page.locator(`[data-catalog-app="${slug}"]`);
-    assert.equal(await button.getAttribute("data-catalog-version"), "1.0.0");
+    assert.equal(await button.getAttribute("data-catalog-version"), "1.0.1");
     assert.equal(await button.locator("svg.app-ico").count(), 1);
   }
 

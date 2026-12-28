@@ -1,4 +1,24 @@
+function setupDeviceGuide() {
+  const devices = document.querySelectorAll('.install-picker input[name="device"]');
+  const ios = /iPhone|iPad|iPod/.test(navigator.userAgent) ||
+    (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+  const preferred = ios ? "ios" : /Android/.test(navigator.userAgent) ? "android" : "desktop";
+
+  function showGuide() {
+    for (const device of devices) {
+      document.getElementById(device.getAttribute("aria-controls")).hidden = !device.checked;
+    }
+  }
+
+  for (const device of devices) {
+    device.checked = device.value === preferred;
+    device.addEventListener("change", showGuide);
+  }
+  showGuide();
+}
+
 export function setupInstall(t) {
+  setupDeviceGuide();
   const button = document.querySelector("#native-install");
   let offer;
   let installed = matchMedia("(display-mode: standalone)").matches || navigator.standalone;
@@ -6,7 +26,9 @@ export function setupInstall(t) {
 
   function render() {
     button.hidden = installed || !offer;
-    document.querySelector("#offline").textContent = t(status);
+    const offline = document.querySelector("#offline");
+    offline.textContent = t(status);
+    offline.toggleAttribute("data-ready", status === "ready");
     document.querySelector("#installed").hidden = !installed;
   }
 

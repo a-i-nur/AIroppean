@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Feynman — How an LLM Writes</title>
+<title>Feynman – How an LLM Writes</title>
 <style>
 :root {
   color-scheme: dark;
@@ -339,7 +339,7 @@ const storageKey = 'airoppean.feynman.llm.v1';
 
 const I18N = {
   en: {
-    title: 'Feynman — How an LLM Writes',
+    title: 'Feynman – How an LLM Writes',
     navAria: 'Sections',
     navStudy: 'Lesson',
     navReview: 'Review',
@@ -395,11 +395,11 @@ const I18N = {
     nextDateNote: (dateStr) => 'Next check-in · ' + dateStr,
     sourcesSummary: 'Sources and lesson scope',
     sources: [
-      'Feynman Technique — University of York study guide, The Feynman Technique.',
-      'Retrieval practice — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
-      'Spacing intervals — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
-      'Forgetting curve — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
-      'Transformer architecture — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token selection — Hugging Face, Generation Strategies.'
+      'Feynman Technique – University of York study guide, The Feynman Technique.',
+      'Retrieval practice – Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Spacing intervals – Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Forgetting curve – Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Transformer architecture – Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token selection – Hugging Face, Generation Strategies.'
     ],
     sourcesScope: 'This lesson walks through text generation in a typical autoregressive decoder-only Transformer. Training updates the model’s weights; here the weights are already trained and used for inference. Tokens and numbers in the examples are illustrative.',
     footerBrand: 'Feynman · Study notebook',
@@ -473,7 +473,7 @@ const I18N = {
     ],
     examples: [
       { title: 'Text → tokens', short: 'Tokenization', input: 'We start with the phrase “On the table lies a”. A tokenizer splits it into pieces and assigns each piece an ID from its vocabulary.', body: 'Think of a parts bin where every type of piece has a part number. A token can be a whole word, part of a word, a space attached to a word, or punctuation. Different tokenizers split text and number tokens differently.', math: ['Text → [12, 47, 19, 84, 31, 9]', 'Each number is an ID in the tokenizer’s vocabulary. Neighboring IDs can represent completely unrelated pieces of text.'], q: 'Why can five words turn into more than five tokens?', a: 'The tokenizer splits text according to its vocabulary. A single word can break into multiple pieces, and spaces or punctuation may attach to tokens or appear as separate tokens.' },
-      { title: 'Tokens → vectors', short: 'Vectors & position', input: 'Each token ID indexes a row in an embedding table. From it, the model pulls a vector — a list of numbers it can compute with.', body: 'It is like a spec card with hundreds of numeric traits learned from data. The model also needs word order: positional mechanisms help it tell “the cat chased the dog” apart from “the dog chased the cat”.', math: ['xᵢ = E[idᵢ]', 'E is a learned lookup table. Row idᵢ gives the initial vector xᵢ. Position can be encoded separately — for instance, RoPE applies position when transforming Q and K inside attention.'], q: 'What is lost if a model receives tokens with no information about their order?', a: 'It cannot distinguish different arrangements of the same tokens. Position lets the model tell who did what to whom and which words belong together.' },
+      { title: 'Tokens → vectors', short: 'Vectors & position', input: 'Each token ID indexes a row in an embedding table. From it, the model pulls a vector – a list of numbers it can compute with.', body: 'It is like a spec card with hundreds of numeric traits learned from data. The model also needs word order: positional mechanisms help it tell “the cat chased the dog” apart from “the dog chased the cat”.', math: ['xᵢ = E[idᵢ]', 'E is a learned lookup table. Row idᵢ gives the initial vector xᵢ. Position can be encoded separately – for instance, RoPE applies position when transforming Q and K inside attention.'], q: 'What is lost if a model receives tokens with no information about their order?', a: 'It cannot distinguish different arrangements of the same tokens. Position lets the model tell who did what to whom and which words belong together.' },
       { title: 'Transformer layers', short: 'Transformer', input: 'A Transformer refines those vectors across many layers. Attention gathers context from earlier tokens, and a small neural network (MLP) transforms each resulting vector.', body: 'Like an editor who glances back at earlier words and then updates the note on the current one. The vector at the end of the phrase accumulates clues about the table and what is lying on it.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'A schematic pre-norm block. Norm stabilizes scale, the residual addition preserves a direct path for earlier features, and the MLP runs independently at each position.'], q: 'If the MLP processes each token independently, where does a vector learn about other tokens?', a: 'In attention. Attention mixes information across positions; the MLP then transforms each already-updated vector individually.' },
       { title: 'Attention: Q, K, and V', short: 'Q, K, and V', input: 'Query (Q) is what the current position is looking for. Key (K) is what another token advertises to be found by. Value (V) is the information that token delivers.', body: 'Like searching a library: your query matches against catalog cards, yet what you take away is the content inside the books. A causal mask restricts each position to itself and earlier tokens. Different attention heads can track different relationships.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X is the matrix of input vectors and W are learned projections. QKᵀ compares every query with every key; √dₖ scales by key size. Mask M sets future positions to −∞. Softmax turns scores into weights that blend the values V.'], q: 'Why does a strong match between Q and K not by itself tell you what information a token receives?', a: 'The Q–K match only sets the weight. The actual information blended into the output vector with that weight lives in V.' },
       { title: 'Logits: scoring candidates', short: 'Logits', input: 'After the final layer, an output projection turns the last position’s vector into one score for every token in the vocabulary. Those raw scores are logits.', body: 'Think of candidate points before converting them to shares. A higher logit means a stronger continuation in this context. Logits can be negative, and they do not have to sum to one.', math: ['z = hₜ Wₒ', 'hₜ is the final vector at the last position. Wₒ has one column per vocabulary token, so z holds one raw score per token. Bias omitted.'], q: 'If the logit for “ book” is 2.4, can we call that a probability?', a: 'No. It is a raw score. Turning it into a probability requires the logits of the other candidates and a normalization step such as softmax.' },
@@ -483,7 +483,7 @@ const I18N = {
     ]
   },
   de: {
-    title: 'Feynman — Wie ein LLM schreibt',
+    title: 'Feynman – Wie ein LLM schreibt',
     navAria: 'Abschnitte',
     navStudy: 'Lektion',
     navReview: 'Wiederholung',
@@ -539,11 +539,11 @@ const I18N = {
     nextDateNote: (dateStr) => 'Nächster Termin · ' + dateStr,
     sourcesSummary: 'Quellen und Rahmen der Lektion',
     sources: [
-      'Feynman-Methode — Studienleitfaden der University of York, The Feynman Technique.',
-      'Aktives Abrufen — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
-      'Zeitabstände — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
-      'Vergessenskurve — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
-      'Transformer-Architektur — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token-Auswahl — Hugging Face, Generation Strategies.'
+      'Feynman-Methode – Studienleitfaden der University of York, The Feynman Technique.',
+      'Aktives Abrufen – Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Zeitabstände – Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Vergessenskurve – Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Transformer-Architektur – Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Token-Auswahl – Hugging Face, Generation Strategies.'
     ],
     sourcesScope: 'Diese Lektion erklärt die Textgenerierung eines typischen autoregressiven Decoder-Transformers. Beim Training ändern sich die Gewichte; hier sind sie bereits trainiert und werden zur Generierung genutzt. Tokens und Zahlen in den Beispielen sind didaktisch gewählt.',
     footerBrand: 'Feynman · Lernnotizbuch',
@@ -617,7 +617,7 @@ const I18N = {
     ],
     examples: [
       { title: 'Text → Tokens', short: 'Tokenisierung', input: 'Am Anfang steht der Satz „Auf dem Tisch liegt ein“. Der Tokenizer zerlegt ihn in Stücke und gibt jedem eine Nummer aus dem Vokabular.', body: 'Wie ein Teilelager, in dem jede Teileart eine Artikelnummer hat. Ein Token kann ein ganzes Wort, ein Wortteil, ein Leerzeichen samt Wort oder ein Satzzeichen sein. Verschiedene Tokenizer teilen und nummerieren unterschiedlich.', math: ['Text → [12, 47, 19, 84, 31, 9]', 'Jede Zahl ist eine ID im Vokabular des Tokenizers. Benachbarte Nummern können für völlig unterschiedliche Fragmente stehen.'], q: 'Warum können fünf Wörter mehr als fünf Tokens ergeben?', a: 'Der Tokenizer zerlegt Text nach seinem Vokabular. Ein Wort kann in mehrere Teile zerfallen, und Leerzeichen oder Satzzeichen gehören zu Tokens oder stehen einzeln.' },
-      { title: 'Tokens → Vektoren', short: 'Vektoren & Position', input: 'Die Token-ID verweist auf eine Zeile der Embedding-Tabelle. Daraus holt das Modell einen Vektor, also eine Zahlenliste für Berechnungen.', body: 'Ähnlich einer Steckbriefkarte mit vielen gelernten Merkmalen. Außerdem braucht das Modell die Reihenfolge: Positionsmechanismen unterscheiden „die Katze jagte den Hund“ von „der Hund jagte die Katze“.', math: ['xᵢ = E[idᵢ]', 'E ist eine trainierte Tabelle. Zeile idᵢ liefert den Startvektor xᵢ. Die Position wird separat codiert — RoPE berücksichtigt sie etwa beim Umformen von Q und K in der Attention.'], q: 'Was geht verloren, wenn ein Modell Tokens ohne Information über ihre Reihenfolge erhält?', a: 'Der Unterschied zwischen verschiedenen Anordnungen derselben Tokens. Erst die Position zeigt, wer wen jagt und welche Wörter zusammengehören.' },
+      { title: 'Tokens → Vektoren', short: 'Vektoren & Position', input: 'Die Token-ID verweist auf eine Zeile der Embedding-Tabelle. Daraus holt das Modell einen Vektor, also eine Zahlenliste für Berechnungen.', body: 'Ähnlich einer Steckbriefkarte mit vielen gelernten Merkmalen. Außerdem braucht das Modell die Reihenfolge: Positionsmechanismen unterscheiden „die Katze jagte den Hund“ von „der Hund jagte die Katze“.', math: ['xᵢ = E[idᵢ]', 'E ist eine trainierte Tabelle. Zeile idᵢ liefert den Startvektor xᵢ. Die Position wird separat codiert – RoPE berücksichtigt sie etwa beim Umformen von Q und K in der Attention.'], q: 'Was geht verloren, wenn ein Modell Tokens ohne Information über ihre Reihenfolge erhält?', a: 'Der Unterschied zwischen verschiedenen Anordnungen derselben Tokens. Erst die Position zeigt, wer wen jagt und welche Wörter zusammengehören.' },
       { title: 'Transformer-Schichten', short: 'Transformer', input: 'Ein Transformer verfeinert die Vektoren über viele Schichten. Attention sammelt Hinweise aus dem Kontext, und ein kleines neuronales Netz (MLP) verarbeitet jeden Vektor weiter.', body: 'Wie ein Redakteur, der erst auf frühere Wörter zurückblickt und dann seine Notiz zum aktuellen Wort überarbeitet. Der Vektor am Satzende bündelt Hinweise auf den Tisch und das Liegen.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'Schematisch ein Pre-Norm-Block. Norm stabilisiert die Größenordnung, die Addition erhält einen direkten Pfad für bisherige Merkmale, und das MLP arbeitet getrennt je Position.'], q: 'Wenn das MLP jedes Token für sich bearbeitet, woher erfährt ein Vektor etwas über andere Tokens?', a: 'Aus der Attention. Sie mischt Informationen zwischen Positionen; das MLP verarbeitet danach den aktualisierten Vektor an jeder einzelnen Position.' },
       { title: 'Attention: Q, K und V', short: 'Q, K und V', input: 'Query (Q) sagt, wonach die aktuelle Position sucht. Key (K) zeigt, woran ein anderes Token gefunden wird. Value (V) trägt die Information, die dieses Token weitergibt.', body: 'Wie in einer Bibliothek: Die Anfrage wird mit Katalogkarten verglichen, mitgenommen wird aber der Inhalt der Bücher. Eine kausale Maske erlaubt nur den Blick auf sich selbst und frühere Tokens. Mehrere Attention-Köpfe erfassen unterschiedliche Bezüge.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X ist die Matrix der Eingabevektoren, W sind gelernte Projektionen. QKᵀ vergleicht jede Anfrage mit jedem Schlüssel, √dₖ skaliert nach Schlüsselgröße. Maske M setzt künftige Positionen auf −∞. Softmax liefert Gewichte, mit denen V gemischt wird.'], q: 'Warum sagt eine hohe Übereinstimmung von Q und K allein noch nicht, welche Information ankommt?', a: 'Die Übereinstimmung bestimmt nur das Gewicht. Die eigentliche Information, die mit diesem Gewicht einfließt, steckt in V.' },
       { title: 'Logits: Kandidaten bewerten', short: 'Logits', input: 'Nach der letzten Schicht erzeugt die Ausgabeprojektion aus dem letzten Vektor einen Wert für jedes Token im Vokabular. Diese Rohwerte heißen Logits.', body: 'Wie Punktzahlen von Kandidaten vor der Prozentrechnung. Je höher der Logit, desto plausibler die Fortsetzung in diesem Kontext. Logits können negativ sein und müssen nicht 1 ergeben.', math: ['z = hₜ Wₒ', 'hₜ ist der finale Vektor der letzten Position. Wₒ hat eine Spalte pro Vokabular-Token, sodass z einen Rohwert je Token enthält. Bias weggelassen.'], q: 'Wenn der Logit für „ Buch“ 2,4 beträgt, ist das schon eine Wahrscheinlichkeit?', a: 'Nein, das ist ein Rohwert. Für eine Wahrscheinlichkeit braucht man auch die Logits der anderen Kandidaten und eine Normierung wie Softmax.' },
@@ -627,7 +627,7 @@ const I18N = {
     ]
   },
   fr: {
-    title: 'Feynman — Comment écrit un LLM',
+    title: 'Feynman – Comment écrit un LLM',
     navAria: 'Sections',
     navStudy: 'Leçon',
     navReview: 'Révision',
@@ -683,11 +683,11 @@ const I18N = {
     nextDateNote: (dateStr) => 'Prochaine séance · ' + dateStr,
     sourcesSummary: 'Sources et cadre de la leçon',
     sources: [
-      'Méthode Feynman — guide d’étude de l’University of York, The Feynman Technique.',
-      'Pratique du rappel — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
-      'Effet d’espacement — Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
-      'Courbe de l’oubli — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
-      'Architecture Transformer — Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Choix du token — Hugging Face, Generation Strategies.'
+      'Méthode Feynman – guide d’étude de l’University of York, The Feynman Technique.',
+      'Pratique du rappel – Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Effet d’espacement – Cepeda et al., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Courbe de l’oubli – Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Architecture Transformer – Vaswani et al., Attention Is All You Need, 2017, arXiv:1706.03762. Choix du token – Hugging Face, Generation Strategies.'
     ],
     sourcesScope: 'Cette leçon détaille la génération de texte par un modèle autorégressif typique à décodeur Transformer. L’entraînement modifie les poids ; ici les poids sont déjà entraînés et servent à l’inférence. Les tokens et chiffres des exemples sont pédagogiques.',
     footerBrand: 'Feynman · Carnet d’étude',
@@ -771,7 +771,7 @@ const I18N = {
     ]
   },
   ru: {
-    title: 'Feynman — Как LLM пишет ответ',
+    title: 'Feynman – Как LLM пишет ответ',
     navAria: 'Разделы',
     navStudy: 'Урок',
     navReview: 'Повторение',
@@ -827,11 +827,11 @@ const I18N = {
     nextDateNote: (dateStr) => 'Следующая отметка · ' + dateStr,
     sourcesSummary: 'Источники и рамки урока',
     sources: [
-      'Метод Фейнмана — учебное руководство University of York, The Feynman Technique.',
-      'Практика извлечения — Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
-      'Интервалы — Cepeda и соавт., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
-      'Кривая забывания — Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
-      'Архитектура Transformer — Vaswani и соавт., Attention Is All You Need, 2017, arXiv:1706.03762. Выбор токена — Hugging Face, Generation Strategies.'
+      'Метод Фейнмана – учебное руководство University of York, The Feynman Technique.',
+      'Практика извлечения – Roediger & Karpicke, Test-Enhanced Learning, 2006. DOI 10.1111/j.1467-9280.2006.01693.x.',
+      'Интервалы – Cepeda и соавт., Spacing Effects in Learning, 2008. DOI 10.1111/j.1467-9280.2008.02209.x.',
+      'Кривая забывания – Murre & Dros, Replication and Analysis of Ebbinghaus’ Forgetting Curve, 2015. DOI 10.1371/journal.pone.0120644.',
+      'Архитектура Transformer – Vaswani и соавт., Attention Is All You Need, 2017, arXiv:1706.03762. Выбор токена – Hugging Face, Generation Strategies.'
     ],
     sourcesScope: 'Урок разбирает генерацию текста типичной авторегрессионной моделью с Transformer-декодером. При обучении меняются веса модели. В этом уроке веса уже обучены, а модель использует их для генерации. Токены и числа в примерах учебные.',
     footerBrand: 'Feynman · Учебный блокнот',
@@ -891,7 +891,7 @@ const I18N = {
       demoNext: 'Следующий токен',
       demoReset: 'Сначала',
       demoEosDone: 'Выбран служебный токен конца. Он останавливает цикл и не появляется в тексте.',
-      demoEosNext: 'Следующий шаг — служебный токен конца.',
+      demoEosNext: 'Следующий шаг – служебный токен конца.',
       demoCount: (n) => 'Токенов ответа добавлено: ' + n,
       fullLabel: 'Весь путь за один взгляд',
       fullFlow: ['Текст', 'ID', 'Векторы', 'Трансформер', 'Логиты', 'Выбор токена', 'Текст'],
@@ -904,12 +904,12 @@ const I18N = {
       { offset: 14, name: 'Через 14 дней', task: 'Ответить как на собеседовании' }
     ],
     examples: [
-      { title: 'Текст → токены', short: 'Токенизация', input: 'На входе у нас фраза «На столе лежит». Токенизатор делит её на кусочки и даёт каждому номер из словаря.', body: 'Представьте ящик с деталями, где у каждого вида детали есть артикул. Токеном может быть целое слово, часть слова, пробел со словом или знак. У разных токенизаторов разбиение и номера различаются.', math: ['Текст → [12, 47, 19, 84, 31]', 'Каждое число — ID в словаре токенизатора. Соседние номера могут обозначать совершенно разные фрагменты.'], q: 'Почему в пяти словах может оказаться больше пяти токенов?', a: 'Токенизатор режет текст по своему словарю. Слово может распасться на несколько частей, а пробелы и знаки могут входить в токены или выделяться отдельно.' },
-      { title: 'Токены → векторы', short: 'Векторы и позиции', input: 'Номер токена служит ключом к строке таблицы эмбеддингов. Из неё модель берёт вектор, то есть список чисел для вычислений.', body: 'Это похоже на карточку детали с десятками характеристик. Модель учит такие карточки на данных. Ещё ей нужен порядок: позиционные механизмы помогают отличать «кот догнал пса» от «пёс догнал кота».', math: ['xᵢ = E[idᵢ]', 'E — обученная таблица. Её строка под номером idᵢ даёт начальный вектор xᵢ. Позицию можно кодировать отдельно. Например, RoPE учитывает её при преобразовании Q и K в механизме внимания.'], q: 'Что теряется, если модель получает набор токенов без информации об их порядке?', a: 'Теряется различие между перестановками одних и тех же токенов. Положение помогает модели различать, кто кого догнал и какие слова относятся друг к другу.' },
+      { title: 'Текст → токены', short: 'Токенизация', input: 'На входе у нас фраза «На столе лежит». Токенизатор делит её на кусочки и даёт каждому номер из словаря.', body: 'Представьте ящик с деталями, где у каждого вида детали есть артикул. Токеном может быть целое слово, часть слова, пробел со словом или знак. У разных токенизаторов разбиение и номера различаются.', math: ['Текст → [12, 47, 19, 84, 31]', 'Каждое число – ID в словаре токенизатора. Соседние номера могут обозначать совершенно разные фрагменты.'], q: 'Почему в пяти словах может оказаться больше пяти токенов?', a: 'Токенизатор режет текст по своему словарю. Слово может распасться на несколько частей, а пробелы и знаки могут входить в токены или выделяться отдельно.' },
+      { title: 'Токены → векторы', short: 'Векторы и позиции', input: 'Номер токена служит ключом к строке таблицы эмбеддингов. Из неё модель берёт вектор, то есть список чисел для вычислений.', body: 'Это похоже на карточку детали с десятками характеристик. Модель учит такие карточки на данных. Ещё ей нужен порядок: позиционные механизмы помогают отличать «кот догнал пса» от «пёс догнал кота».', math: ['xᵢ = E[idᵢ]', 'E – обученная таблица. Её строка под номером idᵢ даёт начальный вектор xᵢ. Позицию можно кодировать отдельно. Например, RoPE учитывает её при преобразовании Q и K в механизме внимания.'], q: 'Что теряется, если модель получает набор токенов без информации об их порядке?', a: 'Теряется различие между перестановками одних и тех же токенов. Положение помогает модели различать, кто кого догнал и какие слова относятся друг к другу.' },
       { title: 'Слои трансформера', short: 'Трансформер', input: 'Трансформер обновляет векторы во многих слоях. Механизм внимания (attention) собирает информацию из контекста, а небольшая нейросеть (MLP) в каждом слое преобразует получившийся вектор.', body: 'Как редактор, который сначала оглядывается на предыдущие слова, а затем правит заметку к текущему. Вектор для конца фразы накапливает информацию и о столе, и о том, что на нём что-то лежит.', math: ['x ← x + Attention(Norm(x));  x ← x + MLP(Norm(x))', 'Так схематично выглядит один pre-norm блок. Norm стабилизирует масштаб, сложение оставляет путь для прежнего представления, а MLP применяется отдельно к каждой позиции.'], q: 'Если MLP работает с каждым токеном отдельно, где вектор получает сведения о других токенах?', a: 'В attention. Он смешивает информацию между позициями, а MLP обрабатывает уже обновлённый вектор на каждой позиции.' },
-      { title: 'Внимание: Q, K и V', short: 'Q, K и V', input: 'Query (Q) — что текущая позиция ищет. Key (K) — по какому признаку другой токен можно найти. Value (V) — какую информацию этот токен передаст.', body: 'Как поиск в библиотеке: запрос сравнивается с карточками каталога, но в итоге вы берёте содержимое книг. Причинная маска позволяет позиции учитывать себя и токены слева. Разные головы внимания могут замечать разные связи.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X — матрица входных векторов, W — обученные матрицы. QKᵀ сравнивает каждый запрос с каждым ключом. √dₖ учитывает размер ключа. Маска M ставит −∞ на будущих позициях. Softmax даёт веса, а умножение на V смешивает содержимое.'], q: 'Почему высокое совпадение Q и K ещё не говорит, какую информацию получит токен?', a: 'Совпадение определяет вес. Информация, которая попадёт в итоговый вектор с этим весом, хранится в V.' },
-      { title: 'Логиты: оценки вариантов', short: 'Логиты', input: 'После последнего слоя выходная проекция превращает вектор последней позиции в оценки для всех токенов словаря. Эти числа называются логитами.', body: 'Как баллы кандидатов до подсчёта долей. Чем выше логит, тем привлекательнее продолжение в данном контексте. Логит может быть отрицательным, а сумма логитов не обязана равняться единице.', math: ['z = hₜ Wₒ', 'hₜ — итоговый вектор последней позиции. У Wₒ по столбцу на каждый токен словаря, поэтому результат z содержит одну оценку на токен. Смещение опущено.'], q: 'Если логит у « книга» равен 2,4, можно ли назвать это вероятностью?', a: 'Нет. Это сырая оценка. Чтобы получить вероятность, нужны также логиты других кандидатов и нормировка, например softmax.' },
-      { title: 'Softmax: от оценок к шансам', short: 'Softmax и выбор', input: 'Softmax превращает логиты в распределение вероятностей. При жадном выборе берётся токен с наибольшей оценкой. При сэмплировании токен выбирается случайно с учётом вероятностей.', body: 'Подвигайте температуру. При низкой температуре сильнее выделяется лидер. При высокой варианты сближаются, а порядок их оценок сохраняется.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ — логит токена, T — температура при сэмплировании. Экспоненты положительны, а деление на их общую сумму даёт вероятности, которые в сумме равны 1.'], q: 'Почему повышение температуры не меняет победителя при жадном выборе?', a: 'Деление всех логитов на одну положительную температуру сохраняет их порядок. Температура перераспределяет шансы при сэмплировании.' },
+      { title: 'Внимание: Q, K и V', short: 'Q, K и V', input: 'Query (Q) – что текущая позиция ищет. Key (K) – по какому признаку другой токен можно найти. Value (V) – какую информацию этот токен передаст.', body: 'Как поиск в библиотеке: запрос сравнивается с карточками каталога, но в итоге вы берёте содержимое книг. Причинная маска позволяет позиции учитывать себя и токены слева. Разные головы внимания могут замечать разные связи.', math: ['Q = X W_Q, K = X W_K, V = X W_V\nAttention(Q, K, V) = softmax(QKᵀ / √dₖ + M) V', 'X – матрица входных векторов, W – обученные матрицы. QKᵀ сравнивает каждый запрос с каждым ключом. √dₖ учитывает размер ключа. Маска M ставит −∞ на будущих позициях. Softmax даёт веса, а умножение на V смешивает содержимое.'], q: 'Почему высокое совпадение Q и K ещё не говорит, какую информацию получит токен?', a: 'Совпадение определяет вес. Информация, которая попадёт в итоговый вектор с этим весом, хранится в V.' },
+      { title: 'Логиты: оценки вариантов', short: 'Логиты', input: 'После последнего слоя выходная проекция превращает вектор последней позиции в оценки для всех токенов словаря. Эти числа называются логитами.', body: 'Как баллы кандидатов до подсчёта долей. Чем выше логит, тем привлекательнее продолжение в данном контексте. Логит может быть отрицательным, а сумма логитов не обязана равняться единице.', math: ['z = hₜ Wₒ', 'hₜ – итоговый вектор последней позиции. У Wₒ по столбцу на каждый токен словаря, поэтому результат z содержит одну оценку на токен. Смещение опущено.'], q: 'Если логит у « книга» равен 2,4, можно ли назвать это вероятностью?', a: 'Нет. Это сырая оценка. Чтобы получить вероятность, нужны также логиты других кандидатов и нормировка, например softmax.' },
+      { title: 'Softmax: от оценок к шансам', short: 'Softmax и выбор', input: 'Softmax превращает логиты в распределение вероятностей. При жадном выборе берётся токен с наибольшей оценкой. При сэмплировании токен выбирается случайно с учётом вероятностей.', body: 'Подвигайте температуру. При низкой температуре сильнее выделяется лидер. При высокой варианты сближаются, а порядок их оценок сохраняется.', math: ['pᵢ = exp(zᵢ / T) / Σⱼ exp(zⱼ / T),  T > 0', 'zᵢ – логит токена, T – температура при сэмплировании. Экспоненты положительны, а деление на их общую сумму даёт вероятности, которые в сумме равны 1.'], q: 'Почему повышение температуры не меняет победителя при жадном выборе?', a: 'Деление всех логитов на одну положительную температуру сохраняет их порядок. Температура перераспределяет шансы при сэмплировании.' },
       { title: 'Генерация по одному токену', short: 'Цикл генерации', input: 'Выбранный токен добавляется к контексту. Затем модель оценивает следующий токен уже с учётом добавленного. Это называется авторегрессионной генерацией.', body: 'Нажимайте «Следующий токен» и посмотрите, как « книга» меняет варианты продолжения. Демонстрация использует заранее заданные учебные варианты, чтобы было видно, что происходит на каждом шаге.', math: ['P(y₁, …, yₙ | x) = ∏ᵢ P(yᵢ | x, y₁, …, yᵢ₋₁)', 'Вероятность последовательности раскладывается на вероятности отдельных шагов. Каждый множитель зависит от исходного запроса x и уже выбранных токенов.'], q: 'Почему после « книга» и « ключ» вероятности следующего токена будут разными?', a: 'Модель оценивает продолжение по текущему контексту. Добавленные токены различаются, значит и контексты различаются.' },
       { title: 'Токены → готовый текст', short: 'Декодирование', input: 'Декодер токенизатора переводит выбранные ID обратно в текст. Приложение может показывать фрагменты по мере появления или дождаться целого ответа.', body: 'Цикл останавливается, например, на специальном токене конца или при достижении лимита. Правдоподобное продолжение может содержать ошибку: прогноз токена сам по себе не проверяет факты.', math: ['ID ответа → декодирование → строка', 'Границы токенов могут попадать внутрь слова или символа. Потоковый вывод может буферизовать фрагменты, пока из них нельзя собрать корректный текст.'], q: 'За минуту объясните весь путь от фразы «На столе лежит» до ответа. Что модель добавляет на каждом шаге?', a: 'Текст разбивается на токены и становится списком ID. ID превращаются в векторы с учётом порядка. Слои трансформера учитывают контекст, затем выходная проекция даёт логиты. Стратегия декодирования выбирает один токен, добавляет его к контексту и повторяет цикл. Выбранные ID превращаются обратно в текст.' }
     ]
@@ -1092,7 +1092,7 @@ function attentionDiagram() {
     header.scope = 'row';
     row.append(header);
     for (let col = 0; col < copy.diag.matrixWords.length; col++) {
-      row.append(el('td', col <= index ? copy.diag.yes : '—', col <= index ? 'yes' : 'no'));
+      row.append(el('td', col <= index ? copy.diag.yes : '–', col <= index ? 'yes' : 'no'));
     }
   });
   tableWrap.append(table);

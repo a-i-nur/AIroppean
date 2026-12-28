@@ -64,7 +64,49 @@ test("manifest and icons are served, installation requires a browser offer", asy
   await page.evaluate(() => window.dispatchEvent(new Event("appinstalled")));
   assert.equal(await page.locator("#installed").innerText(), messages.en.installed);
   await page.click("#devices summary");
-  assert.match(await page.locator("[data-i18n=ios]").innerText(), /Add to Home Screen/);
+  assert.ok(await page.locator("#install-desktop").isVisible());
+  await page.locator(".install-picker label:has([value=ios])").click();
+  assert.match(await page.locator("#install-ios ol").innerText(), /Add to Home Screen/);
+});
+
+test("device instructions match the browser and can be changed with a keyboard", async t => {
+  for (const [platform, userAgent] of [
+    ["ios", "Mozilla/5.0 (iPhone; CPU iPhone OS 18_0 like Mac OS X) AppleWebKit/605.1.15 Mobile/15E148 Safari/604.1"],
+    ["android", "Mozilla/5.0 (Linux; Android 15) AppleWebKit/537.36 Chrome/130.0.0.0 Mobile Safari/537.36"],
+  ]) {
+    const page = await open(t, { userAgent, viewport: { width: 360, height: 800 } });
+    assert.ok(await page.locator("#install-" + platform).isVisible());
+    assert.equal(await page.locator(".install-way:visible").count(), 1);
+    await page.locator(".install-picker input:checked").focus();
+    await page.keyboard.press("ArrowRight");
+    const next = platform === "ios" ? "android" : "desktop";
+    assert.ok(await page.locator("#install-" + next).isVisible());
+    await page.click("[data-lang=ru]");
+    assert.ok(await page.locator("#install-" + next).isVisible());
+    assert.equal(await page.locator("#story-title").textContent(), "Какую проблему решает airoppean?");
+    assert.equal(await page.locator("#story .band-sub").count(), 0);
+  }
+});
+
+test("installation steps and illustrations fit in both themes and every language", async t => {
+  const page = await open(t);
+  for (const lang of Object.keys(messages)) {
+    await page.click('[data-lang="' + lang + '"]');
+    assert.doesNotMatch(JSON.stringify(messages[lang]), /AIroppean|\u2014/);
+    for (const width of [320, 390, 820, 1024, 1440]) {
+      await page.setViewportSize({ width, height: 844 });
+      for (const platform of ["desktop", "ios", "android"]) {
+        await page.locator('.install-picker label:has([value="' + platform + '"])').click();
+        const guide = page.locator("#install-" + platform);
+        assert.ok(await guide.isVisible());
+        const overflow = await page.locator("#devices *").evaluateAll(nodes =>
+          nodes.filter(node => node.clientWidth && node.scrollWidth > node.clientWidth + 1)
+            .map(node => node.className || node.tagName));
+        assert.deepEqual(overflow, [], [lang, width, platform].join(" "));
+      }
+      await page.click("#theme-btn");
+    }
+  }
 });
 
 async function selectPage(page, tool) {
@@ -268,7 +310,7 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
     await page.waitForFunction(() => document.activeElement.id === "start");
     assert.ok(await page.isVisible(".step [data-copy]"));
     assert.equal(await page.locator(".benefit-cards article").count(), 8);
-    assert.equal(await page.locator(".install-grid .install-way svg").count(), 3);
+    assert.equal(await page.locator(".install-way .demo-target").count(), 3);
     const steps = await page.locator(".step").evaluateAll(nodes =>
       nodes.map(node => node.getBoundingClientRect().toJSON()));
     assert.equal(steps.length, 3);

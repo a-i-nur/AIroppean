@@ -1,7 +1,7 @@
 {
   "schemaVersion": 1,
   "id": "feynman",
-  "name": "Feynman — How an LLM Writes",
+  "name": "Feynman – How an LLM Writes",
   "icon": "brain",
   "entry": "index.html",
   "dataSchema": "json-v1"
