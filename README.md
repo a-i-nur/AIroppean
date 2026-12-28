@@ -23,6 +23,12 @@ Try it live at **[airoppean.com](https://airoppean.com/)** (offline-capable PWA 
 
 Follow [GitHub Issues](https://github.com/a-i-nur/AIroppean/issues) for progress and post-MVP plans (optional per-project cloud sync, authenticated MCP draft publishing, and cross-platform native desktop builds).
 
+## Release verification and legal information
+
+Provider and privacy information are linked from the footer and available at `/impressum.html` and `/datenschutz.html`, including offline. Both pages currently contain marked placeholders for missing operator information. They are not finalized legal notices.
+
+See the [release verification record](docs/release-verification.md) for automated coverage and the remaining manual and operator checks.
+
 ## Run the stack locally
 
 Install Git and Docker with the Compose plugin. `compose.yaml` starts `web` (NGINX + PWA), `api` (FastAPI + public MCP), and `postgres`. Only `web` binds to the host (`127.0.0.1:8081`); `api` and `postgres` stay internal to the Compose network.
