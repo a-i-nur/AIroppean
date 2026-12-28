@@ -1,0 +1,10 @@
+{
+  "items": [
+    { "id": "p1", "title": "Passport / ID card", "category": "documents", "qty": 1, "packed": true },
+    { "id": "p2", "title": "Train & hotel confirmations", "category": "documents", "qty": 1, "packed": true },
+    { "id": "p3", "title": "USB-C charger & power bank", "category": "tech", "qty": 1, "packed": false },
+    { "id": "p4", "title": "Light rain jacket", "category": "clothing", "qty": 1, "packed": false },
+    { "id": "p5", "title": "Toothbrush & travel kit", "category": "toiletries", "qty": 1, "packed": false },
+    { "id": "p6", "title": "Reusable water bottle", "category": "essentials", "qty": 1, "packed": true }
+  ]
+}

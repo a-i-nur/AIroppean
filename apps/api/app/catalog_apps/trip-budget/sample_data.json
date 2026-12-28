@@ -1,0 +1,11 @@
+{
+  "tripName": "Weekend Rail Trip",
+  "currency": "€",
+  "budget": 450,
+  "expenses": [
+    { "id": "e1", "title": "Return train tickets", "category": "transport", "amount": 118.5, "date": "2026-05-14" },
+    { "id": "e2", "title": "Boutique hotel (2 nights)", "category": "stay", "amount": 184.0, "date": "2026-05-15" },
+    { "id": "e3", "title": "Dinner at harbor market", "category": "food", "amount": 42.8, "date": "2026-05-15" },
+    { "id": "e4", "title": "City museum pass", "category": "activities", "amount": 24.0, "date": "2026-05-16" }
+  ]
+}

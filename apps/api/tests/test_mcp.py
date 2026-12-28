@@ -87,7 +87,61 @@ def test_mcp_catalog_tools_list_and_get_examples(client: TestClient, db_session:
     is_error, list_payload = _extract_tool_payload(list_rpc)
     assert is_error is False
     assert isinstance(list_payload, dict)
-    assert [item["slug"] for item in list_payload["examples"]] == ["week", "shop", "habits"]
+    assert [item["slug"] for item in list_payload["examples"]] == [
+        "week",
+        "shop",
+        "habits",
+        "workspace-guide",
+        "safe-updates",
+        "study-deck",
+        "trip-budget",
+        "packing-list",
+        "focus-timer",
+        "media-shelf",
+    ]
+
+    learning_rpc = _mcp_call(
+        client,
+        "tools/call",
+        {"name": "list_examples", "arguments": {"category": "learning"}},
+    )
+    is_error, learning_payload = _extract_tool_payload(learning_rpc)
+    assert is_error is False
+    assert isinstance(learning_payload, dict)
+    assert [item["slug"] for item in learning_payload["examples"]] == [
+        "workspace-guide",
+        "safe-updates",
+    ]
+
+    # Validate every seeded example through the real MCP validate_app tool
+    for summary in list_payload["examples"]:
+        detail_rpc = _mcp_call(
+            client,
+            "tools/call",
+            {"name": "get_example", "arguments": {"slug": summary["slug"]}},
+        )
+        is_error, detail_payload = _extract_tool_payload(detail_rpc)
+        assert is_error is False
+        assert isinstance(detail_payload, dict)
+
+        val_rpc = _mcp_call(
+            client,
+            "tools/call",
+            {
+                "name": "validate_app",
+                "arguments": {
+                    "manifest": detail_payload["manifest"],
+                    "html": detail_payload["html"],
+                    "data": detail_payload["sampleData"],
+                },
+            },
+        )
+        is_error, val_report = _extract_tool_payload(val_rpc)
+        assert is_error is False
+        assert isinstance(val_report, dict)
+        assert val_report["valid"] is True, f"{summary['slug']} errors: {val_report['errors']}"
+        assert val_report["errors"] == []
+        assert val_report["warnings"] == [], f"{summary['slug']} warnings: {val_report['warnings']}"
 
     # Invalid category is rejected cleanly
     bad_cat_rpc = _mcp_call(

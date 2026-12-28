@@ -1,0 +1,35 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Mobile 360 Stress Fixture</title>
+  <style>
+    :root { color-scheme: light dark; --bg: #f6f7fb; --surface: #fff; --ink: #161b26; --border: #cfd6e4; }
+    @media (prefers-color-scheme: dark) { :root { --bg: #0f131b; --surface: #171d28; --ink: #eef2fb; --border: #2a3448; } }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 12px; background: var(--bg); color: var(--ink); font: 400 15px/1.5 system-ui, sans-serif; overflow-wrap: anywhere; }
+    main { max-width: 960px; margin: 0 auto; display: grid; gap: 12px; }
+    .grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; }
+    .tile { background: var(--surface); border: 1px solid var(--border); border-radius: 12px; padding: 12px; min-width: 0; }
+    .bar { display: flex; gap: 8px; flex-wrap: wrap; }
+    button, input { min-height: 44px; min-width: 0; padding: 8px 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--surface); color: var(--ink); }
+    input { flex: 1 1 160px; }
+    @media (max-width: 600px) { .grid { grid-template-columns: minmax(0, 1fr); } }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Mobile 360 Stress Fixture</h1>
+    <div class="grid">
+      <article class="tile"><strong>Unbroken token</strong><p>SuperLongIdentifierWithoutSpaces_0123456789_ABCDEFGHIJKLMNOPQRSTUVWXYZ</p></article>
+      <article class="tile"><strong>Compact card</strong><p>Fluid grid collapses cleanly at 360px.</p></article>
+      <article class="tile"><strong>Touch targets</strong><div class="bar"><button type="button">Primary Action</button><button type="button">Secondary</button></div></article>
+    </div>
+    <div class="bar" id="stress-form">
+      <input type="text" placeholder="Filter long items" aria-label="Filter long items">
+      <button type="button">Apply</button>
+    </div>
+  </main>
+</body>
+</html>

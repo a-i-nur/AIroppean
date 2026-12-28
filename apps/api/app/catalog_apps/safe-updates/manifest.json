@@ -1,0 +1,7 @@
+{
+  "schemaVersion": 1,
+  "id": "safe-updates",
+  "name": "Safe Updates",
+  "entry": "index.html",
+  "dataSchema": "json-v1"
+}

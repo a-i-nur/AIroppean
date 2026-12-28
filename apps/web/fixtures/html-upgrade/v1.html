@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upgrade Fixture v1</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font: 400 15px/1.5 system-ui, sans-serif; }
+    input, button { min-height: 44px; padding: 8px 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Upgrade Fixture v1</h1>
+    <ul id="entries"></ul>
+    <div id="add-form">
+      <input id="entry-input" type="text" aria-label="New entry">
+      <button id="add-btn" type="button">Add</button>
+    </div>
+    <p id="status" role="status">Loading…</p>
+  </main>
+  <script>
+    let state = { entries: [] };
+    const listEl = document.querySelector("#entries");
+    const statusEl = document.querySelector("#status");
+    const inputEl = document.querySelector("#entry-input");
+
+    function render() {
+      listEl.replaceChildren();
+      for (const item of state.entries) {
+        const li = document.createElement("li");
+        li.textContent = item.text;
+        listEl.append(li);
+      }
+    }
+
+    async function init() {
+      const saved = window.projectData ? await window.projectData.read() : null;
+      if (saved && Array.isArray(saved.entries)) state = saved;
+      render();
+      statusEl.textContent = "v1 ready";
+    }
+
+    async function addEntry() {
+      const text = inputEl.value.trim();
+      if (!text) return;
+      state.entries.push({ id: "u-" + Date.now(), text });
+      inputEl.value = "";
+      render();
+      if (window.projectData) await window.projectData.save(state);
+      statusEl.textContent = "v1 saved";
+    }
+    document.querySelector("#add-btn").addEventListener("click", addEntry);
+    inputEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addEntry(); }
+    });
+
+    init();
+  </script>
+</body>
+</html>

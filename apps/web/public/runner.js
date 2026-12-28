@@ -311,12 +311,33 @@ export function mountIsolatedApp(container, dirHandle, project, onStatus) {
     }
   }
 
+  const currentHostTheme = () =>
+    document.documentElement.dataset.theme === "light" ? "light" : "dark";
+
+  function syncTheme() {
+    const theme = currentHostTheme();
+    iframe.style.colorScheme = theme;
+    iframe.contentWindow?.postMessage({ channel: "airoppean-host-theme", theme }, "*");
+  }
+
+  iframe.style.colorScheme = currentHostTheme();
+  iframe.addEventListener("load", syncTheme);
+  const themeObserver = typeof MutationObserver === "function"
+    ? new MutationObserver(syncTheme)
+    : null;
+  themeObserver?.observe(document.documentElement, {
+    attributes: true,
+    attributeFilter: ["data-theme"],
+  });
+
   if (hasBridge) window.addEventListener("message", onMessage);
   iframe.srcdoc = buildSandboxedSrcdoc(project.html, project.dataSchema, token);
   container.replaceChildren(iframe);
 
   return () => {
     active = false;
+    themeObserver?.disconnect();
+    iframe.removeEventListener("load", syncTheme);
     if (hasBridge) window.removeEventListener("message", onMessage);
     iframe.srcdoc = "";
     iframe.remove();

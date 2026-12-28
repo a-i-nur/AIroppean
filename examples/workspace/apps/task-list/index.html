@@ -4,24 +4,253 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1">
     <title>Personal Task List</title>
+    <style>
+      :root {
+        color-scheme: light dark;
+        --bg: #f5f7fb;
+        --surface: #ffffff;
+        --subtle: #edf1f8;
+        --ink: #161b26;
+        --muted: #58637a;
+        --border: #d6dde9;
+        --accent: #2457d6;
+        --accent-soft: #e7effe;
+        --ok: #157a49;
+        --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+      }
+      @media (prefers-color-scheme: dark) {
+        :root:not([data-theme="light"]) {
+          --bg: #0e1219;
+          --surface: #151b26;
+          --subtle: #1e2636;
+          --ink: #eef2fb;
+          --muted: #98a4be;
+          --border: #2a3448;
+          --accent: #749fff;
+          --accent-soft: #1b2944;
+          --ok: #46d18c;
+        }
+      }
+      :root[data-theme="dark"] {
+        color-scheme: dark;
+        --bg: #0e1219;
+        --surface: #151b26;
+        --subtle: #1e2636;
+        --ink: #eef2fb;
+        --muted: #98a4be;
+        --border: #2a3448;
+        --accent: #749fff;
+        --accent-soft: #1b2944;
+        --ok: #46d18c;
+      }
+      :root[data-theme="light"] { color-scheme: light; }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--bg);
+        color: var(--ink);
+        font: 400 15px/1.55 var(--sans);
+        font-variant-numeric: tabular-nums;
+        padding: 16px;
+        overflow-wrap: break-word;
+      }
+      main {
+        max-width: 680px;
+        margin: 0 auto;
+        background: var(--surface);
+        border: 1px solid var(--border);
+        border-radius: 16px;
+        padding: 18px;
+        display: grid;
+        gap: 14px;
+      }
+      h1, p { margin: 0; }
+      button, input { font: inherit; color: inherit; }
+      .head {
+        display: flex;
+        justify-content: space-between;
+        align-items: center;
+        gap: 12px;
+        flex-wrap: wrap;
+      }
+      .head-left { display: flex; align-items: center; gap: 12px; min-width: 0; flex: 1 1 200px; }
+      .icon-badge {
+        width: 44px;
+        height: 44px;
+        border-radius: 12px;
+        background: var(--accent-soft);
+        color: var(--accent);
+        display: grid;
+        place-items: center;
+        flex-shrink: 0;
+      }
+      h1 { font-size: 1.24rem; line-height: 1.2; letter-spacing: -0.02em; }
+      .muted { color: var(--muted); font-size: 0.88rem; }
+      .btn {
+        min-height: 44px;
+        padding: 0 14px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--subtle);
+        font-weight: 600;
+        font-size: 0.88rem;
+        cursor: pointer;
+      }
+      .btn:hover:not(:disabled) { border-color: var(--accent); }
+      .btn:disabled { opacity: 0.55; cursor: not-allowed; }
+      .progress-track {
+        width: 100%;
+        height: 8px;
+        border-radius: 999px;
+        background: var(--subtle);
+        overflow: hidden;
+      }
+      .progress-fill {
+        height: 100%;
+        width: 0%;
+        background: var(--ok);
+        border-radius: 999px;
+        transition: width 0.2s ease;
+      }
+      .file-panel {
+        display: grid;
+        gap: 8px;
+        padding: 12px;
+        border-radius: 12px;
+        border: 1px solid var(--border);
+        background: var(--bg);
+      }
+      .file-panel a { color: var(--accent); }
+      #load-tasks {
+        min-height: 44px;
+        padding: 8px;
+        border-radius: 10px;
+        border: 1px solid var(--border);
+        background: var(--surface);
+        width: 100%;
+      }
+      #tasks {
+        list-style: none;
+        margin: 0;
+        padding: 0;
+        display: grid;
+        gap: 8px;
+      }
+      #tasks li {
+        border: 1px solid var(--border);
+        border-radius: 12px;
+        background: var(--bg);
+      }
+      #tasks label {
+        display: flex;
+        align-items: center;
+        gap: 12px;
+        min-height: 46px;
+        padding: 8px 12px;
+        cursor: pointer;
+      }
+      #tasks input[type="checkbox"] {
+        width: 20px;
+        height: 20px;
+        margin: 0;
+        accent-color: var(--accent);
+        flex-shrink: 0;
+      }
+      .done-text { text-decoration: line-through; color: var(--muted); }
+      .empty-state {
+        text-align: center;
+        padding: 20px 12px;
+        color: var(--muted);
+        border: 1px dashed var(--border);
+        border-radius: 12px;
+      }
+      #status {
+        font-size: 0.86rem;
+        color: var(--muted);
+        padding: 8px 10px;
+        border-radius: 10px;
+        background: var(--subtle);
+      }
+      .foot { display: flex; justify-content: flex-end; }
+      @media (max-width: 600px) {
+        body { padding: 10px; }
+        main { padding: 14px; }
+      }
+    </style>
   </head>
   <body>
     <main>
-      <h1>Personal Task List</h1>
-      <p id="file-instructions">Load <a href="../../data/task-list.json" download>the example task-list.json</a>, mark a task done, and download the updated list.</p>
-      <label id="file-label" for="load-tasks">Load task data</label>
-      <input id="load-tasks" type="file" accept=".json,application/json" aria-describedby="status" disabled>
+      <header class="head">
+        <div class="head-left">
+          <div class="icon-badge" aria-hidden="true">
+            <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+              <rect x="4" y="4" width="16" height="16" rx="3"/>
+              <path d="m8.5 12 2.5 2.5 4.8-5"/>
+            </svg>
+          </div>
+          <div>
+            <h1>Personal Task List</h1>
+            <p id="summary" class="muted">0 of 0 completed</p>
+          </div>
+        </div>
+        <button id="theme-toggle" class="btn" type="button">Theme</button>
+      </header>
+
+      <div class="progress-track" aria-hidden="true">
+        <div id="progress-fill" class="progress-fill"></div>
+      </div>
+
+      <section id="standalone-panel" class="file-panel">
+        <p id="file-instructions" class="muted">Load <a href="../../data/task-list.json" download>the example task-list.json</a>, mark a task done, and download the updated list.</p>
+        <label id="file-label" for="load-tasks">Load task data</label>
+        <input id="load-tasks" type="file" accept=".json,application/json" aria-describedby="status" disabled>
+      </section>
+
       <p id="status" role="status">If file loading stays disabled, open this HTML file directly in a browser with JavaScript enabled.</p>
       <ul id="tasks" aria-label="Tasks"></ul>
-      <button id="download-tasks" type="button" disabled>Download task data</button>
+      <p id="empty" class="empty-state" hidden>No tasks in this workspace yet.</p>
+
+      <div class="foot">
+        <button id="download-tasks" class="btn" type="button" disabled>Download task data</button>
+      </div>
     </main>
     <script>
       const input = document.querySelector("#load-tasks");
       const statusMessage = document.querySelector("#status");
       const list = document.querySelector("#tasks");
+      const emptyEl = document.querySelector("#empty");
+      const summaryEl = document.querySelector("#summary");
+      const progressFill = document.querySelector("#progress-fill");
       const download = document.querySelector("#download-tasks");
+      const standalonePanel = document.querySelector("#standalone-panel");
+      const themeToggle = document.querySelector("#theme-toggle");
       const managed = typeof window.projectData === "object";
       let tasks = [];
+      let userPickedTheme = false;
+
+      function applyTheme(next) {
+        document.documentElement.dataset.theme = next;
+        themeToggle.textContent = next === "dark" ? "Light theme" : "Dark theme";
+      }
+
+      function initTheme() {
+        const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+        themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+        window.addEventListener("message", event => {
+          if (userPickedTheme) return;
+          const msg = event.data;
+          if (msg && msg.channel === "airoppean-host-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+            applyTheme(msg.theme);
+          }
+        });
+      }
+
+      themeToggle.addEventListener("click", () => {
+        userPickedTheme = true;
+        const current = document.documentElement.dataset.theme ||
+          (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+        applyTheme(current === "dark" ? "light" : "dark");
+      });
 
       function readTasks(data) {
         if (typeof data?.entry === "string" && typeof data.id === "string") {
@@ -43,6 +272,15 @@
         });
       }
 
+      function updateSummary() {
+        const done = tasks.filter(task => task.done).length;
+        const total = tasks.length;
+        const pct = total ? Math.round((done / total) * 100) : 0;
+        summaryEl.textContent = `${done} of ${total} completed`;
+        progressFill.style.width = `${pct}%`;
+        emptyEl.hidden = total > 0;
+      }
+
       function render() {
         list.replaceChildren();
         for (const task of tasks) {
@@ -51,9 +289,15 @@
           const checkbox = document.createElement("input");
           checkbox.type = "checkbox";
           checkbox.checked = task.done;
+          const textSpan = document.createElement("span");
+          textSpan.textContent = task.title;
+          if (task.done) textSpan.className = "done-text";
+
           checkbox.addEventListener("change", async () => {
             if (!managed) {
               task.done = checkbox.checked;
+              textSpan.className = task.done ? "done-text" : "";
+              updateSummary();
               return;
             }
 
@@ -63,6 +307,8 @@
             try {
               await window.projectData.setDone(task.id, checkbox.checked);
               task.done = checkbox.checked;
+              textSpan.className = task.done ? "done-text" : "";
+              updateSummary();
               statusMessage.textContent = "Saved to this workspace.";
             } catch {
               checkbox.checked = task.done;
@@ -71,10 +317,11 @@
               for (const control of controls) control.disabled = false;
             }
           });
-          label.append(checkbox, document.createTextNode(task.title));
+          label.append(checkbox, textSpan);
           item.append(label);
           list.append(item);
         }
+        updateSummary();
       }
 
       input.addEventListener("change", async () => {
@@ -115,11 +362,15 @@
           render();
           statusMessage.textContent = tasks.length ? "Changes are saved automatically." : "No tasks in this workspace.";
         } catch {
+          tasks = [];
+          render();
           statusMessage.textContent = "Could not load tasks. Check the project manifest and its task data file.";
         }
       }
 
+      initTheme();
       if (managed) {
+        standalonePanel.hidden = true;
         document.querySelector("#file-instructions").hidden = true;
         document.querySelector("#file-label").hidden = true;
         input.hidden = true;
@@ -129,6 +380,7 @@
       } else {
         statusMessage.textContent = "Choose task-list.json from the workspace's data folder.";
         input.disabled = false;
+        updateSummary();
       }
     </script>
   </body>

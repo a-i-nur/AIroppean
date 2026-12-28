@@ -22,10 +22,14 @@ const renderWorkspace = setupWorkspace(t, () => {
   localWorkspace?.deactivate();
   catalog?.deactivate();
 });
-localWorkspace = setupLocalWorkspace(t, () => {
-  catalog?.deactivate();
-  renderWorkspace();
-});
+localWorkspace = setupLocalWorkspace(
+  t,
+  () => {
+    catalog?.deactivate();
+    renderWorkspace();
+  },
+  () => catalog?.deactivate(),
+);
 catalog = setupCatalog(t, () => localWorkspace?.deactivate());
 const renderInstall = setupInstall(t);
 
@@ -58,6 +62,7 @@ function render() {
   $("#theme-btn").setAttribute("aria-label", target);
   if (!localWorkspace.isActive() && !catalog.isActive()) renderWorkspace();
   localWorkspace.render();
+  catalog.render();
   renderInstall();
 }
 

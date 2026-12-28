@@ -282,13 +282,15 @@ main button svg {
   position: relative; margin-left: .72rem; width: calc(100% - .72rem);
   font-size: .8rem; color: var(--ink-2);
 }
+#files button span { min-width: 0; overflow-wrap: break-word; }
 #files button::before { content: ""; position: absolute; inset: 0 auto 0 -.36rem; border-left: 1px solid var(--line-strong); }
 #files button svg { width: 1rem; height: 1rem; }
 #files summary:hover, #files button:hover, .remove:hover { background: var(--subtle); }
 [data-tool="week"] svg { color: var(--violet); }
 [data-tool="shop"] svg { color: var(--orange); }
 [data-tool="habits"] svg { color: var(--mint); }
-[data-tool="learn"] svg { color: var(--accent-text); }
+[data-tool="learn"] svg, [data-catalog-category="learning"] svg { color: var(--accent-text); }
+[data-catalog-category="template"] svg { color: var(--mint); }
 #files [aria-current="page"], #files [aria-current="page"]:hover {
   color: var(--ink); background: var(--accent-soft); font-weight: 600;
 }
@@ -324,7 +326,7 @@ main button svg {
 .runner-head h3 { font-size: 1.05rem; letter-spacing: -.02em; }
 .runner-status { font-size: .78rem; color: var(--ok); }
 .runner-frame {
-  display: block; width: 100%; min-height: 24rem;
+  display: block; width: 100%; min-height: 29rem;
   border: 1px solid var(--line-strong); border-radius: 12px; background: var(--bg);
 }
 #folders { display: none; }

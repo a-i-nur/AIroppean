@@ -1,12 +1,16 @@
 from __future__ import annotations
 
+import json
 from dataclasses import dataclass
+from pathlib import Path
 from typing import Any
 
 from sqlalchemy.orm import Session
 
 from app.catalog import upsert_example_version
 from app.db import get_session_factory
+
+CATALOG_APPS_DIR = Path(__file__).resolve().parent / "catalog_apps"
 
 
 @dataclass(frozen=True)
@@ -20,6 +24,31 @@ class SeedExample:
     manifest: dict[str, Any]
     html: str
     sample_data: dict[str, Any]
+
+
+def _load_catalog_app(
+    *,
+    slug: str,
+    summary: str,
+    category: str,
+    sort_order: int,
+    version: str = "1.0.0",
+) -> SeedExample:
+    app_dir = CATALOG_APPS_DIR / slug
+    manifest = json.loads((app_dir / "manifest.json").read_text(encoding="utf-8"))
+    html = (app_dir / "index.html").read_text(encoding="utf-8")
+    sample_data = json.loads((app_dir / "sample_data.json").read_text(encoding="utf-8"))
+    return SeedExample(
+        slug=slug,
+        name=str(manifest["name"]),
+        summary=summary,
+        category=category,
+        sort_order=sort_order,
+        version=version,
+        manifest=manifest,
+        html=html,
+        sample_data=sample_data,
+    )
 
 
 WEEK_HTML = """<!doctype html>
@@ -65,7 +94,7 @@ WEEK_HTML = """<!doctype html>
     ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
     li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
     label { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: 1; cursor: pointer; }
-    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
     input[type="text"] { flex: 1 1 200px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); }
     button.primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
     button.remove { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
@@ -78,10 +107,10 @@ WEEK_HTML = """<!doctype html>
     <div id="days" class="days" role="group" aria-label="Days"></div>
     <ul id="list" aria-label="Tasks"></ul>
     <p id="empty" class="meta" hidden>No tasks for this day yet.</p>
-    <form id="form">
-      <input id="title" type="text" maxlength="160" placeholder="Add a task" aria-label="Add a task" required>
-      <button class="primary" type="submit">Add</button>
-    </form>
+    <div id="form" class="add-row">
+      <input id="title" type="text" maxlength="160" placeholder="Add a task" aria-label="Add a task">
+      <button id="add-btn" class="primary" type="button">Add</button>
+    </div>
   </main>
   <script>
     const STORAGE_KEY = "airoppean.example.week.v1";
@@ -170,15 +199,18 @@ WEEK_HTML = """<!doctype html>
       }
     }
 
-    document.querySelector("#form").onsubmit = event => {
-      event.preventDefault();
+    function addTask() {
       const title = titleEl.value.trim();
       if (!title) return;
       state.items.push({ id: "t-" + Date.now(), title, day: state.day, done: false });
       titleEl.value = "";
       saveState();
       render();
-    };
+    }
+    document.querySelector("#add-btn").onclick = addTask;
+    titleEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addTask(); }
+    });
     loadState();
   </script>
 </body>
@@ -219,7 +251,7 @@ SHOP_HTML = """<!doctype html>
     ul { list-style: none; padding: 0; margin: 0 0 14px; display: grid; gap: 8px; }
     li { display: flex; align-items: center; justify-content: space-between; gap: 8px; padding: 8px 10px; border: 1px solid var(--border); border-radius: 10px; }
     label { display: flex; align-items: center; gap: 10px; min-height: 44px; flex: 1; cursor: pointer; }
-    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
     select, input[type="text"] { min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); }
     input[type="text"] { flex: 1 1 180px; }
     button.primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
@@ -232,15 +264,15 @@ SHOP_HTML = """<!doctype html>
     <p id="status" class="meta" role="status">Ready</p>
     <ul id="list" aria-label="Shopping items"></ul>
     <p id="empty" class="meta" hidden>Basket is empty. Add an item below.</p>
-    <form id="form">
+    <div id="form" class="add-row">
       <select id="category" aria-label="Category">
         <option value="produce">Fruit &amp; veg</option>
         <option value="bakery">Bakery</option>
         <option value="other">Other</option>
       </select>
-      <input id="title" type="text" maxlength="160" placeholder="Add an item" aria-label="Add an item" required>
-      <button class="primary" type="submit">Add</button>
-    </form>
+      <input id="title" type="text" maxlength="160" placeholder="Add an item" aria-label="Add an item">
+      <button id="add-btn" class="primary" type="button">Add</button>
+    </div>
   </main>
   <script>
     const STORAGE_KEY = "airoppean.example.shop.v1";
@@ -316,15 +348,18 @@ SHOP_HTML = """<!doctype html>
       }
     }
 
-    document.querySelector("#form").onsubmit = event => {
-      event.preventDefault();
+    function addShopItem() {
       const title = titleEl.value.trim();
       if (!title) return;
       state.items.push({ id: "s-" + Date.now(), title, category: categoryEl.value, done: false });
       titleEl.value = "";
       saveState();
       render();
-    };
+    }
+    document.querySelector("#add-btn").onclick = addShopItem;
+    titleEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addShopItem(); }
+    });
     loadState();
   </script>
 </body>
@@ -367,7 +402,7 @@ HABITS_HTML = """<!doctype html>
     .checks { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 6px; }
     .checks button { min-height: 44px; border-radius: 999px; border: 1px solid var(--border); background: transparent; color: var(--ink); cursor: pointer; font-weight: 600; }
     .checks button[aria-pressed="true"] { background: var(--accent); color: #ffffff; border-color: var(--accent); }
-    form { display: flex; gap: 8px; flex-wrap: wrap; }
+    .add-row { display: flex; gap: 8px; flex-wrap: wrap; }
     input[type="text"] { flex: 1 1 200px; min-height: 44px; padding: 8px 12px; border: 1px solid var(--border); border-radius: 10px; background: var(--bg); color: var(--ink); }
     button.primary { min-height: 44px; padding: 0 16px; border-radius: 10px; border: 0; background: var(--accent); color: #ffffff; font-weight: 600; cursor: pointer; }
     button.remove { min-width: 44px; min-height: 44px; border-radius: 10px; border: 1px solid var(--border); background: transparent; color: var(--muted); cursor: pointer; }
@@ -379,10 +414,10 @@ HABITS_HTML = """<!doctype html>
     <p id="status" class="meta" role="status">Ready</p>
     <div id="list"></div>
     <p id="empty" class="meta" hidden>Add a habit below to start tracking.</p>
-    <form id="form">
-      <input id="title" type="text" maxlength="160" placeholder="New habit" aria-label="New habit" required>
-      <button class="primary" type="submit">Add</button>
-    </form>
+    <div id="form" class="add-row">
+      <input id="title" type="text" maxlength="160" placeholder="New habit" aria-label="New habit">
+      <button id="add-btn" class="primary" type="button">Add</button>
+    </div>
   </main>
   <script>
     const STORAGE_KEY = "airoppean.example.habits.v1";
@@ -473,15 +508,18 @@ HABITS_HTML = """<!doctype html>
       }
     }
 
-    document.querySelector("#form").onsubmit = event => {
-      event.preventDefault();
+    function addHabit() {
       const title = titleEl.value.trim();
       if (!title) return;
       state.habits.push({ id: "h-" + Date.now(), title, checks: [] });
       titleEl.value = "";
       saveState();
       render();
-    };
+    }
+    document.querySelector("#add-btn").onclick = addHabit;
+    titleEl.addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addHabit(); }
+    });
     loadState();
   </script>
 </body>
@@ -558,6 +596,48 @@ SEED_EXAMPLES: tuple[SeedExample, ...] = (
                 {"id": "stretch", "title": "Stretch after waking up", "checks": [0, 2, 3]},
             ]
         },
+    ),
+    _load_catalog_app(
+        slug="workspace-guide",
+        summary="Interactive explorer for the flat AIroppean workspace folder, AGENTS.md rules, and app ID validation.",
+        category="learning",
+        sort_order=10,
+    ),
+    _load_catalog_app(
+        slug="safe-updates",
+        summary="Interactive sandbox lab showing how HTML redesigns preserve data/<id>.json and how CSP isolation works.",
+        category="learning",
+        sort_order=20,
+    ),
+    _load_catalog_app(
+        slug="study-deck",
+        summary="Offline flashcard deck with flip study mode, mastery ring, topic filters, and card editor.",
+        category="template",
+        sort_order=110,
+    ),
+    _load_catalog_app(
+        slug="trip-budget",
+        summary="Travel expense tracker with budget cap, stacked SVG category breakdown, currency switch, and over-budget alerts.",
+        category="template",
+        sort_order=120,
+    ),
+    _load_catalog_app(
+        slug="packing-list",
+        summary="Categorized travel packing checklist with readiness progress, quantities, and one-tap trip presets.",
+        category="template",
+        sort_order=130,
+    ),
+    _load_catalog_app(
+        slug="focus-timer",
+        summary="Deep-work countdown timer with circular SVG dial, break presets, daily goal bar, and session log.",
+        category="template",
+        sort_order=140,
+    ),
+    _load_catalog_app(
+        slug="media-shelf",
+        summary="Personal watch and read log for books, films, articles, and podcasts with ratings, status filters, and notes.",
+        category="template",
+        sort_order=150,
     ),
 )
 

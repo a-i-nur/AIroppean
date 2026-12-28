@@ -1,0 +1,629 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Packing List</title>
+  <style>
+    :root {
+      color-scheme: light dark;
+      --bg: #f5f7f3;
+      --surface: #ffffff;
+      --subtle: #eaece6;
+      --ink: #161f1a;
+      --muted: #54645a;
+      --border: #d5ddd4;
+      --accent: #1d6b56;
+      --accent-soft: #e3f4ee;
+      --warm: #a16207;
+      --warm-soft: #fef5e0;
+      --sans: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+    }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) {
+        --bg: #0f1411;
+        --surface: #161e1a;
+        --subtle: #1f2a24;
+        --ink: #edf4ef;
+        --muted: #98aea0;
+        --border: #2b3b32;
+        --accent: #45c49e;
+        --accent-soft: #133128;
+        --warm: #f5c056;
+        --warm-soft: #312611;
+      }
+    }
+    :root[data-theme="dark"] {
+      color-scheme: dark;
+      --bg: #0f1411;
+      --surface: #161e1a;
+      --subtle: #1f2a24;
+      --ink: #edf4ef;
+      --muted: #98aea0;
+      --border: #2b3b32;
+      --accent: #45c49e;
+      --accent-soft: #133128;
+      --warm: #f5c056;
+      --warm-soft: #312611;
+    }
+    :root[data-theme="light"] { color-scheme: light; }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font: 400 15px/1.5 var(--sans);
+      font-variant-numeric: tabular-nums;
+      padding: 16px;
+      overflow-wrap: break-word;
+    }
+    main { max-width: 840px; margin: 0 auto; display: grid; gap: 14px; }
+    h1, h2, h3, p { margin: 0; }
+    button, input, select { font: inherit; color: inherit; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 16px 18px;
+      min-width: 0;
+    }
+    .topbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    .title-wrap { display: flex; align-items: center; gap: 12px; flex: 1 1 200px; min-width: 0; }
+    .bag-icon {
+      width: 44px;
+      height: 44px;
+      border-radius: 12px;
+      background: var(--accent-soft);
+      color: var(--accent);
+      display: grid;
+      place-items: center;
+      flex-shrink: 0;
+    }
+    .topbar h1 { font-size: 1.24rem; letter-spacing: -0.02em; line-height: 1.2; }
+    .muted { color: var(--muted); font-size: 0.86rem; }
+    .toolbar { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; }
+    .btn {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--subtle);
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+    }
+    .btn:hover { border-color: var(--accent); }
+    .btn-primary { background: var(--accent); border-color: var(--accent); color: #ffffff; }
+    :root[data-theme="dark"] .btn-primary { color: #071d17; }
+    @media (prefers-color-scheme: dark) {
+      :root:not([data-theme="light"]) .btn-primary { color: #071d17; }
+    }
+    .btn-warm { background: var(--warm-soft); border-color: var(--warm); color: var(--warm); }
+    .progress-bar {
+      width: 100%;
+      height: 12px;
+      border-radius: 999px;
+      background: var(--subtle);
+      overflow: hidden;
+      margin-top: 10px;
+    }
+    .progress-fill {
+      height: 100%;
+      width: 0%;
+      background: var(--accent);
+      border-radius: 999px;
+      transition: width 0.2s ease;
+    }
+    .progress-meta {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 8px;
+    }
+    .presets {
+      display: flex;
+      gap: 6px;
+      flex-wrap: wrap;
+      margin-top: 10px;
+    }
+    .chip {
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 999px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .chip:hover { border-color: var(--accent); }
+    .chip[aria-pressed="true"] {
+      background: var(--accent-soft);
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+    .filter-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 12px;
+    }
+    .groups { display: grid; gap: 14px; margin-bottom: 14px; }
+    .group-title {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      font-size: 0.82rem;
+      font-weight: 700;
+      text-transform: uppercase;
+      letter-spacing: 0.04em;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
+    .item-list { list-style: none; padding: 0; margin: 0; display: grid; gap: 6px; }
+    .item-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      padding: 4px 8px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+    }
+    .item-row label {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      min-height: 44px;
+      flex: 1;
+      cursor: pointer;
+      min-width: 0;
+    }
+    .item-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--accent);
+      flex-shrink: 0;
+    }
+    .packed-text { text-decoration: line-through; color: var(--muted); }
+    .qty-pill {
+      font-size: 0.78rem;
+      font-weight: 650;
+      padding: 2px 8px;
+      border-radius: 999px;
+      background: var(--subtle);
+      color: var(--muted);
+      flex-shrink: 0;
+    }
+    .del-btn {
+      min-width: 44px;
+      min-height: 44px;
+      border-radius: 10px;
+      border: 1px solid transparent;
+      background: transparent;
+      color: var(--muted);
+      cursor: pointer;
+    }
+    .del-btn:hover { border-color: var(--border); background: var(--surface); }
+    .add-form {
+      display: grid;
+      grid-template-columns: minmax(0, 1.5fr) minmax(0, 0.9fr) 74px auto;
+      gap: 8px;
+    }
+    .add-form input, .add-form select {
+      min-height: 44px;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      min-width: 0;
+    }
+    .empty { text-align: center; padding: 20px 12px; color: var(--muted); border: 1px dashed var(--border); border-radius: 12px; margin-bottom: 12px; }
+    .status-line {
+      display: flex;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 0.82rem;
+      color: var(--muted);
+      padding: 0 4px;
+    }
+    .confirm-group { display: inline-flex; gap: 6px; flex-wrap: wrap; }
+    @media (max-width: 640px) {
+      body { padding: 10px; }
+      .card { padding: 14px; }
+      .add-form { grid-template-columns: minmax(0, 1fr); }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="card topbar">
+      <div class="title-wrap">
+        <div class="bag-icon" aria-hidden="true">
+          <svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round">
+            <rect x="4" y="7" width="16" height="13" rx="3"/>
+            <path d="M9 7V5a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v2M9 12l2 2 4-4"/>
+          </svg>
+        </div>
+        <div>
+          <h1>Packing List</h1>
+          <p class="muted" id="ready-copy">3 of 6 packed</p>
+        </div>
+      </div>
+      <div class="toolbar">
+        <button type="button" class="btn" id="theme-toggle">Theme</button>
+        <button type="button" class="btn" id="reset-btn">Reset</button>
+        <span class="confirm-group" id="reset-confirm" hidden>
+          <button type="button" class="btn btn-warm" id="reset-yes">Confirm reset</button>
+          <button type="button" class="btn" id="reset-no">Cancel</button>
+        </span>
+      </div>
+    </header>
+
+    <section class="card" aria-label="Packing progress and presets">
+      <div class="progress-meta">
+        <strong id="pct-label">50% ready</strong>
+        <button type="button" class="btn" id="unpack-btn">Unpack all</button>
+      </div>
+      <div class="progress-bar" aria-hidden="true"><div class="progress-fill" id="progress-fill"></div></div>
+      <p class="muted" style="margin-top: 12px;">Quick add trip presets (adds missing items only):</p>
+      <div class="presets" id="preset-bar"></div>
+    </section>
+
+    <section class="card" aria-label="Checklist items">
+      <div class="filter-head">
+        <div class="presets" id="filter-bar" style="margin-top: 0;" role="group" aria-label="Filter items"></div>
+      </div>
+      <div class="groups" id="groups"></div>
+      <p class="empty" id="empty-msg" hidden>Everything here is clear. Add an item or pick a preset above.</p>
+      <div class="add-form" id="add-form">
+        <input id="item-title" type="text" maxlength="100" placeholder="Add item (e.g. Travel adapter)" aria-label="Item name">
+        <select id="item-cat" aria-label="Category"></select>
+        <input id="item-qty" type="number" min="1" max="99" value="1" aria-label="Quantity">
+        <button type="button" id="add-btn" class="btn btn-primary">Add</button>
+      </div>
+    </section>
+
+    <footer class="status-line">
+      <span id="save-status" role="status">Ready</span>
+      <span>Packing List · offline json-v1</span>
+    </footer>
+  </main>
+
+  <script>
+    const STORAGE_KEY = "airoppean.template.packing-list.v1";
+    const CATEGORIES = [
+      { id: "documents", label: "Documents" },
+      { id: "tech", label: "Tech" },
+      { id: "clothing", label: "Clothing" },
+      { id: "toiletries", label: "Toiletries" },
+      { id: "essentials", label: "Essentials" }
+    ];
+    const PRESETS = [
+      {
+        id: "work",
+        label: "+ Work Trip",
+        items: [
+          { title: "Laptop & sleeve", category: "tech", qty: 1 },
+          { title: "USB-C hub / HDMI adapter", category: "tech", qty: 1 },
+          { title: "Pressed shirt", category: "clothing", qty: 2 }
+        ]
+      },
+      {
+        id: "beach",
+        label: "+ Beach Holiday",
+        items: [
+          { title: "Sunscreen SPF 50", category: "toiletries", qty: 1 },
+          { title: "Sunglasses", category: "essentials", qty: 1 },
+          { title: "Swimwear", category: "clothing", qty: 2 }
+        ]
+      },
+      {
+        id: "winter",
+        label: "+ Winter Cabin",
+        items: [
+          { title: "Thermal base layers", category: "clothing", qty: 2 },
+          { title: "Warm gloves & beanie", category: "clothing", qty: 1 },
+          { title: "Lip balm", category: "toiletries", qty: 1 }
+        ]
+      }
+    ];
+    const INITIAL = {
+      items: [
+        { id: "p1", title: "Passport / ID card", category: "documents", qty: 1, packed: true },
+        { id: "p2", title: "Train & hotel confirmations", category: "documents", qty: 1, packed: true },
+        { id: "p3", title: "USB-C charger & power bank", category: "tech", qty: 1, packed: false },
+        { id: "p4", title: "Light rain jacket", category: "clothing", qty: 1, packed: false },
+        { id: "p5", title: "Toothbrush & travel kit", category: "toiletries", qty: 1, packed: false },
+        { id: "p6", title: "Reusable water bottle", category: "essentials", qty: 1, packed: true }
+      ]
+    };
+
+    let state = structuredClone(INITIAL);
+    let filterMode = "all";
+    let userPickedTheme = false;
+    let resetTimer = null;
+
+    const readyCopy = document.querySelector("#ready-copy");
+    const pctLabel = document.querySelector("#pct-label");
+    const progressFill = document.querySelector("#progress-fill");
+    const presetBar = document.querySelector("#preset-bar");
+    const filterBar = document.querySelector("#filter-bar");
+    const groupsEl = document.querySelector("#groups");
+    const emptyMsg = document.querySelector("#empty-msg");
+    const itemCat = document.querySelector("#item-cat");
+    const saveStatus = document.querySelector("#save-status");
+    const themeToggle = document.querySelector("#theme-toggle");
+    const resetBtn = document.querySelector("#reset-btn");
+    const resetConfirm = document.querySelector("#reset-confirm");
+
+    for (const cat of CATEGORIES) {
+      const opt = document.createElement("option");
+      opt.value = cat.id;
+      opt.textContent = cat.label;
+      itemCat.append(opt);
+    }
+
+    function applyTheme(next) {
+      document.documentElement.dataset.theme = next;
+      themeToggle.textContent = next === "dark" ? "Light theme" : "Dark theme";
+    }
+    function initTheme() {
+      const dark = typeof matchMedia === "function" && matchMedia("(prefers-color-scheme: dark)").matches;
+      themeToggle.textContent = dark ? "Light theme" : "Dark theme";
+      window.addEventListener("message", event => {
+        if (userPickedTheme) return;
+        const msg = event.data;
+        if (msg && msg.channel === "airoppean-host-theme" && (msg.theme === "light" || msg.theme === "dark")) {
+          applyTheme(msg.theme);
+        }
+      });
+    }
+    themeToggle.addEventListener("click", () => {
+      userPickedTheme = true;
+      const current = document.documentElement.dataset.theme ||
+        (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light");
+      applyTheme(current === "dark" ? "light" : "dark");
+    });
+
+    function normalizeState(raw) {
+      if (!raw || typeof raw !== "object" || !Array.isArray(raw.items)) return structuredClone(INITIAL);
+      const validCats = new Set(CATEGORIES.map(c => c.id));
+      return {
+        ...raw,
+        items: raw.items
+          .filter(it => it && typeof it.title === "string" && it.title.trim())
+          .map((it, idx) => ({
+            ...it,
+            id: typeof it.id === "string" && it.id ? it.id : "p-" + idx,
+            title: it.title.trim(),
+            category: validCats.has(it.category) ? it.category : "essentials",
+            qty: Number.isInteger(Number(it.qty)) && Number(it.qty) > 0 ? Number(it.qty) : 1,
+            packed: Boolean(it.packed)
+          }))
+      };
+    }
+
+    async function loadState() {
+      try {
+        if (window.projectData) {
+          const saved = await window.projectData.read();
+          if (saved) state = normalizeState(saved);
+          saveStatus.textContent = "Loaded from workspace";
+        } else {
+          const raw = localStorage.getItem(STORAGE_KEY);
+          if (raw) state = normalizeState(JSON.parse(raw));
+          saveStatus.textContent = "Loaded from browser";
+        }
+      } catch {
+        state = structuredClone(INITIAL);
+        saveStatus.textContent = "Recovered default packing list";
+      }
+      render();
+    }
+
+    async function saveState() {
+      try {
+        if (window.projectData) {
+          await window.projectData.save(state);
+          saveStatus.textContent = "Saved to workspace";
+        } else {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+          saveStatus.textContent = "Saved in browser";
+        }
+      } catch {
+        saveStatus.textContent = "Could not save changes";
+      }
+    }
+
+    function applyPreset(preset) {
+      const existing = new Set(state.items.map(i => i.title.toLowerCase()));
+      let added = 0;
+      for (const entry of preset.items) {
+        if (!existing.has(entry.title.toLowerCase())) {
+          state.items.push({
+            id: "p-" + Date.now() + "-" + added,
+            title: entry.title,
+            category: entry.category,
+            qty: entry.qty,
+            packed: false
+          });
+          added += 1;
+        }
+      }
+      render();
+      if (added > 0) {
+        saveState();
+        saveStatus.textContent = "Added " + added + " preset items";
+      } else {
+        saveStatus.textContent = "Preset items already in list";
+      }
+    }
+
+    function render() {
+      const total = state.items.length;
+      const packed = state.items.filter(i => i.packed).length;
+      const pct = total ? Math.round((packed / total) * 100) : 0;
+      readyCopy.textContent = packed + " of " + total + " packed";
+      pctLabel.textContent = pct + "% ready";
+      progressFill.style.width = pct + "%";
+
+      presetBar.replaceChildren();
+      for (const preset of PRESETS) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = preset.label;
+        btn.addEventListener("click", () => applyPreset(preset));
+        presetBar.append(btn);
+      }
+
+      filterBar.replaceChildren();
+      const filters = [
+        { id: "all", label: "All (" + total + ")" },
+        { id: "todo", label: "Still to pack (" + (total - packed) + ")" },
+        { id: "packed", label: "Packed (" + packed + ")" }
+      ];
+      for (const f of filters) {
+        const btn = document.createElement("button");
+        btn.type = "button";
+        btn.className = "chip";
+        btn.textContent = f.label;
+        btn.setAttribute("aria-pressed", String(filterMode === f.id));
+        btn.addEventListener("click", () => { filterMode = f.id; render(); });
+        filterBar.append(btn);
+      }
+
+      const visible = state.items.filter(item => {
+        if (filterMode === "todo") return !item.packed;
+        if (filterMode === "packed") return item.packed;
+        return true;
+      });
+
+      groupsEl.replaceChildren();
+      emptyMsg.hidden = visible.length > 0;
+
+      for (const cat of CATEGORIES) {
+        const subset = visible.filter(i => i.category === cat.id);
+        if (!subset.length) continue;
+        const sec = document.createElement("section");
+        const heading = document.createElement("div");
+        heading.className = "group-title";
+        const hName = document.createElement("span");
+        hName.textContent = cat.label;
+        const hCount = document.createElement("span");
+        const catDone = subset.filter(i => i.packed).length;
+        hCount.textContent = catDone + " / " + subset.length;
+        heading.append(hName, hCount);
+
+        const ul = document.createElement("ul");
+        ul.className = "item-list";
+        for (const item of subset) {
+          const li = document.createElement("li");
+          li.className = "item-row";
+          const label = document.createElement("label");
+          const cb = document.createElement("input");
+          cb.type = "checkbox";
+          cb.checked = item.packed;
+          cb.addEventListener("change", () => {
+            item.packed = cb.checked;
+            render();
+            saveState();
+          });
+          const txt = document.createElement("span");
+          txt.textContent = item.title;
+          if (item.packed) txt.className = "packed-text";
+          label.append(cb, txt);
+
+          const del = document.createElement("button");
+          del.type = "button";
+          del.className = "del-btn";
+          del.textContent = "×";
+          del.setAttribute("aria-label", "Delete " + item.title);
+          del.addEventListener("click", () => {
+            state.items = state.items.filter(entry => entry.id !== item.id);
+            render();
+            saveState();
+          });
+
+          if (item.qty > 1) {
+            const qty = document.createElement("span");
+            qty.className = "qty-pill";
+            qty.textContent = "×" + item.qty;
+            li.append(label, qty, del);
+          } else {
+            li.append(label, del);
+          }
+          ul.append(li);
+        }
+        sec.append(heading, ul);
+        groupsEl.append(sec);
+      }
+    }
+
+    document.querySelector("#unpack-btn").addEventListener("click", () => {
+      for (const item of state.items) item.packed = false;
+      render();
+      saveState();
+    });
+
+    function addItem() {
+      const titleEl = document.querySelector("#item-title");
+      const qtyEl = document.querySelector("#item-qty");
+      const title = titleEl.value.trim();
+      if (!title) return;
+      const qty = Math.max(1, Math.min(99, parseInt(qtyEl.value, 10) || 1));
+      state.items.push({
+        id: "p-" + Date.now(),
+        title,
+        category: itemCat.value,
+        qty,
+        packed: false
+      });
+      titleEl.value = "";
+      qtyEl.value = "1";
+      render();
+      saveState();
+    }
+    document.querySelector("#add-btn").addEventListener("click", addItem);
+    document.querySelector("#item-title").addEventListener("keydown", event => {
+      if (event.key === "Enter") { event.preventDefault(); addItem(); }
+    });
+
+    function closeResetConfirm() {
+      resetConfirm.hidden = true;
+      resetBtn.hidden = false;
+      clearTimeout(resetTimer);
+    }
+    resetBtn.addEventListener("click", () => {
+      resetBtn.hidden = true;
+      resetConfirm.hidden = false;
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(closeResetConfirm, 6000);
+    });
+    document.querySelector("#reset-no").addEventListener("click", closeResetConfirm);
+    document.querySelector("#reset-yes").addEventListener("click", () => {
+      closeResetConfirm();
+      state = structuredClone(INITIAL);
+      filterMode = "all";
+      render();
+      saveState();
+    });
+
+    initTheme();
+    loadState();
+  </script>
+</body>
+</html>

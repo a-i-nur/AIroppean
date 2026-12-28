@@ -69,11 +69,29 @@ def test_repo_task_list_fixture_passes() -> None:
     result = validate_app(manifest=manifest, html=html, data=data)
     assert result.valid is True
     assert result.errors == []
+    assert result.warnings == []
     assert result.summary.app_id == "task-list"
     assert result.summary.data_schema == "task-list-v1"
 
 
+def test_edge_case_web_fixtures_pass_validator() -> None:
+    fixtures_root = REPO_ROOT / "apps" / "web" / "fixtures"
+    cases = [
+        ("corrupt-recovery", "index.html"),
+        ("html-upgrade", "v1.html"),
+        ("html-upgrade", "v2.html"),
+        ("mobile-360-stress", "index.html"),
+    ]
+    for folder, html_file in cases:
+        manifest = (fixtures_root / folder / "manifest.json").read_text(encoding="utf-8")
+        html = (fixtures_root / folder / html_file).read_text(encoding="utf-8")
+        result = validate_app(manifest=manifest, html=html)
+        assert result.valid is True, f"{folder}/{html_file} failed: {result.errors}"
+        assert result.warnings == [], f"{folder}/{html_file} warnings: {result.warnings}"
+
+
 def test_all_seeded_examples_pass_validator() -> None:
+    assert len(SEED_EXAMPLES) == 10
     for item in SEED_EXAMPLES:
         result = validate_app(
             manifest=item.manifest,

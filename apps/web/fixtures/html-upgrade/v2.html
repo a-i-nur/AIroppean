@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Upgrade Fixture v2</title>
+  <style>
+    :root { color-scheme: light dark; }
+    * { box-sizing: border-box; }
+    body { margin: 0; padding: 16px; font: 400 15px/1.5 system-ui, sans-serif; }
+    .cards { display: grid; gap: 8px; }
+    .card { padding: 10px 12px; border: 1px solid #999; border-radius: 10px; }
+    button { min-height: 44px; padding: 8px 12px; }
+  </style>
+</head>
+<body>
+  <main>
+    <h1>Upgrade Fixture v2</h1>
+    <div id="entries" class="cards"></div>
+    <p id="meta"></p>
+    <p id="status" role="status">Loading…</p>
+  </main>
+  <script>
+    let state = { entries: [] };
+    const listEl = document.querySelector("#entries");
+    const metaEl = document.querySelector("#meta");
+    const statusEl = document.querySelector("#status");
+
+    function render() {
+      listEl.replaceChildren();
+      for (const item of state.entries) {
+        const card = document.createElement("article");
+        card.className = "card";
+        card.textContent = item.text;
+        listEl.append(card);
+      }
+      metaEl.textContent = state.customMeta ? "Preserved meta: " + state.customMeta : "";
+    }
+
+    async function init() {
+      const saved = window.projectData ? await window.projectData.read() : null;
+      if (saved && Array.isArray(saved.entries)) state = saved;
+      render();
+      statusEl.textContent = "v2 ready";
+    }
+
+    init();
+  </script>
+</body>
+</html>
