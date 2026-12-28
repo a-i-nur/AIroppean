@@ -17,6 +17,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | [`apps/web/public/local-workspace.js`](apps/web/public/local-workspace.js) | Chromium desktop `File System Access API` folder loader, deep-link connect banner, and Safari/Firefox/mobile fallbacks. |
 | [`apps/web/public/runner.js`](apps/web/public/runner.js) | Isolated `<iframe sandbox="allow-scripts">` runner with strict CSP (`connect-src 'none'`) and validated `postMessage` bridge (`json-v1`, `task-list-v1`). |
 | [`apps/web/public/catalog.js`](apps/web/public/catalog.js) | Fetches `/api/examples` from FastAPI, mounts catalog templates/learning apps into Workspace, and falls back gracefully offline. |
+| [`apps/web/public/impressum.html`](apps/web/public/impressum.html), [`datenschutz.html`](apps/web/public/datenschutz.html), [`legal.css`](apps/web/public/legal.css) | German provider/privacy pages with clearly marked missing operator details, available offline. |
 | [`apps/web/public/install.js`](apps/web/public/install.js) | Service worker registration and `beforeinstallprompt` / installed state handling. |
 | [`apps/web/public/sw.js`](apps/web/public/sw.js) | Offline app-shell Service Worker cache (any new public shell asset must be listed here). |
 | [`apps/web/public/manifest.webmanifest`](apps/web/public/manifest.webmanifest) | PWA web app manifest (`name`, `short_name`, icons, standalone display). |
@@ -40,9 +41,11 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 
 | Path | Responsibility |
 | --- | --- |
+| [`docs/release-verification.md`](docs/release-verification.md) | Release acceptance coverage and outstanding manual/operator checks. |
 | [`docs/workspace-agents.md`](docs/workspace-agents.md) | Canonical workspace `AGENTS.md` contract served at `/workspace-agents.md` and via MCP `get_workspace_rules`. |
 | [`docs/workspace-format.md`](docs/workspace-format.md) | Workspace folder layout, manifest fields, and `dataSchema` reference. |
 | [`examples/workspace/`](examples/workspace/) | Reference local workspace fixture (`AGENTS.md`, `apps/task-list/`, `data/task-list.json`). |
+| [`apps/web/release.test.js`](apps/web/release.test.js) | Release acceptance with browser-backed file handles, offline HTML updates, and legal-page navigation. |
 | [`apps/web/site.test.js`](apps/web/site.test.js) | Playwright suite: PWA manifest, 4 locales × 6 viewports (`320–1440px`), zero overflow, bands, carousel, prompts, offline demo. |
 | [`apps/web/local-workspace.test.js`](apps/web/local-workspace.test.js) | Playwright suite: `File System Access` mock, iframe sandbox/CSP/postMessage boundaries, disk persistence, deep links, browser fallbacks. |
 | [`apps/web/catalog.test.js`](apps/web/catalog.test.js) | Playwright suite: NGINX proxy to `/api/examples` & `/mcp`, catalog rendering, and offline fallback. |

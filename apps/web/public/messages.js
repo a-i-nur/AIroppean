@@ -1,5 +1,6 @@
 export const messages = {
   "en": {
+    "privacy": "Privacy",
     "skip": "Skip to content",
     "language": "Language",
     "nav.how": "How it works",
@@ -231,6 +232,7 @@ export const messages = {
     "sync.point3": "Manage sync status, account settings, and private MCP publishing from Workspace."
   },
   "de": {
+    "privacy": "Datenschutz",
     "skip": "Zum Inhalt",
     "language": "Sprache",
     "nav.how": "So geht’s",
@@ -462,6 +464,7 @@ export const messages = {
     "sync.point3": "Verwalte Sync-Status, Kontoeinstellungen und privates MCP direkt im Workspace."
   },
   "fr": {
+    "privacy": "Confidentialité",
     "skip": "Aller au contenu",
     "language": "Langue",
     "nav.how": "Mode d’emploi",
@@ -693,6 +696,7 @@ export const messages = {
     "sync.point3": "Gérez l’état de synchro, les réglages du compte et le MCP privé depuis Workspace."
   },
   "ru": {
+    "privacy": "Конфиденциальность",
     "skip": "К содержанию",
     "language": "Язык",
     "nav.how": "Как это работает",
