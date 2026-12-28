@@ -30,6 +30,9 @@ test("manifest and icons are served, installation requires a browser offer", asy
   const response = await page.request.get(url + "/manifest.webmanifest");
   assert.match(response.headers()["content-type"], /application\/manifest\+json/);
   const manifest = await response.json();
+  assert.equal(await page.title(), "airoppean");
+  assert.equal(manifest.name, "airoppean");
+  assert.equal(manifest.short_name, "airoppean");
   assert.equal(manifest.display, "standalone");
   assert.equal(manifest.start_url, "/");
   const corner = await page.evaluate(async () => {
