@@ -21,7 +21,7 @@ When a project opts in via `dataSchema`, the browser runner exposes a validated 
 
 ## Application files
 
-AIroppean looks for projects directly under `apps/` (flat layout; nested project directories are ignored). Give each project a stable ID using lowercase letters, digits and hyphens matching its directory name:
+airoppean looks for projects directly under `apps/` (flat layout; nested project directories are ignored). Give each project a stable ID using lowercase letters, digits and hyphens matching its directory name:
 
 | Field | Value or rule |
 | --- | --- |

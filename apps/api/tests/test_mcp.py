@@ -53,7 +53,7 @@ def test_mcp_initialize_and_list_public_tools_only(client: TestClient) -> None:
         },
     )
     assert "result" in init_resp
-    assert init_resp["result"]["serverInfo"]["name"] == "AIroppean Public MCP"
+    assert init_resp["result"]["serverInfo"]["name"] == "airoppean Public MCP"
 
     list_resp = _mcp_call(client, "tools/list", {}, req_id=2)
     tool_names = {tool["name"] for tool in list_resp["result"]["tools"]}

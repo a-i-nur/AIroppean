@@ -1,4 +1,4 @@
-# AIroppean repository instructions
+# airoppean repository instructions
 
 ## Codebase & documentation map
 

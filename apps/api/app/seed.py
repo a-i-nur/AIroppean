@@ -54,7 +54,7 @@ def load_example(slug: str, summary: str, order: int) -> SeedExample:
         summary=summary,
         category="template",
         sort_order=order,
-        version="1.0.0",
+        version="1.0.1",
         manifest=manifest,
         html=(folder / "index.html").read_text(encoding="utf-8"),
         sample_data=None,

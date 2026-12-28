@@ -2,7 +2,7 @@
 
 ## Supported version
 
-We accept security reports about the code on the `main` branch and the deployed AIroppean website. There are currently no desktop releases under security maintenance.
+We accept security reports about the code on the `main` branch and the deployed airoppean website. There are currently no desktop releases under security maintenance.
 
 ## Report a vulnerability
 

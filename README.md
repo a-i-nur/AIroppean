@@ -1,12 +1,12 @@
-# AIroppean
+# airoppean
 
-**AIroppean** is an open-source, web-first workspace and Progressive Web App (PWA) for running and organizing small personal HTML apps built with your AI coding agent — without deploying each tool separately or losing your data when the HTML changes.
+**airoppean** is an open-source, web-first workspace and Progressive Web App (PWA) for running and organizing small personal HTML apps built with your AI coding agent – without deploying each tool separately or losing your data when the HTML changes.
 
 Try it live at **[airoppean.com](https://airoppean.com/)** (offline-capable PWA in English, German, French, and Russian; no account required).
 
 ## How it works
 
-1. **Try right away in the guest Workspace:** Open [airoppean.com](https://airoppean.com/) without signing in to use three interactive offline tools — a weekly task planner, grocery list, and habit tracker. Records stay in your browser with one-click reset.
+1. **Try right away in the guest Workspace:** Open [airoppean.com](https://airoppean.com/) without signing in to use three interactive offline tools – a weekly task planner, grocery list, and habit tracker. Records stay in your browser with one-click reset.
    Open **Examples** to try [seven multilingual HTML apps](apps/api/app/examples/), from a movie watchlist to a housing calculator. Download the original HTML or copy a prompt for your agent. Guest edits stay in this browser and are excluded from downloads.
 2. **Build with your own coding agent:** Open **Get started** and copy the workspace instructions into your local coding agent (such as Codex, Claude Code, or Mistral Vibe). The agent creates a self-contained HTML app and a separate JSON data file following the [workspace format](docs/workspace-format.md).
 3. **Update HTML without losing data:** Application files (`apps/<id>/index.html` and `manifest.json`) stay strictly separate from user records (`data/<id>.json`), so redesigning or extending an app preserves accumulated data.
@@ -49,7 +49,7 @@ curl --fail --silent --show-error \
 
 For production deployments, create `.env` from [.env.example](.env.example) with a strong `POSTGRES_PASSWORD`.
 
-After the first load, you can verify offline status under **Use AIroppean on your device** and install the PWA from a supported Chromium browser or via **Share → Add to Home Screen** on iOS Safari.
+After the first load, you can verify offline status under **Install like a regular app** and install the PWA from a supported Chromium browser or via **Share → Add to Home Screen** on iOS Safari.
 
 ### Run the browser and API test suites
 

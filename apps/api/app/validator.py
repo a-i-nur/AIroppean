@@ -94,7 +94,7 @@ class _AppHTMLInspector(HTMLParser):
             self._add_error(
                 "html.forbidden_tag",
                 "html",
-                f"Tag <{tag_lower}> is disallowed in the isolated AIroppean sandbox.",
+                f"Tag <{tag_lower}> is disallowed in the isolated airoppean sandbox.",
             )
 
         if tag_lower == "meta":

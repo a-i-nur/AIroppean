@@ -413,7 +413,7 @@
     <div class="wrap hero">
       <div>
         <h1 id="hero-title">My Teeth</h1>
-        <p id="hero-subtitle">A personal chart for tracking dental history — what has been treated, when a filling or crown was placed, and what to check at the next visit.</p>
+        <p id="hero-subtitle">A personal chart for tracking dental history – what has been treated, when a filling or crown was placed, and what to check at the next visit.</p>
       </div>
       <div class="stats">
         <div class="stat"><strong id="restored-count">0</strong><span id="stat-restored">Fillings &amp; crowns</span></div>
@@ -569,7 +569,7 @@
         langLabel: 'Language',
         nav: { chart: 'Chart', records: 'Records', care: 'Care' },
         heroTitle: 'My Teeth',
-        heroSubtitle: 'A personal chart for tracking dental history — what has been treated, when a filling or crown was placed, and what to check at the next visit.',
+        heroSubtitle: 'A personal chart for tracking dental history – what has been treated, when a filling or crown was placed, and what to check at the next visit.',
         stats: { restored: 'Fillings & crowns', removed: 'Extracted', review: 'For checkup' },
         chartTitle: 'Dental Chart',
         chartSubtitle: 'Select a tooth to update its record. Right and left are shown from the patient’s perspective.',
@@ -614,7 +614,7 @@
           }
         ],
         careNote: 'If you use a fluoride mouthwash, use it at a separate time of day, such as after lunch. Discuss checkup intervals with your dentist.',
-        careSources: 'References: NHS — How to keep your teeth clean · ADA — Toothbrushes, Flossing & Interdental Cleaners, Water Flossers',
+        careSources: 'References: NHS – How to keep your teeth clean · ADA – Toothbrushes, Flossing & Interdental Cleaners, Water Flossers',
         form: {
           state: 'Status',
           material: 'Material',
@@ -696,7 +696,7 @@
           }
         ],
         careNote: 'Wenn du eine fluoridhaltige Mundspülung nutzt, verwende sie zu einer anderen Tageszeit, etwa nach dem Mittagessen. Die passenden Kontrollintervalle klärst du am besten mit deiner Zahnarztpraxis.',
-        careSources: 'Quellen: NHS — Zahnpflege-Leitfaden · ADA — Zahnbürsten, Zahnseide & Interdentalbürsten, Mundduschen',
+        careSources: 'Quellen: NHS – Zahnpflege-Leitfaden · ADA – Zahnbürsten, Zahnseide & Interdentalbürsten, Mundduschen',
         form: {
           state: 'Status',
           material: 'Material',
@@ -778,7 +778,7 @@
           }
         ],
         careNote: 'Si vous utilisez un bain de bouche fluoré, faites-le à un autre moment de la journée, par exemple après le déjeuner. Définissez la fréquence des bilans avec votre dentiste.',
-        careSources: 'Références : NHS — Hygiène bucco-dentaire · ADA — Brosses à dents, fil dentaire & brossettes, hydropulseurs',
+        careSources: 'Références : NHS – Hygiène bucco-dentaire · ADA – Brosses à dents, fil dentaire & brossettes, hydropulseurs',
         form: {
           state: 'État',
           material: 'Matériau',
@@ -809,7 +809,7 @@
       },
       ru: {
         locale: 'ru-RU',
-        pageTitle: 'Мои зубы — личная карта',
+        pageTitle: 'Мои зубы – личная карта',
         brand: 'Личная карта',
         navLabel: 'Разделы',
         langLabel: 'Язык',
@@ -824,7 +824,7 @@
         sides: { right: 'Справа', left: 'Слева' },
         arches: { upper: 'Верхняя челюсть', lower: 'Нижняя челюсть' },
         legend: { fill: 'Пломба', crown: 'Коронка', removed: 'Удалён', review: 'На осмотр' },
-        fdiNote: 'Первая цифра — квадрант, вторая — позиция от центра. 1 — центральный резец, 8 — зуб мудрости.',
+        fdiNote: 'Первая цифра – квадрант, вторая – позиция от центра. 1 – центральный резец, 8 – зуб мудрости.',
         recordsTitle: 'Записи по зубам',
         visibleCount: (visible, total) => `Показано ${visible} из ${total}. Нажмите номер зуба, чтобы изменить запись.`,
         filterLabel: 'Показать',
@@ -852,15 +852,15 @@
           },
           {
             title: 'Вечером перед щёткой',
-            body: 'Раз в день очищать промежутки между зубами. Для тесных промежутков подойдёт нить, а где свободно проходит ёршик — ёршик подходящего размера. Ирригатор может помочь, если пользоваться нитью трудно.'
+            body: 'Раз в день очищать промежутки между зубами. Для тесных промежутков подойдёт нить, а где свободно проходит ёршик – ёршик подходящего размера. Ирригатор может помочь, если пользоваться нитью трудно.'
           },
           {
             title: 'Перед сном',
-            body: 'Последняя чистка дня — ещё 2 минуты с фторсодержащей пастой. Остатки пасты выплюнуть. Сразу после чистки пропустить полоскание водой или ополаскивателем.'
+            body: 'Последняя чистка дня – ещё 2 минуты с фторсодержащей пастой. Остатки пасты выплюнуть. Сразу после чистки пропустить полоскание водой или ополаскивателем.'
           }
         ],
         careNote: 'Если пользуетесь ополаскивателем с фтором, используйте его в другое время, например после обеда. Частоту осмотров обсудите со стоматологом.',
-        careSources: 'Источники: NHS — чистка зубов · ADA — выбор щётки, нить и ёршики, ирригатор',
+        careSources: 'Источники: NHS – чистка зубов · ADA – выбор щётки, нить и ёршики, ирригатор',
         form: {
           state: 'Состояние',
           material: 'Материал',
@@ -1169,9 +1169,9 @@
         row.append(
           toothCell,
           stateCell,
-          element('td', data.material || '—'),
-          element('td', date && Number.isFinite(date.valueOf()) ? dateFormat.format(date) : '—'),
-          element('td', data.note || '—')
+          element('td', data.material || '–'),
+          element('td', date && Number.isFinite(date.valueOf()) ? dateFormat.format(date) : '–'),
+          element('td', data.note || '–')
         );
         table.append(row);
       }
