@@ -9,7 +9,7 @@ Use this map to jump directly to the relevant module or specification. Keep entr
 | Path | Responsibility |
 | --- | --- |
 | [`index.html`](index.html) | Public entry point (landing bands, Workspace shell, dialogs). Keep at repo root for deploy verification. |
-| [`apps/web/public/site.js`](apps/web/public/site.js) | Top-level bootstrapping, i18n/theme persistence, hash routing (`#workspace?connect=...&app=...`), copy actions, benefits carousel. |
+| [`apps/web/public/site.js`](apps/web/public/site.js) | Top-level bootstrapping, i18n/theme persistence, launch routing (`?workspace=1#workspace?connect=...&app=...`, with legacy hash links), copy actions, benefits carousel. |
 | [`apps/web/public/site.css`](apps/web/public/site.css) | Light/dark design tokens, landing bands, zigzag story wave, carousel, install cards, responsive Workspace layout (`320–1440px`). |
 | [`apps/web/public/messages.js`](apps/web/public/messages.js) | EN/DE/FR/RU translation dictionaries (all four locales must keep identical key sets). |
 | [`apps/web/public/icons.js`](apps/web/public/icons.js) | Safe built-in stroke-SVG icon presets (`manifest.icon`) and keyword fallback for Workspace sidebar apps. |

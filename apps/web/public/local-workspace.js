@@ -76,6 +76,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
   let unmountRunner = null;
   let folderMessageKey = "";
   let runnerStatusKey = "";
+  let requestedApp = "";
   let connectIntent = null;
 
   const group = $("#local-folder-group");
@@ -137,6 +138,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       }
       const btn = list.querySelector(`[data-local-app="${project.id}"]`);
       if (btn) btn.setAttribute("aria-current", "page");
+      group.open = true;
       unmountRunner = mountIsolatedApp(runnerHost, dirHandle, project, state => {
         if (state === "saved") updateRunnerStatus("local.savedDisk");
         if (state === "error") updateRunnerStatus("local.saveError");
@@ -144,9 +146,11 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       $("#workspace").classList.remove("files-open");
       $("#folders").setAttribute("aria-expanded", "false");
       runnerTitle.focus({ preventScroll: true });
+      return true;
     } catch {
       folderMessageKey = "local.openError";
       render();
+      return false;
     }
   }
 
@@ -167,8 +171,11 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
     } catch {
       projects = [];
       folderMessageKey = "local.readError";
+      render();
+      return false;
     }
     render();
+    return true;
   }
 
   function renderConnectBanner(canPickFolder) {
@@ -182,6 +189,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
     connectBanner.hidden = false;
     if (connectTitle) connectTitle.textContent = t("connect.title");
     if (connectOpenBtn) connectOpenBtn.hidden = !canPickFolder;
+    connectBanner.querySelector("[data-folder-help]").hidden = !canPickFolder;
     if (connectNote) {
       let template;
       if (!canPickFolder) template = t("connect.unsupported");
@@ -219,6 +227,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
         ? `${t("local.modePrefix")} · ${dirHandle.name}`
         : t("guest");
     }
+    $("#local-folder-label").hidden = connected;
     if (folderName) {
       folderName.hidden = !connected;
       folderName.textContent = connected ? dirHandle.name : "";
@@ -227,9 +236,9 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
     if (closeBtn) closeBtn.hidden = !connected;
     if (openBtn) openBtn.textContent = t(connected ? "local.switch" : "local.open");
     if (folderHint) {
-      const key = connected ? folderMessageKey : "local.hint";
+      const key = folderMessageKey || (connected ? "" : "local.hint");
       folderHint.hidden = !key;
-      folderHint.textContent = key ? t(key) : "";
+      folderHint.textContent = key ? t(key).replace("{app}", requestedApp) : "";
     }
 
     if (list) {
@@ -256,13 +265,20 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       const handle = await window.showDirectoryPicker({ mode: "readwrite" });
       clearRunner();
       dirHandle = handle;
-      const requestedApp = connectIntent?.app || "";
-      connectIntent = null;
+      requestedApp = connectIntent?.app || "";
+      group.open = true;
       if (startFolder) startFolder.open = false;
       if (examplesFolder) examplesFolder.open = false;
-      await scanFolder();
-      const target = projects.find(p => p.id === requestedApp) || projects[0];
-      if (target) await openProject(target.id);
+      if (!await scanFolder()) return;
+      const target = requestedApp ? projects.find(p => p.id === requestedApp) : projects[0];
+      if (requestedApp && !target) {
+        folderMessageKey = "local.appMissing";
+        onSelectGuest?.();
+        render();
+      } else if (target && await openProject(target.id)) {
+        connectIntent = null;
+        render();
+      }
     } catch (error) {
       if (error?.name === "AbortError") return;
       folderMessageKey = "local.readError";
@@ -279,7 +295,14 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
     };
   }
 
-  if (refreshBtn) refreshBtn.onclick = () => scanFolder();
+  if (refreshBtn) refreshBtn.onclick = async () => {
+    if (!await scanFolder()) return;
+    const target = projects.find(project => project.id === connectIntent?.app);
+    if (target && await openProject(target.id)) {
+      connectIntent = null;
+      render();
+    }
+  };
   if (closeBtn) {
     closeBtn.onclick = () => {
       clearRunner();
@@ -305,7 +328,7 @@ export function setupLocalWorkspace(t, onSelectGuest, onOpenLocal) {
       }
       const folder = typeof intent.folder === "string" ? intent.folder.trim().slice(0, 80) : "";
       const app = typeof intent.app === "string" && PROJECT_ID.test(intent.app) ? intent.app : "";
-      if (dirHandle && app) {
+      if (dirHandle && app && dirHandle.name === folder) {
         await scanFolder();
         if (projects.some(p => p.id === app)) {
           connectIntent = null;

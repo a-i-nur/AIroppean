@@ -235,7 +235,7 @@ test("copy matches the local app instructions, with a manual fallback", async t 
   const text = await page.evaluate(() => window.copied);
   await page.click("#preview");
   assert.equal(await page.locator("dialog textarea").inputValue(), text);
-  await page.click("dialog button");
+  await page.click("#manual button");
   for (const part of ["AGENTS.md", "apps/<id>/", "manifest.json", "index.html",
     "data/<id>.json", "window.projectData", "localStorage"]) assert.ok(text.includes(part));
   assert.doesNotMatch(text, /Personal Task List|electron|github/i);
@@ -270,7 +270,7 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
     });
     await page.click('.intro [href="#workspace"]');
     assert.ok(await page.isVisible("#tutorial"));
-    assert.deepEqual(await page.locator("#files summary").allTextContents(), ["Get started", "Examples"]);
+    assert.deepEqual(await page.locator("#start-folder > summary, #examples-folder > summary").allTextContents(), ["Get started", "Examples"]);
     assert.equal((await page.locator('#files [aria-current="page"]').textContent()).trim(), "start-here.html");
     assert.equal(await page.isVisible("#files"), width > 640);
     assert.equal(await page.locator(".flow-diagram .flow-node").count(), 3);
@@ -278,7 +278,7 @@ test("tutorial, keyboard navigation and copyable template prompts work on deskto
     await page.click("#browse");
     assert.ok(await page.isVisible("#files"));
     assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), true);
-    const examples = page.locator("#files summary").last();
+    const examples = page.locator("#examples-folder > summary");
     await examples.press("Enter");
     assert.equal(await page.locator("#examples-folder").evaluate(el => el.open), false);
     await examples.press("Space");

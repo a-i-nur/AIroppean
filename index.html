@@ -103,19 +103,20 @@
               <details id="examples-folder">
                 <summary data-i18n="templates"></summary>
               </details>
-              <section id="local-folder-group" class="local-section" aria-labelledby="local-folder-heading" hidden>
-                <div class="local-head">
-                  <h3 id="local-folder-heading" data-i18n="local.title"></h3>
-                  <span id="local-folder-name" class="mono" hidden></span>
-                </div>
+              <details id="local-folder-group" aria-labelledby="local-folder-heading" open hidden>
+                <summary id="local-folder-heading">
+                  <span id="local-folder-label" data-i18n="local.title"></span>
+                  <span id="local-folder-name" hidden></span>
+                </summary>
                 <div id="local-app-list" class="local-apps"></div>
                 <p id="local-folder-hint" class="local-note" role="status"></p>
                 <div class="local-actions">
                   <button type="button" id="open-folder" class="btn btn-sm" data-i18n="local.open"></button>
                   <button type="button" id="refresh-folder" class="btn btn-sm" data-i18n="local.refresh" hidden></button>
                   <button type="button" id="close-folder" class="link local-close" data-i18n="local.close" hidden></button>
+                  <button type="button" class="link local-close" data-folder-help data-i18n="folderHelp.action"></button>
                 </div>
-              </section>
+              </details>
               <aside id="local-fallback-note" class="local-section local-note" hidden>
                 <strong data-i18n="local.title"></strong>
                 <p data-i18n="local.fallback"></p>
@@ -133,6 +134,7 @@
                 </div>
                 <div class="connect-actions">
                   <button type="button" id="connect-open" class="btn btn-primary btn-sm" data-i18n="local.open"></button>
+                  <button type="button" class="link" data-folder-help data-i18n="folderHelp.action"></button>
                   <button type="button" id="connect-dismiss" class="link" data-i18n="close"></button>
                 </div>
               </aside>
@@ -622,6 +624,17 @@
   </footer>
 
   <div class="toast" id="toast" role="status" aria-live="polite"></div>
+  <dialog id="folder-help" aria-labelledby="folder-help-title">
+    <h2 id="folder-help-title" data-i18n="folderHelp.title"></h2>
+    <p data-i18n="folderHelp.intro"></p>
+    <ol class="folder-help-steps">
+      <li data-i18n="folderHelp.step1"></li>
+      <li data-i18n="folderHelp.step2"></li>
+      <li data-i18n="folderHelp.step3"></li>
+    </ol>
+    <p class="folder-help-note" data-i18n="folderHelp.device"></p>
+    <form method="dialog"><button class="btn" data-i18n="close"></button></form>
+  </dialog>
   <dialog id="manual" aria-labelledby="manual-title">
     <h2 id="manual-title"></h2>
     <textarea readonly rows="10" data-label="preview"></textarea>
