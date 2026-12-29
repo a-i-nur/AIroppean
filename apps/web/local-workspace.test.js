@@ -420,7 +420,7 @@ test("launch links survive missing fragments and keep folder names out of the se
   assert.match(new URL(page.url()).hash, /Reading%20%26%20notes/);
   assert.equal(await page.evaluate(() => window.picks), 0);
   await page.locator(".brand").click();
-  assert.ok(await page.locator("#connect-banner").isHidden());
+  await page.locator("#connect-banner").waitFor({ state: "hidden" });
   await page.goBack();
   await page.locator("#connect-banner:not([hidden])").waitFor();
   await page.goto(url + "/?workspace=1");
@@ -433,7 +433,7 @@ test("launch links survive missing fragments and keep folder names out of the se
   await page.keyboard.press("Escape");
   assert.ok(await page.locator("#folder-help").isHidden());
   await page.locator(".brand").click();
-  assert.equal(await page.locator("main").evaluate(el => el.classList.contains("full")), false);
+  await page.locator("main:not(.full)").waitFor();
 });
 
 test("connected local folders use the shared collapsible tree and reveal their selected app", async t => {
