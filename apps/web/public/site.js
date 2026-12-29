@@ -177,8 +177,20 @@ function setupBenefitsCarousel() {
 }
 setupBenefitsCarousel();
 
+for (const button of document.querySelectorAll("[data-folder-help]")) {
+  button.onclick = () => $("#folder-help").showModal();
+}
+
 function parseHash() {
-  const raw = location.hash || "";
+  let raw = location.hash || "";
+  const launch = new URL(location.href);
+  if (launch.searchParams.get("workspace") === "1") {
+    // Only the generic view flag reaches the server. Folder/app names stay in the fragment.
+    if (!raw || raw === "#" || raw === "#workspace") raw = "#workspace?connect=airoppean-workspace";
+    launch.searchParams.delete("workspace");
+    launch.hash = raw;
+    history.replaceState(null, "", launch.pathname + launch.search + launch.hash);
+  }
   const [base, query = ""] = raw.split("?");
   const params = new URLSearchParams(query);
   return { base, params };
@@ -199,9 +211,12 @@ function navigate() {
     }
     const connect = params.get("connect");
     const app = params.get("app");
-    if (connect || app) localWorkspace.setConnectIntent({ folder: connect || "airoppean-workspace", app: app || "" });
+    localWorkspace.setConnectIntent(connect || app
+      ? { folder: connect || "airoppean-workspace", app: app || "" }
+      : null);
     $("#workspace-title").focus({ preventScroll: true });
   }
+  if (!full) localWorkspace.setConnectIntent(null);
   if (full || !location.hash) window.scrollTo(0, 0);
   if (base === "#start") {
     $("#start").focus({ preventScroll: true });

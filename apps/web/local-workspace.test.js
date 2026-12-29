@@ -404,3 +404,83 @@ test("workspace connect deep link shows banner and opens the requested app after
   assert.ok(await page.locator("#window-foot").isHidden());
   assert.equal(await page.locator("#runner-title").textContent(), "Zeta Notes");
 });
+
+test("launch links survive missing fragments and keep folder names out of the server query", async t => {
+  const page = await open(t);
+  await page.addInitScript(() => { window.picks = 0; });
+  await installMockFolder(page, { apps: {}, data: {} });
+  await page.addInitScript(() => {
+    const picker = window.showDirectoryPicker;
+    window.showDirectoryPicker = (...args) => { window.picks++; return picker(...args); };
+  });
+  await page.goto(url + "/?workspace=1#workspace?connect=Reading%20%26%20notes&app=reading-notes");
+  await page.locator("main.full").waitFor();
+  assert.match(await page.locator("#connect-note").textContent(), /Reading & notes/);
+  assert.equal(new URL(page.url()).search, "");
+  assert.match(new URL(page.url()).hash, /Reading%20%26%20notes/);
+  assert.equal(await page.evaluate(() => window.picks), 0);
+  await page.locator(".brand").click();
+  assert.ok(await page.locator("#connect-banner").isHidden());
+  await page.goBack();
+  await page.locator("#connect-banner:not([hidden])").waitFor();
+  await page.goto(url + "/?workspace=1");
+  await page.locator("main.full").waitFor();
+  assert.ok(await page.locator("#connect-banner").isVisible());
+  assert.equal(new URL(page.url()).search, "");
+  await page.locator("#connect-banner [data-folder-help]").click();
+  await page.locator("#folder-help[open]").waitFor();
+  assert.match(await page.locator("#folder-help").textContent(), /Ctrl\+L/);
+  await page.keyboard.press("Escape");
+  assert.ok(await page.locator("#folder-help").isHidden());
+  await page.locator(".brand").click();
+  assert.equal(await page.locator("main").evaluate(el => el.classList.contains("full")), false);
+});
+
+test("connected local folders use the shared collapsible tree and reveal their selected app", async t => {
+  const page = await open(t);
+  await installMockFolder(page, { apps: { notes: {
+    "manifest.json": JSON.stringify({ schemaVersion: 1, id: "notes", name: "Notes", entry: "index.html" }),
+    "index.html": "<h1>My notes</h1>",
+  } }, data: {} });
+  await page.goto(url + "/?workspace=1#workspace?connect=airoppean-workspace&app=notes");
+  await page.locator("#local-folder-group > summary").click();
+  assert.equal(await page.locator("#local-folder-group").evaluate(el => el.open), false);
+  await page.click("#connect-open");
+  const group = page.locator("#local-folder-group");
+  assert.equal(await group.evaluate(el => el.tagName), "DETAILS");
+  assert.equal(await group.evaluate(el => el.open), true);
+  assert.equal(await group.locator("summary").innerText().then(s => s.trim()), "airoppean-workspace");
+  const localIcon = await group.locator("summary").evaluate(el => getComputedStyle(el, "::after").clipPath);
+  assert.equal(localIcon, await page.locator("#start-folder > summary").evaluate(el => getComputedStyle(el, "::after").clipPath));
+  await group.locator("summary").click();
+  assert.ok(await page.locator('[data-local-app="notes"]').isHidden());
+  await group.locator("summary").click();
+  assert.ok(await page.locator('[data-local-app="notes"]').isVisible());
+  await page.click("#close-folder");
+  assert.ok(await page.locator("#local-folder-label").isVisible());
+  assert.equal(await page.locator("#start-folder").evaluate(el => el.open), true);
+});
+
+test("a missing requested app stays pending until the correct folder or refreshed files are available", async t => {
+  for (const action of ["#refresh-folder", "#connect-open"]) {
+    const page = await open(t);
+    await installMockFolder(page, { apps: { alpha: {
+      "manifest.json": JSON.stringify({ schemaVersion: 1, id: "alpha", name: "Alpha", entry: "index.html" }),
+      "index.html": "<h1>Unrelated app</h1>",
+    } }, data: {} });
+    await page.goto(url + "/?workspace=1#workspace?connect=airoppean-workspace&app=zeta");
+    await page.click("#connect-open");
+    await page.locator("#local-folder-hint").getByText(/zeta/).waitFor();
+    assert.equal(await page.locator('#local-app-list [aria-current="page"]').count(), 0);
+    assert.ok(await page.locator("#local-runner").isHidden());
+    await page.evaluate(() => {
+      window.__mockFs.apps.zeta = {
+        "manifest.json": JSON.stringify({ schemaVersion: 1, id: "zeta", name: "Zeta", entry: "index.html" }),
+        "index.html": "<h1>Requested app</h1>",
+      };
+    });
+    await page.click(action);
+    await page.frameLocator("#runner-host iframe").getByText("Requested app").waitFor();
+    assert.ok(await page.locator("#connect-banner").isHidden());
+  }
+});

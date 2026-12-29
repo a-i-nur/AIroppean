@@ -262,9 +262,7 @@ main button svg {
   border-right: 1px solid var(--line); font-size: .85rem;
 }
 #workspace.has-local #local-folder-group {
-  order: -1; margin-top: 0; margin-bottom: .75rem;
-  padding-top: 0; padding-bottom: .75rem;
-  border-top: 0; border-bottom: 1px solid var(--line);
+  order: -1; margin-top: 0; margin-bottom: .5rem;
 }
 .app-ico { width: 1rem; height: 1rem; flex-shrink: 0; }
 .ico-violet { color: var(--violet); }
@@ -311,13 +309,9 @@ main button svg {
 .local-section {
   margin-top: .85rem; padding-top: .75rem; border-top: 1px solid var(--line);
 }
-.local-head { display: flex; flex-direction: column; gap: .2rem; margin-bottom: .35rem; }
-.local-head h3 { font-size: .82rem; font-weight: 650; color: var(--ink); }
-#local-folder-name { font-size: .74rem; color: var(--accent-text); }
-.local-apps button {
-  margin-left: .4rem; width: calc(100% - .4rem);
-}
-.local-actions { display: flex; flex-wrap: wrap; gap: .35rem; margin-top: .45rem; }
+#files summary span { min-width: 0; overflow-wrap: anywhere; }
+#local-folder-hint { margin: .4rem .5rem; }
+.local-actions { display: flex; flex-wrap: wrap; gap: .35rem; padding: .5rem; }
 #files .local-actions .btn-sm {
   margin-left: 0; width: auto; min-height: 36px; padding: .3rem .65rem;
   font-size: .78rem; color: var(--ink); border: 1px solid var(--line-strong);
@@ -815,3 +809,7 @@ main:not(.full) #items { max-height: 18rem; overflow: auto; }
   .step h3 { display: flex; align-items: center; min-height: 2rem; padding-left: 2.75rem; }
   .guide p { font-size: .96rem; }
 }
+
+.folder-help-steps { padding-left: 1.4rem; margin-block: 1rem; }
+.folder-help-steps li + li { margin-top: .7rem; }
+.folder-help-note { font-size: .88rem; color: var(--ink-2); margin-block: 1rem; }

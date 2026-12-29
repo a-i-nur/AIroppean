@@ -84,7 +84,11 @@ Maximum data file size: `1 MiB` (`data/<app-id>.json`).
 Before finishing:
 1. Check that `manifest.json` and `data/<app-id>.json` are valid JSON within size limits.
 2. Check that `index.html` has no external URLs, uses `textContent` for user text, and adapts cleanly from `360px` to `1440px`.
-3. End your reply with a concise three-line summary:
-   - **Workspace folder:** the exact folder path and a clickable launch link `https://airoppean.com/#workspace?connect=<folder-name>&app=<app-id>` (or a reminder to refresh if the folder is already open).
+3. End your reply with a concise handoff:
+   - **Workspace folder:** the exact folder path and a clickable launch link `https://airoppean.com/?workspace=1#workspace?connect=<folder-name>&app=<app-id>` (or a reminder to refresh if the folder is already open).
    - **Current apps:** the list of app IDs and names currently under `apps/`.
    - **Next step:** ask whether to refine one of the existing apps or create a new mini-app alongside in `apps/`.
+
+4. Replace the link placeholders with the actual app ID and the URL-encoded workspace **folder name**, not its absolute path. Keep names in the fragment after `#`; only the generic `workspace=1` flag goes in the query.
+5. Show the exact absolute workspace path separately as copyable text. Include a manual fallback in the user's language. Open `https://airoppean.com/?workspace=1`, click **Open folder**, paste the path into the operating-system picker (Windows/Linux `Ctrl+L`, macOS `Command+Shift+G`), and select the workspace root containing `AGENTS.md` and `apps/`. Folder access requires the user's explicit selection.
+6. If the agent runs in WSL or on a remote machine, check which path is accessible from the user's browser. Provide a verified accessible path or explain how to copy the workspace onto that computer. Do not present an inaccessible remote path as ready to open locally.
